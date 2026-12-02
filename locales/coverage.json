@@ -1,0 +1,333 @@
+{
+  "status": "First milestone: interface and two complete lesson text/activity translations; remaining source corpus preserved in Kazakh.",
+  "languages": [
+    "kk",
+    "ru",
+    "en"
+  ],
+  "authoredUiStrings": 192,
+  "lessonCount": 74,
+  "translatedLessons": [
+    "khanate",
+    "silk-road"
+  ],
+  "pendingLessons": [
+    {
+      "id": "stone-botai",
+      "title": "Тас құралдан Ботай қонысына дейін"
+    },
+    {
+      "id": "bronze-steppe",
+      "title": "Қола дәуіріндегі қоныс пен қорым"
+    },
+    {
+      "id": "saka-issyk",
+      "title": "Есік қорғаны және сақтардың аң стилі"
+    },
+    {
+      "id": "usun-kangju",
+      "title": "Үйсін, қаңлы және ғұн көршілері"
+    },
+    {
+      "id": "first-khaganate",
+      "title": "Бумын қағаннан «он оқ еліне» дейін"
+    },
+    {
+      "id": "zhetysu-khaganates",
+      "title": "Түргеш пен қарлұқ дәуіріндегі Жетісу"
+    },
+    {
+      "id": "oghuz-kimak",
+      "title": "Сыр мен Ертіс арасындағы бірлестіктер"
+    },
+    {
+      "id": "karakhan-cities",
+      "title": "Қарахан дәуіріндегі қала, дін және тіл"
+    },
+    {
+      "id": "mongol-ulus",
+      "title": "Отырар және ұлыстардың құрылуы"
+    },
+    {
+      "id": "golden-horde",
+      "title": "Жошы ұлысы мен Алтын Орда қалалары"
+    },
+    {
+      "id": "ak-orda",
+      "title": "Ақ Ордадан хандықтар дәуіріне"
+    },
+    {
+      "id": "steppe-cities",
+      "title": "Қасым хан және Сыр бойындағы қалалар"
+    },
+    {
+      "id": "steppe-law",
+      "title": "Билер кеңесі және «Жеті жарғы»"
+    },
+    {
+      "id": "dzungar-diplomacy",
+      "title": "Жоңғар шапқыншылығы және дала дипломатиясы"
+    },
+    {
+      "id": "imperial-charters",
+      "title": "Хан ордасынан округтік басқаруға"
+    },
+    {
+      "id": "kenesary-movement",
+      "title": "Жер дауы және Кенесары қозғалысы"
+    },
+    {
+      "id": "revolt-1916",
+      "title": "1916 жыл: жарлық және халық наразылығы"
+    },
+    {
+      "id": "alash-autonomy",
+      "title": "Алаш: газеттен ұлттық кеңеске дейін"
+    },
+    {
+      "id": "famine-repression",
+      "title": "Ұжымдастыру, ашаршылық және қуғын-сүргін"
+    },
+    {
+      "id": "wartime-homefront",
+      "title": "Екінші дүниежүзілік соғыс: майдан мен тыл"
+    },
+    {
+      "id": "virgin-lands",
+      "title": "Тың игеру: астық пен қара топырақ"
+    },
+    {
+      "id": "jeltoqsan",
+      "title": "Желтоқсан: алаңға шыққан жастар"
+    },
+    {
+      "id": "independence",
+      "title": "Егемендіктен тәуелсіз мемлекетке"
+    },
+    {
+      "id": "semey-closure",
+      "title": "Семей полигонының жабылуы"
+    },
+    {
+      "id": "national-currency",
+      "title": "Теңге және нарыққа өту"
+    },
+    {
+      "id": "capital-relocation",
+      "title": "Ақмоладан Астанаға: астана көшкенде қала қалай өзгереді?"
+    },
+    {
+      "id": "tamgaly-landscape",
+      "title": "Таңбалыдағы жартастар не айтады?"
+    },
+    {
+      "id": "orkhon-witness",
+      "title": "Орхон бітіктасын қалай оқимыз?"
+    },
+    {
+      "id": "otrar-water",
+      "title": "Отырарға су қалай жеткен?"
+    },
+    {
+      "id": "dulati-chronicle",
+      "title": "Дулати жазған жылды түсіндіру"
+    },
+    {
+      "id": "karkaraly-petition",
+      "title": "Қояндыдағы талап-тілек"
+    },
+    {
+      "id": "akmol-archive",
+      "title": "Ақмолдағы лагерь және отбасы жады"
+    },
+    {
+      "id": "baikonur-orbits",
+      "title": "Байқоңырдан ғарышқа"
+    },
+    {
+      "id": "aral-from-space",
+      "title": "Арал теңізі ғарыштан қарағанда"
+    },
+    {
+      "id": "abylai",
+      "title": "Абылай хан"
+    },
+    {
+      "id": "abai",
+      "title": "Абай Құнанбайұлы"
+    },
+    {
+      "id": "shokan",
+      "title": "Шоқан Уәлиханов"
+    },
+    {
+      "id": "altynsarin",
+      "title": "Ыбырай Алтынсариннің мектебі"
+    },
+    {
+      "id": "dina",
+      "title": "Дина Нұрпейісова күйді қалай жеткізді?"
+    },
+    {
+      "id": "dombra",
+      "title": "Қос ішектің әңгімесі"
+    },
+    {
+      "id": "aitys",
+      "title": "Айтыс"
+    },
+    {
+      "id": "orteke",
+      "title": "Ортекенің биі"
+    },
+    {
+      "id": "kobyz-sybyzgy",
+      "title": "Қобыз бен сыбызғыны қалай ажыратамыз?"
+    },
+    {
+      "id": "zhetigen",
+      "title": "Жетігеннің қозғалмалы тиегі"
+    },
+    {
+      "id": "nauryz",
+      "title": "Наурыз дастарханы"
+    },
+    {
+      "id": "betashar",
+      "title": "Беташар"
+    },
+    {
+      "id": "first-kumys",
+      "title": "Көктемнің алғашқы қымызы"
+    },
+    {
+      "id": "konakasy",
+      "title": "Қонақасы мен қонақкәде"
+    },
+    {
+      "id": "bata",
+      "title": "Батаның сөзі мен орны"
+    },
+    {
+      "id": "tusaukeser",
+      "title": "Тұсаукесер және алғашқы қадам"
+    },
+    {
+      "id": "suyinshi",
+      "title": "Сүйінші сұрау"
+    },
+    {
+      "id": "erulik",
+      "title": "Ерулік пен көршілік көмек"
+    },
+    {
+      "id": "baige",
+      "title": "Бәйге"
+    },
+    {
+      "id": "asyk",
+      "title": "Асық ату"
+    },
+    {
+      "id": "kures",
+      "title": "Қазақ күресі"
+    },
+    {
+      "id": "togyzqumalaq",
+      "title": "Тоғызқұмалақ тақтасын оқимыз"
+    },
+    {
+      "id": "tenge-ilu",
+      "title": "Теңге ілу жарысын тамашалау"
+    },
+    {
+      "id": "greetings",
+      "title": "Кездескенде айтылатын сөздер"
+    },
+    {
+      "id": "proverbs",
+      "title": "Сөз өнері"
+    },
+    {
+      "id": "script",
+      "title": "Байтұрсынұлының әліппесі"
+    },
+    {
+      "id": "zhumbak",
+      "title": "Жұмбақтың шешуін дәлелдеу"
+    },
+    {
+      "id": "kinship-words",
+      "title": "Нағашы, жиен және бөле"
+    },
+    {
+      "id": "rider",
+      "title": "Салт аттының киімі"
+    },
+    {
+      "id": "saukele",
+      "title": "Қалыңдықтың сәукелесі"
+    },
+    {
+      "id": "yurt",
+      "title": "Киіз үйдің құрылысы"
+    },
+    {
+      "id": "syrmak",
+      "title": "Сырмақты өрнегінен тану"
+    },
+    {
+      "id": "silver-jewelry",
+      "title": "Шолпы, сырға және білезік"
+    },
+    {
+      "id": "yasawi",
+      "title": "Түркістанның күмбезі"
+    },
+    {
+      "id": "akyrtas",
+      "title": "Ақыртастың қызыл тасы"
+    },
+    {
+      "id": "otrar",
+      "title": "Отырардың тұрғын орамдары"
+    },
+    {
+      "id": "aisha-bibi",
+      "title": "Айша бибі кесенесінің өрнекті қасбеті"
+    },
+    {
+      "id": "sauran",
+      "title": "Сауран қаласын ізбен оқу"
+    }
+  ],
+  "additionalPendingContent": [
+    "Historical biographies and timeline descriptions",
+    "Legacy quest, quiz and activity interface details",
+    "Museum-style extra panels, sound descriptions and captions",
+    "Learning-path introductions and advanced progress messages"
+  ],
+  "newModules": "Comics and Gemini interface provide their own authored three-language labels.",
+  "terminology": {
+    "khan": {
+      "ru": "хан",
+      "en": "khan"
+    },
+    "khagan": {
+      "ru": "каган",
+      "en": "khagan"
+    },
+    "zhuz": {
+      "ru": "жуз",
+      "en": "zhuz"
+    },
+    "Zhetysu": {
+      "ru": "Жетысу",
+      "en": "Zhetysu"
+    },
+    "Kazakh Khanate": {
+      "ru": "Казахское ханство",
+      "en": "Kazakh Khanate"
+    }
+  }
+}

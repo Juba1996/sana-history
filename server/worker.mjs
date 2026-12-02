@@ -1,0 +1,27 @@
+import { handleComics } from './comics.mjs';
+import { handleGemini } from './gemini.mjs';
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname === '/api/health') return Response.json({ok:true,service:'sana-history'}, {headers:{'Cache-Control':'no-store'}});
+      if (url.pathname === '/api/comics/session' && request.method === 'POST' && env.ADMIN_RATE_LIMITER) {
+        const {success} = await env.ADMIN_RATE_LIMITER.limit({key:request.headers.get('CF-Connecting-IP') || 'unknown'});
+        if (!success) return Response.json({error:'Too many sign-in attempts. Try again later.'}, {status:429,headers:{'Retry-After':'60','Cache-Control':'no-store'}});
+      }
+      if (url.pathname === '/api/comics' || url.pathname.startsWith('/api/comics/')) {
+        const response = await handleComics(request,env);
+        if (response) return response;
+      }
+      if (url.pathname.startsWith('/api/ai/')) {
+        const response = await handleGemini(request,env);
+        if (response) return response;
+      }
+      if (url.pathname.startsWith('/api/')) return Response.json({error:'Not found'}, {status:404,headers:{'Cache-Control':'no-store'}});
+      return env.ASSETS.fetch(request);
+    } catch {
+      return Response.json({error:'The request could not be completed. Please try again.'}, {status:500,headers:{'Cache-Control':'no-store'}});
+    }
+  }
+};

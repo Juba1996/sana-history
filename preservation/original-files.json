@@ -1,0 +1,2402 @@
+{
+  "source": "SANA-History_Cloudflare-Pages.zip",
+  "originalCommit": "13d3823",
+  "tag": "original-2026-12-02",
+  "files": [
+    {
+      "path": "_headers",
+      "bytes": 92,
+      "sha256": "58a21b238c861c89f384584b58c1a2287956bc712b1c007a4327596a9a8fca74"
+    },
+    {
+      "path": "activities.css",
+      "bytes": 5390,
+      "sha256": "15c34af7a938723e5e7e124b11d93eabb91423da2fd503a03f10fdbdf4504279"
+    },
+    {
+      "path": "activities.js",
+      "bytes": 18715,
+      "sha256": "3f840608a5656b9a76cbf064c7356a623c3d8df880e212427803112b6ba608ac"
+    },
+    {
+      "path": "activity-bank.js",
+      "bytes": 36816,
+      "sha256": "3fbacda1cf2340d09d1d605266e71256f1184074dda74f77d5c2817e4c009840"
+    },
+    {
+      "path": "app.js",
+      "bytes": 35719,
+      "sha256": "d98532b355cd28f699fb8597c92c32bbc4785ba7bcbd4d4a64bc894a614ff64e"
+    },
+    {
+      "path": "ask-eval.js",
+      "bytes": 7532,
+      "sha256": "2252ea787ae2e5091d7aff1d1f93ae1dcfff373e7bb575627ff788ccb98266db"
+    },
+    {
+      "path": "ask.css",
+      "bytes": 8289,
+      "sha256": "999d10eb7bb8760e8fb431d349bf7672400af72029960a9d8e4bbb05426dca76"
+    },
+    {
+      "path": "ask.js",
+      "bytes": 23063,
+      "sha256": "c3c4c3d4116cca2839d13d3bfd30e596e21bf6d6545151c6de86d8c0e199443c"
+    },
+    {
+      "path": "assets/aral-2000.webp",
+      "bytes": 95056,
+      "sha256": "e5a7953b8216e2af9dfbfaf410821681ff8b844a94e67603dbc8444769cace10"
+    },
+    {
+      "path": "assets/aral-2014.webp",
+      "bytes": 95718,
+      "sha256": "14c598d861b2152c790c0e2af6bba9bb9119eda3065b4023ac58169894dbbd33"
+    },
+    {
+      "path": "assets/architecture.webp",
+      "bytes": 131540,
+      "sha256": "804ebafeb1ce8e7c8df7d62b1deec78ab8336a63e733d93d7f1b1e381c7b72fa"
+    },
+    {
+      "path": "assets/art-nurkadilov.webp",
+      "bytes": 35808,
+      "sha256": "901dc73bb690724e20335c8dd62ef2d71141c1134378c34e299bb5cd01cdd55a"
+    },
+    {
+      "path": "assets/art-sabira.webp",
+      "bytes": 36698,
+      "sha256": "f523fa40a9edacb00e1deb79d02a1fa86e1557e741c98f8e099789b7f101ef4b"
+    },
+    {
+      "path": "assets/art-zhumadildaev.webp",
+      "bytes": 36950,
+      "sha256": "a4e50dcb0ddf967b8292a39a3aa37954f34494f50707d1571a9bcef930e43aa3"
+    },
+    {
+      "path": "assets/atlas-abish.webp",
+      "bytes": 24166,
+      "sha256": "5c61bad3eb73fe4d8d9ce05648be3fabac634fbd5fe34ff178475138bdfffccb"
+    },
+    {
+      "path": "assets/atlas-aimbetov.webp",
+      "bytes": 15308,
+      "sha256": "b59c2e43d95a8b999e15666417b73237eea10cc6d63f5bfb78393ac35b914a6b"
+    },
+    {
+      "path": "assets/atlas-akhmet.webp",
+      "bytes": 8396,
+      "sha256": "70e4d0319179a33c00c49cf27066fc6986e24a3dc098a703866c36d9f2a051a0"
+    },
+    {
+      "path": "assets/atlas-aubakirov.webp",
+      "bytes": 48176,
+      "sha256": "d123408a75dbd94738ace1d253ee1df88d48350e89221a1d6860001ca75ee1f8"
+    },
+    {
+      "path": "assets/atlas-auezov.webp",
+      "bytes": 8072,
+      "sha256": "03d0f00f1c76ffc715710a0a406ed90f6314a3530be8c70fd5524cded242cb53"
+    },
+    {
+      "path": "assets/atlas-bauyrzhan.webp",
+      "bytes": 45918,
+      "sha256": "efeab56b88b08e985cccc9515ff293c078d180900aea5be71a3230bcbcc3c157"
+    },
+    {
+      "path": "assets/atlas-beimbet.webp",
+      "bytes": 8974,
+      "sha256": "aa5ba3547d7d01a13ba8f6945c0114d66e91085e2fa4e7ccb1a2f6ab513cfbe2"
+    },
+    {
+      "path": "assets/atlas-bekmakhanov.webp",
+      "bytes": 13956,
+      "sha256": "a9493c423342a0b78472cd848d9bbc9578702f480ec422f95a4e0e329b5aef0c"
+    },
+    {
+      "path": "assets/atlas-bigeldinov.webp",
+      "bytes": 16068,
+      "sha256": "e6739f2ae96d72ad9f39a562b0a43b5f7d482955969bb82d44488944c470a1f6"
+    },
+    {
+      "path": "assets/atlas-dimash.webp",
+      "bytes": 12856,
+      "sha256": "870388bf3f7554667961ee0b81729c92bdf9347ba2fe11b0a070ec5bf7d5757f"
+    },
+    {
+      "path": "assets/atlas-ermekov.webp",
+      "bytes": 4744,
+      "sha256": "f9c8b1cf4809285f644ab7f7fa6304a6f31cb1b5cd339009664e934a7b63081d"
+    },
+    {
+      "path": "assets/atlas-gabdullin.webp",
+      "bytes": 16508,
+      "sha256": "e50429670473ef413cbef2e82fd7d8f0704482447380e9f3986fa19e969a3fb4"
+    },
+    {
+      "path": "assets/atlas-golovkin.webp",
+      "bytes": 10486,
+      "sha256": "5ac28c4ec9dc5052b26d5082a1e86d6b67fffc99bd4d5d6749a6e78db64a3e57"
+    },
+    {
+      "path": "assets/atlas-ilyas.webp",
+      "bytes": 6934,
+      "sha256": "ddbe4d24dea5c460a8280ab675872e45bac8e469c1206454c34a5d245943dd50"
+    },
+    {
+      "path": "assets/atlas-kairat.webp",
+      "bytes": 3822,
+      "sha256": "64b1b559d098919066352efba7f50e4edbb8cfb22ec27ec001a7328aa0eaedc1"
+    },
+    {
+      "path": "assets/atlas-kaisenov.webp",
+      "bytes": 26156,
+      "sha256": "8479457ced2ffbd54046f3dcc95ce093358868bc918639d2839d93c936d42fc6"
+    },
+    {
+      "path": "assets/atlas-khalel.webp",
+      "bytes": 30940,
+      "sha256": "c0e456c4699cca863849e5ad7c9cf4f1e6ff5e8e71f3086704846a53f7d9b694"
+    },
+    {
+      "path": "assets/atlas-khiuaz.webp",
+      "bytes": 11640,
+      "sha256": "33036c4bd7e3b6cdf45d04ed466dd16512a00fc2351663ec344b8c94d87d46e3"
+    },
+    {
+      "path": "assets/atlas-konaev.webp",
+      "bytes": 10442,
+      "sha256": "d38cd4d994aee8eda950fadb3602094e7e4c58466d839eb9bf3ef4f26ab98115"
+    },
+    {
+      "path": "assets/atlas-koshkarbayev.webp",
+      "bytes": 8746,
+      "sha256": "d9117cf7c6010d4490e62ceecd7bb71293a7595920c1b2d8f978f18944acb935"
+    },
+    {
+      "path": "assets/atlas-kulyash.webp",
+      "bytes": 39952,
+      "sha256": "7e6ab272b288edb86732894190433e99ab223dea05005b73232391bd485c7ec0"
+    },
+    {
+      "path": "assets/atlas-lazzat.webp",
+      "bytes": 1702,
+      "sha256": "693b42c493dfc78ad4b8627df09433cd2d5b2dee0601e2efdf88e9447d7418ee"
+    },
+    {
+      "path": "assets/atlas-magzhan.webp",
+      "bytes": 6258,
+      "sha256": "33702d020bdd6efaf544a0ab7b39d494919d531db8d751fba787b3a20fedf072"
+    },
+    {
+      "path": "assets/atlas-margulan.webp",
+      "bytes": 10890,
+      "sha256": "e84998a1b58f5ebfcc8727af8bb6eb0999da7e3930455611861dad1aab53daf0"
+    },
+    {
+      "path": "assets/atlas-mashhur.webp",
+      "bytes": 8854,
+      "sha256": "188790198069b3d59b66b1eef5349e9bba283a8263414dc8e41336ab3f1ed213"
+    },
+    {
+      "path": "assets/atlas-musabayev.webp",
+      "bytes": 22260,
+      "sha256": "a2b7d2b8ef1661ec6781f0523e4ea21e7f41fafd3e71b759f31b1bb25d24406a"
+    },
+    {
+      "path": "assets/atlas-mustafa.webp",
+      "bytes": 9898,
+      "sha256": "fd13670a82699983f09cde271f2177d8654a837bcfc3aae8390fbed8051ca413"
+    },
+    {
+      "path": "assets/atlas-nazarbayev.webp",
+      "bytes": 17608,
+      "sha256": "ae6550e8e4a7f01e61aa6f00614f9fe8b019792b5555796b0f2a3c1d1f3eebec"
+    },
+    {
+      "path": "assets/atlas-olzhas.webp",
+      "bytes": 20822,
+      "sha256": "7c3ca440d0ea9b94466c353ba71e19e5f9e4944012fa792b26ce6da0f35ce0e5"
+    },
+    {
+      "path": "assets/atlas-rypakova.webp",
+      "bytes": 42698,
+      "sha256": "913eef9404f523b7433efb08d3b680c69d82689b642362acd301fbd02cc62026"
+    },
+    {
+      "path": "assets/atlas-saken.webp",
+      "bytes": 30846,
+      "sha256": "43d90bbe229dd79792af94cb029b612bec165654d2711d3fc91c2b804b1ba5c7"
+    },
+    {
+      "path": "assets/atlas-sapiyev.webp",
+      "bytes": 46612,
+      "sha256": "8f6cd52b371b4bb6ee20e1bdf0c506be74ca94865de3861e213ea779b65ef0dc"
+    },
+    {
+      "path": "assets/atlas-sarsenbai.webp",
+      "bytes": 9534,
+      "sha256": "03bbc24abffaeaf2deb5844bdc8920cd24adbde441384658f69da09d2c4ef53c"
+    },
+    {
+      "path": "assets/atlas-sattarkhanov.webp",
+      "bytes": 17410,
+      "sha256": "60d09975513bb6a50445696b2ee701737e0c2029d1088752cb8a60070feb36d5"
+    },
+    {
+      "path": "assets/atlas-shakarim.webp",
+      "bytes": 17936,
+      "sha256": "27247e78828101a450de0ae279d06b3de2d31cb280ce644c3ba9e29306d2b881"
+    },
+    {
+      "path": "assets/atlas-shakhanov.webp",
+      "bytes": 5966,
+      "sha256": "6621acf50b639deba15be9685c5a8afea2a7cc63fdfd9c55ade3ff0b6040e237"
+    },
+    {
+      "path": "assets/atlas-shamshi.webp",
+      "bytes": 16544,
+      "sha256": "57c2d17fea89b10131e62af305804fec006728163545c7bc6cf4d4ae29768a4f"
+    },
+    {
+      "path": "assets/atlas-smetov.webp",
+      "bytes": 18358,
+      "sha256": "558fe9103ab260fd860058501e9ef02bc1f26415411809c4b8d385e062188929"
+    },
+    {
+      "path": "assets/atlas-sultanmakhmut.webp",
+      "bytes": 8910,
+      "sha256": "1b62f362e4da5fb46736660c973ea8280d6ee0235a25ff4e3f28459429748f8d"
+    },
+    {
+      "path": "assets/atlas-tlendiev.webp",
+      "bytes": 10522,
+      "sha256": "05924528c9f35b5a86b31da0978e593faea4d6cd8b9e9cc63f5f47a0cc1268e6"
+    },
+    {
+      "path": "assets/atlas-tokayev.webp",
+      "bytes": 17992,
+      "sha256": "d252746012c885f597e675668000e60e31d368be0d57e0a031a107de4c898ba3"
+    },
+    {
+      "path": "assets/atlas-turar.webp",
+      "bytes": 11972,
+      "sha256": "53e0fc1309f072930bf9dd0a05800a0acb87db03a860bfc937e49ca368b14487"
+    },
+    {
+      "path": "assets/atlas-tynyshpaev.webp",
+      "bytes": 7536,
+      "sha256": "17a92fe98c5abedd763ab520a0a3e66c6a8a3c12508ca95cb55f98632c5c68b8"
+    },
+    {
+      "path": "assets/atlas-zhahansha.webp",
+      "bytes": 9612,
+      "sha256": "2ff8e354ebc1884a2bf14e5a9fc1a81ab4dcfb4e9d1beb3acd4daf84b66da9de"
+    },
+    {
+      "path": "assets/atlas-zhambyl.webp",
+      "bytes": 18602,
+      "sha256": "e449e78c0aefb68fd8715d52ef735e9ee30f85952c826f587b6e32fa82a704dd"
+    },
+    {
+      "path": "assets/atlas-zhusipbek.webp",
+      "bytes": 7386,
+      "sha256": "17c2d44893bbb909023dbfb9c99b1fe0dce0ab564e2d1b279b8a430797a308a1"
+    },
+    {
+      "path": "assets/atlasmap-m001-s.webp",
+      "bytes": 9488,
+      "sha256": "f57a06a545125fb406fe997c8bead1ec2e8a528333fcc2f888a416feeb9e7fed"
+    },
+    {
+      "path": "assets/atlasmap-m001.webp",
+      "bytes": 170668,
+      "sha256": "79fbbdd7fd435c6cb6504d220fbf5976cdf297979747b1de0250868d748022cb"
+    },
+    {
+      "path": "assets/atlasmap-m002-s.webp",
+      "bytes": 7168,
+      "sha256": "bc318c18c954d10c87ba77f5e59db5fda4c52893cc783f11826a10308ec2e765"
+    },
+    {
+      "path": "assets/atlasmap-m002.webp",
+      "bytes": 90952,
+      "sha256": "9c9b096ac6052d571176b61ed1aeea141090eaca1e4c018b739461042ce7163c"
+    },
+    {
+      "path": "assets/atlasmap-m003-s.webp",
+      "bytes": 7764,
+      "sha256": "01c7f6fd7f6cfdf3bec233198bcd6d583c144890eb6cc2f879801613b4f27236"
+    },
+    {
+      "path": "assets/atlasmap-m003.webp",
+      "bytes": 126618,
+      "sha256": "5d1b8c2bb0f894a89172d1565eea13317b95d90d8e92e3b77c8426c36ba1ae41"
+    },
+    {
+      "path": "assets/atlasmap-m004-s.webp",
+      "bytes": 7964,
+      "sha256": "85acf74c5d62bac2c3e784e3a9dedbcc86a8b59968c87aedc646fc06c0a706ca"
+    },
+    {
+      "path": "assets/atlasmap-m004.webp",
+      "bytes": 81334,
+      "sha256": "0b2a125b7ac41be062496f9f2318daa503a59fab462085581673e72089eaf532"
+    },
+    {
+      "path": "assets/atlasmap-m005-s.webp",
+      "bytes": 6496,
+      "sha256": "a6dbe76d5b9178b6f563b33ce347e433929d5c2f9c6f87cd9c7b6cd2b11a2f86"
+    },
+    {
+      "path": "assets/atlasmap-m005.webp",
+      "bytes": 64614,
+      "sha256": "f006d909c3c898f32b8160521ac940dc9d0df1e7b1e618c45a48645837a32cd3"
+    },
+    {
+      "path": "assets/atlasmap-m006-s.webp",
+      "bytes": 9190,
+      "sha256": "907f23665d58099fd85385fdef77e61f1107dcc4a9b502ad96ef3d1dd73bfc81"
+    },
+    {
+      "path": "assets/atlasmap-m006.webp",
+      "bytes": 84370,
+      "sha256": "28743af626851308ccc5951f7a566a35b0c98512bc5bca9ed29f04905c01ecd1"
+    },
+    {
+      "path": "assets/atlasmap-m007-s.webp",
+      "bytes": 9100,
+      "sha256": "dd05e43e24c79a5143c0d84534dde9b6f9dbbfe73c29bd4abebf2b0d05a8b22b"
+    },
+    {
+      "path": "assets/atlasmap-m007.webp",
+      "bytes": 180834,
+      "sha256": "56c549f404423d6d1352caed5d9189ae1e17f91b42d4e4a412af1164b84cc948"
+    },
+    {
+      "path": "assets/atlasmap-m008-s.webp",
+      "bytes": 11892,
+      "sha256": "e38a528c4e4da581ae9b7fa1d87d52af1b110c70481133908f153e7c13cf7b7d"
+    },
+    {
+      "path": "assets/atlasmap-m008.webp",
+      "bytes": 97644,
+      "sha256": "96599e90426d484f0afcf9e69057d228acaa5655adbc62c80df53b3bb047c00e"
+    },
+    {
+      "path": "assets/atlasmap-m009-s.webp",
+      "bytes": 12362,
+      "sha256": "85588a5b06b3f572cdfda47d7abb27ff9d035c3deeb5b3e1aa94cb7638fbc6ec"
+    },
+    {
+      "path": "assets/atlasmap-m009.webp",
+      "bytes": 98730,
+      "sha256": "f33895e8842a37740d61ee4898ca737cf5c8c5db6b1284858d877a9a0fdea0a6"
+    },
+    {
+      "path": "assets/atlasmap-m010-s.webp",
+      "bytes": 9946,
+      "sha256": "b9eed9b788e84dc86ae712eddecc1d611ff8433a324942a7ad8854ca01443a93"
+    },
+    {
+      "path": "assets/atlasmap-m010.webp",
+      "bytes": 89576,
+      "sha256": "33c83cb400fa5a5aaeedcdfbe9a7f2db2f7036f6ba24587267740da4daed50b5"
+    },
+    {
+      "path": "assets/atlasmap-m011-s.webp",
+      "bytes": 10562,
+      "sha256": "bba19236eec2392517273ea062e7d3779c402f3983be3b57909697e0dfbc4a3d"
+    },
+    {
+      "path": "assets/atlasmap-m011.webp",
+      "bytes": 76820,
+      "sha256": "74137db8e982ad058179fb42016cfd2e2b78e7f070ad469853d018e69a8a6167"
+    },
+    {
+      "path": "assets/atlasmap-m012-s.webp",
+      "bytes": 10026,
+      "sha256": "36d5249bbf73968e0611d101615428f6aa442e5d895df1e765014860f70b38b1"
+    },
+    {
+      "path": "assets/atlasmap-m012.webp",
+      "bytes": 88236,
+      "sha256": "309951b23523b3efe7bddb12a30ec125ca1c30f767801c42c002f1c42f6b5ab3"
+    },
+    {
+      "path": "assets/atlasmap-m013-s.webp",
+      "bytes": 8840,
+      "sha256": "acb4c221a72d17cab6f6cead06f909e95f93302ea0386deb3cb4e27dcc2a3b4a"
+    },
+    {
+      "path": "assets/atlasmap-m013.webp",
+      "bytes": 79120,
+      "sha256": "07de91705d0f1f42dac94bef054e954f31d4c7bf27303a5d10b69d6006b028dc"
+    },
+    {
+      "path": "assets/atlasmap-m014-s.webp",
+      "bytes": 11876,
+      "sha256": "261f20243d7799662126a174731a178248a80615c031ecb30a88337c1e1a1655"
+    },
+    {
+      "path": "assets/atlasmap-m014.webp",
+      "bytes": 86584,
+      "sha256": "f5e4c5258e20667ee29920dbdf51c6e4b845bbd696fea2b6599483912de626a1"
+    },
+    {
+      "path": "assets/atlasmap-m015-s.webp",
+      "bytes": 10688,
+      "sha256": "947f7308f88196d326d5846c3375861e6401fb122c18ed5528a401231f879161"
+    },
+    {
+      "path": "assets/atlasmap-m015.webp",
+      "bytes": 101584,
+      "sha256": "9a2345a065366a2deb010e501ffb028ed4fc9e097f564ab8dc0847711632780c"
+    },
+    {
+      "path": "assets/atlasmap-m016-s.webp",
+      "bytes": 8222,
+      "sha256": "a54e75b099486cb8714cf675a1680b772d8dc466e57aeeb522863700e2788ea4"
+    },
+    {
+      "path": "assets/atlasmap-m016.webp",
+      "bytes": 78780,
+      "sha256": "cf85de33973aca657d8186fd8b923c4c9fda16c15ab5d22e08643d26cccf98af"
+    },
+    {
+      "path": "assets/atlasmap-m017-s.webp",
+      "bytes": 2632,
+      "sha256": "5fbcbd893132d453e64c148ab2cda19f2ce9e6a1b8efc9ac74ffcadf6040327f"
+    },
+    {
+      "path": "assets/atlasmap-m017.webp",
+      "bytes": 21964,
+      "sha256": "8fb601546ed61a2fbfa37e3af8a6a7aefac97ee59015aaa47940a8a9c07721b0"
+    },
+    {
+      "path": "assets/atlasmap-m018-s.webp",
+      "bytes": 8654,
+      "sha256": "c70da1f630de906fc84472705e2291417f946f1e1a5def00ae132246ceb2d6d1"
+    },
+    {
+      "path": "assets/atlasmap-m018.webp",
+      "bytes": 107686,
+      "sha256": "6c3fa737802627f5ea1a9d68a3c4624bc418019fb07c5f89a89d72da8697e055"
+    },
+    {
+      "path": "assets/atlasmap-m019-s.webp",
+      "bytes": 7946,
+      "sha256": "d95e6e110c8da102b59466557d31bd7769f22be8e032a4c0289c68596eb578a3"
+    },
+    {
+      "path": "assets/atlasmap-m019.webp",
+      "bytes": 38462,
+      "sha256": "131c55aae664681a58ce136423e107375e6839c831dab3bf0a37e17ef8351428"
+    },
+    {
+      "path": "assets/atlasmap-m020-s.webp",
+      "bytes": 6370,
+      "sha256": "d59f8e33e6d94073200eb175b015c2847ca98b31cc5888dea63075d833fe1afe"
+    },
+    {
+      "path": "assets/atlasmap-m020.webp",
+      "bytes": 107004,
+      "sha256": "3da026b14fd18a204993c44f61e760ff522e3fd81aec6c4b1b0efc724dbc2da2"
+    },
+    {
+      "path": "assets/atlasmap-m021-s.webp",
+      "bytes": 5848,
+      "sha256": "dc4ca892c15a86cd630ad4885c81c180a9c2cb22d8f794e6a8281177bbd59cf6"
+    },
+    {
+      "path": "assets/atlasmap-m021.webp",
+      "bytes": 116590,
+      "sha256": "acbd21cc6c5071297fccfec6a2d30e8270c89413becefb9d810fc60019dbc44e"
+    },
+    {
+      "path": "assets/atlasmap-m022-s.webp",
+      "bytes": 7752,
+      "sha256": "ff6d0977de76d8f04d42d8e3fea3512ec760140a083d3cc84d1f6ca9aad209d4"
+    },
+    {
+      "path": "assets/atlasmap-m022.webp",
+      "bytes": 128644,
+      "sha256": "32fac7f37c89b514555605e79f0590916657f340c419a2328f86fad7095c9ced"
+    },
+    {
+      "path": "assets/atlasmap-m023-s.webp",
+      "bytes": 4840,
+      "sha256": "72ce527eef3b70427ab2603d94b65ee4776086dda98225463ed2d1aee028b95f"
+    },
+    {
+      "path": "assets/atlasmap-m023.webp",
+      "bytes": 36282,
+      "sha256": "17adfcca02fc8328868deacec91732ed69292cb78f7cf05ed5eef1d3f42a3497"
+    },
+    {
+      "path": "assets/atlasmap-m024-s.webp",
+      "bytes": 5768,
+      "sha256": "368d576be74a8d04849ab2bca615f82a28ae5f5b57520105442b7b20c5ef70e9"
+    },
+    {
+      "path": "assets/atlasmap-m024.webp",
+      "bytes": 8942,
+      "sha256": "db47fc962ee2c6c11e7b1162377a0450dcfd33e83b45f6ce37a2e6c26566ba58"
+    },
+    {
+      "path": "assets/atlasmap-m025-s.webp",
+      "bytes": 10802,
+      "sha256": "55d4d1c871463c82afd906f5b778e45d10f0b723b022f968c709c85b04b57d8e"
+    },
+    {
+      "path": "assets/atlasmap-m025.webp",
+      "bytes": 100972,
+      "sha256": "4b21f8c94d890db923a79774cab426c373ae426941d0dbdc4dfb85e66699cb4d"
+    },
+    {
+      "path": "assets/atlasmap-m026-s.webp",
+      "bytes": 8138,
+      "sha256": "a4da9c48507ca1e0217232dcd08edcb3f05a92ab2e79c98289df5f3ca015b874"
+    },
+    {
+      "path": "assets/atlasmap-m026.webp",
+      "bytes": 28334,
+      "sha256": "95c1ce38d0e3e59803e01e430e1087ddfc4b26d8593101943eb0bf093a530d58"
+    },
+    {
+      "path": "assets/atlasmap-m027-s.webp",
+      "bytes": 6034,
+      "sha256": "426422610ad083908e70562287477f832782fba29ea57f23ccaf9cfa1ab5adee"
+    },
+    {
+      "path": "assets/atlasmap-m027.webp",
+      "bytes": 49358,
+      "sha256": "969517183af5212ccc1cf0bd6b16cc6fb34f9fa7bb0b2fcabf8e14218938ba24"
+    },
+    {
+      "path": "assets/atlasmap-m028-s.webp",
+      "bytes": 6032,
+      "sha256": "0fa444e59030fd755253ce9725559cf7b3aa4122416df70aeb8694a861540ec2"
+    },
+    {
+      "path": "assets/atlasmap-m028.webp",
+      "bytes": 28018,
+      "sha256": "ee0abde6e29a04d78d108bbb32ca5322ffe1c9b269b648d8f2616778703d993c"
+    },
+    {
+      "path": "assets/atlasmap-m029-s.webp",
+      "bytes": 5744,
+      "sha256": "03c58bdca53bc1386617e9dc342716de2dd1ee878b88b98a9212228bd55a953f"
+    },
+    {
+      "path": "assets/atlasmap-m029.webp",
+      "bytes": 9510,
+      "sha256": "07cb94f0b9167be1a6176f6ef201e7d9ff230cdb21c68c8ffc17b1b1cdef5d74"
+    },
+    {
+      "path": "assets/atlasmap-m030-s.webp",
+      "bytes": 8050,
+      "sha256": "b346a2dcc02a280a04ca0a9b68ae2e1a7eb1bf5f5e46b8734d89844b1b86f32a"
+    },
+    {
+      "path": "assets/atlasmap-m030.webp",
+      "bytes": 66370,
+      "sha256": "53d7eba835ff31e03055b310a7f79ae21c5879146fe924ef54d0548df27322af"
+    },
+    {
+      "path": "assets/atlasmap-m031-s.webp",
+      "bytes": 10132,
+      "sha256": "d1472b25b33a9fcd84e81ed69a604b0972765a78b809d66ddf7a87be63ebbb78"
+    },
+    {
+      "path": "assets/atlasmap-m031.webp",
+      "bytes": 203716,
+      "sha256": "3eba896d201f375ece95420cb2e71cfea09feed056e0d043c99e3c2199a34e88"
+    },
+    {
+      "path": "assets/atlasmap-m032-s.webp",
+      "bytes": 8130,
+      "sha256": "adbe6d99ce7650fb7ab056bbee343f3c909040e40fc7df84d8e61fc4691f1412"
+    },
+    {
+      "path": "assets/atlasmap-m032.webp",
+      "bytes": 141836,
+      "sha256": "4b07cc49903de95863eb7c65e90ae2e2df7eab0453a53eca42281cceaf5f6d1f"
+    },
+    {
+      "path": "assets/atlasmap-m033-s.webp",
+      "bytes": 7502,
+      "sha256": "b7f0517a539521cbe2656dca6d43487578ef67224f49d6ddff4c03e21366be91"
+    },
+    {
+      "path": "assets/atlasmap-m033.webp",
+      "bytes": 67094,
+      "sha256": "78340d4665a8eb633450d96598de301494a7f75eec3969157b41fc208de658ba"
+    },
+    {
+      "path": "assets/atlasmap-m034-s.webp",
+      "bytes": 4480,
+      "sha256": "88d737da762cd4ad2775ea6cfe9230095d7f7295c49f534f28a4002c5619ae05"
+    },
+    {
+      "path": "assets/atlasmap-m034.webp",
+      "bytes": 28040,
+      "sha256": "f95c39e29f43e0be2986e7836fdb4c4ccadf353e43b025bfda10b16e06896289"
+    },
+    {
+      "path": "assets/atlasmap-m035-s.webp",
+      "bytes": 6706,
+      "sha256": "de0ecdca3c9cf17df80adb1c0a4ad0708f2a0a1a78ff51785d7042087653ca94"
+    },
+    {
+      "path": "assets/atlasmap-m035.webp",
+      "bytes": 1052648,
+      "sha256": "c57e72a3941c035f86c4af13c37f533a20576f0487f2446b85c41d01ec6b8d76"
+    },
+    {
+      "path": "assets/atlasmap-m036-s.webp",
+      "bytes": 7028,
+      "sha256": "77fce29855a455e825841a215adebcd3e97933cf451810983a9a3f8177321eb4"
+    },
+    {
+      "path": "assets/atlasmap-m036.webp",
+      "bytes": 930436,
+      "sha256": "90a03729606bd95d9b12b449753fe2face6be2a29b4f8801b823ec5245b47e53"
+    },
+    {
+      "path": "assets/atlasmap-m037-s.webp",
+      "bytes": 10162,
+      "sha256": "5c37decea7d7c8e00372114932ced9d463b3e5a8b6e7fd04af811975b7d94e46"
+    },
+    {
+      "path": "assets/atlasmap-m037.webp",
+      "bytes": 195670,
+      "sha256": "4560f63f1cdb7ed4bcad74ea3454cff0d03e761d704b82ee852a956df85b5c5d"
+    },
+    {
+      "path": "assets/atlasmap-m038-s.webp",
+      "bytes": 7120,
+      "sha256": "a15e2b142e96c3e75012d3f1645eaf0f5081f842ea34553b53c37ec106ceadc9"
+    },
+    {
+      "path": "assets/atlasmap-m038.webp",
+      "bytes": 120834,
+      "sha256": "eab734f428e248dbb95a5aa0802cdba4470f84b36645c2319a0736fd5f59824e"
+    },
+    {
+      "path": "assets/atlasmap-m039-s.webp",
+      "bytes": 9806,
+      "sha256": "a4cf65c6fcb67cb1cfd7a192d3694a7e8e34ca0924ea2e1056a9d72489842664"
+    },
+    {
+      "path": "assets/atlasmap-m039.webp",
+      "bytes": 405950,
+      "sha256": "dc25f5e29dd4f713ad0fe0c523c6100d7706b91cff016abf0ed16a20d11209ea"
+    },
+    {
+      "path": "assets/atlasmap-m040-s.webp",
+      "bytes": 9578,
+      "sha256": "a68709cf22b22d0befcabfc72f318d99c627377a968da3fb3ca36ce0c1c88122"
+    },
+    {
+      "path": "assets/atlasmap-m040.webp",
+      "bytes": 393608,
+      "sha256": "024899289fab88b411f06405f238cb34bce2f45f5c3e8f995b6b563abab63a2c"
+    },
+    {
+      "path": "assets/atlasmap-m041-s.webp",
+      "bytes": 8590,
+      "sha256": "f3b32d76dd0309d0d59f4c598435b4d8b242da825a749116a2b812dc6edec671"
+    },
+    {
+      "path": "assets/atlasmap-m041.webp",
+      "bytes": 360716,
+      "sha256": "35781f994093e43d18611f666b626050e3f85ceacdbf02c83cf82b607f7e3b2d"
+    },
+    {
+      "path": "assets/atlasmap-m042-s.webp",
+      "bytes": 10414,
+      "sha256": "210b60324c8b7279ed03db707935342ba0a8e5d6699202221f7fe1e25bd3105e"
+    },
+    {
+      "path": "assets/atlasmap-m042.webp",
+      "bytes": 332694,
+      "sha256": "615896bfec6b416273be3432d70d015db4257da4bf38c174ab2e9d5cb2d81611"
+    },
+    {
+      "path": "assets/atlasmap-m043-s.webp",
+      "bytes": 10862,
+      "sha256": "48318855b5c39ae6535e71309e8537c2cf6ce8630711f66fc802ea5a68eedc75"
+    },
+    {
+      "path": "assets/atlasmap-m043.webp",
+      "bytes": 430686,
+      "sha256": "1d4fc3b3748b520754d517c3d304222dfe393b07ca21327fe6439e6def9b2c20"
+    },
+    {
+      "path": "assets/atlasmap-m044-s.webp",
+      "bytes": 8868,
+      "sha256": "fb0876aae79889763e08f964f4f3827f1a8d276aee78aaa23dcbec7fb4a2405a"
+    },
+    {
+      "path": "assets/atlasmap-m044.webp",
+      "bytes": 370674,
+      "sha256": "bb7fcec37b213e626c6b11b7dbc79779e168266f84daaed59b6402bf58be1345"
+    },
+    {
+      "path": "assets/atlasmap-m045-s.webp",
+      "bytes": 8224,
+      "sha256": "7c3f7b7bff3b8e2ff643a23d8dbd455b66bfa95830b999f3bfe9ae7361c6e160"
+    },
+    {
+      "path": "assets/atlasmap-m045.webp",
+      "bytes": 351090,
+      "sha256": "ffc1211fd7631479387d792dccc9a162d13d1c2e7a5c02c1643f543810a3990c"
+    },
+    {
+      "path": "assets/atlasmap-m046-s.webp",
+      "bytes": 9392,
+      "sha256": "2495e729b03f7f17e2bd1a56ba1b509b44a3d4decb6e2529cf952249f331dabc"
+    },
+    {
+      "path": "assets/atlasmap-m046.webp",
+      "bytes": 441670,
+      "sha256": "350952da41f3fb824daf2b26762d53dcffb4a97172e624abcc28496addc37895"
+    },
+    {
+      "path": "assets/atlasmap-m047-s.webp",
+      "bytes": 9138,
+      "sha256": "b3d8453ce0830f8842b53e0db014d41c399c9cd69abad021e4019216c378ad1d"
+    },
+    {
+      "path": "assets/atlasmap-m047.webp",
+      "bytes": 436724,
+      "sha256": "dcbaa9f52341047d3339ab05bf660da7e76d19ae99a5554e4ce4d1103b642962"
+    },
+    {
+      "path": "assets/atlasmap-m048-s.webp",
+      "bytes": 10942,
+      "sha256": "d300faf5346757d7a4ea9306d9f6ad7cd4d84b504f26bb716ed40e378f3a357c"
+    },
+    {
+      "path": "assets/atlasmap-m048.webp",
+      "bytes": 473780,
+      "sha256": "6d7fc1a5a681182661af187750df1bd29a49640cdac0a4152a3894d4bc684a41"
+    },
+    {
+      "path": "assets/atlasmap-m049-s.webp",
+      "bytes": 8922,
+      "sha256": "648cc64acfb69e72fa2a89f799ea6c5f1051375f04c88bc16bb1ed063d51a7f8"
+    },
+    {
+      "path": "assets/atlasmap-m049.webp",
+      "bytes": 441894,
+      "sha256": "66b10d1a740752a096ac6a08c7891001ae53fafef7bd6b3c85b0f80e60670a76"
+    },
+    {
+      "path": "assets/atlasmap-m050-s.webp",
+      "bytes": 11392,
+      "sha256": "bb813fe022b9381236b022823513430261d8b4fe1f13ce188913f6df10776b28"
+    },
+    {
+      "path": "assets/atlasmap-m050.webp",
+      "bytes": 459684,
+      "sha256": "44bc80908fc8f631eb6218582f36214a1571eacc6c22cc29ba73bddeff881f62"
+    },
+    {
+      "path": "assets/atlasmap-m051-s.webp",
+      "bytes": 12868,
+      "sha256": "f05501b10dc840257942a5c8c09449768c16ae7fa28c40f6154547b350320256"
+    },
+    {
+      "path": "assets/atlasmap-m051.webp",
+      "bytes": 525952,
+      "sha256": "03adc25b7b9e818f04e0feaf1c33c6897541df21312edc3c1f43f84a34407235"
+    },
+    {
+      "path": "assets/atlasmap-m052-s.webp",
+      "bytes": 7040,
+      "sha256": "bb53723dbbaaa66989ed1f1b8c6b546a97195f4e593bafc4a00e412520eedf68"
+    },
+    {
+      "path": "assets/atlasmap-m052.webp",
+      "bytes": 252720,
+      "sha256": "4acd8e6ccab5d109358248644d6091d327f0af42eba294b4c08b9729bac385f2"
+    },
+    {
+      "path": "assets/atlasmap-m053-s.webp",
+      "bytes": 12174,
+      "sha256": "d852c6294b9b4042bd1b93c7d606c3f4b999ab75bf43be6fdf2d67ef522af7a0"
+    },
+    {
+      "path": "assets/atlasmap-m053.webp",
+      "bytes": 452332,
+      "sha256": "0c2f98c7771ddc43a983eca5e9cc9197a54688de2a1c23cdd90d965c3802122f"
+    },
+    {
+      "path": "assets/atlasmap-m054-s.webp",
+      "bytes": 11360,
+      "sha256": "3929e217380e0d67f6a374e2b535c1dc518f56e6195882a9cdf972e9cb15737a"
+    },
+    {
+      "path": "assets/atlasmap-m054.webp",
+      "bytes": 509010,
+      "sha256": "d968bf3723bf6fe26865057fa5bc509797f44cf7c1862648c4fd4c9d0c3277d4"
+    },
+    {
+      "path": "assets/atlasmap-m055-s.webp",
+      "bytes": 9416,
+      "sha256": "6527e5de18e41df45eaaac38bbfe0faf3a8779774b064edb74f82bf405dd4684"
+    },
+    {
+      "path": "assets/atlasmap-m055.webp",
+      "bytes": 278014,
+      "sha256": "9edbc80cae266647a4f214e2c4694531f2562914c739eed5bf7378f35aed9cde"
+    },
+    {
+      "path": "assets/atlasmap-m056-s.webp",
+      "bytes": 8022,
+      "sha256": "568b182917d5bc94beade582485ea8bf30e14e22908909c0dbdc73e824e2ece9"
+    },
+    {
+      "path": "assets/atlasmap-m056.webp",
+      "bytes": 472518,
+      "sha256": "a600f12e2d969cb28eed062283662ff2bc853d65bff740ce70b9c3441edb08b4"
+    },
+    {
+      "path": "assets/atlasmap-m057-s.webp",
+      "bytes": 10270,
+      "sha256": "7b297b84e5a03b0d433d345edb40408f272930fb3379d2607617c1c1dbf3ace4"
+    },
+    {
+      "path": "assets/atlasmap-m057.webp",
+      "bytes": 387556,
+      "sha256": "1b91c704918221c370c5ce0089a4f2107f6fdd490d28b7dcf5f14bfe9767ad9a"
+    },
+    {
+      "path": "assets/atlasmap-m058-s.webp",
+      "bytes": 10176,
+      "sha256": "27043262cf0b3f0f8ce8bc4f92267e1b430ba48b20c3fab4602fc53729371e12"
+    },
+    {
+      "path": "assets/atlasmap-m058.webp",
+      "bytes": 458292,
+      "sha256": "7bcf6659d9cb58090bd0aac84118d6ae811ec69988a0f3c9e3500c558d15c397"
+    },
+    {
+      "path": "assets/atlasmap-m059-s.webp",
+      "bytes": 9670,
+      "sha256": "79cdedf24fba6cf20aeeed01febb371d0252532a90ea97f0501f1f4855634050"
+    },
+    {
+      "path": "assets/atlasmap-m059.webp",
+      "bytes": 428342,
+      "sha256": "fdd431fe1dd3f93b38772cbb31ab4872a80fa8fbdec601878f6c7875742ff0b9"
+    },
+    {
+      "path": "assets/atlasmap-m060-s.webp",
+      "bytes": 9922,
+      "sha256": "296b1c0409a404fbd98b7c95a6072118934daa5f9effe7e9837600a7b810964f"
+    },
+    {
+      "path": "assets/atlasmap-m060.webp",
+      "bytes": 390258,
+      "sha256": "718822a2eaeed2f4af297e4132e8a91b90c19ba2af88d21de241519525251c0d"
+    },
+    {
+      "path": "assets/atlasmap-m061-s.webp",
+      "bytes": 9070,
+      "sha256": "a927e5373ae1a166e1622d2cf5b6372a706642b795a51470dacd35bd23852b97"
+    },
+    {
+      "path": "assets/atlasmap-m061.webp",
+      "bytes": 319510,
+      "sha256": "b1c8e2a4413a79bed614b0e37ec9c90eb0c6cc89d6b9cd59a829f80e6a500f99"
+    },
+    {
+      "path": "assets/atlasmap-m062-s.webp",
+      "bytes": 10852,
+      "sha256": "830bc5fb5906b96ede1c7a937995a336e8eebbf67d161e089ab2b469fd7787d7"
+    },
+    {
+      "path": "assets/atlasmap-m062.webp",
+      "bytes": 509816,
+      "sha256": "44fb440c42be4d7f0e011515bf554690e3a8b6b49e587c7f72ae47cc070ddf4d"
+    },
+    {
+      "path": "assets/atlasmap-m063-s.webp",
+      "bytes": 9304,
+      "sha256": "0aadda68a8a63e811a7a09804eb1bf276520ab6370a30f86d6830b74f133f4a2"
+    },
+    {
+      "path": "assets/atlasmap-m063.webp",
+      "bytes": 380206,
+      "sha256": "7c47f6c8ae82fc8e8ad910f0556a3803732e8f278830ce76a5ea79eb11f8c89f"
+    },
+    {
+      "path": "assets/atlasmap-m064-s.webp",
+      "bytes": 10796,
+      "sha256": "dbce32ee4d6562effd725de66b7a3138ff97184e1d6a6c988cf71eb3ab23f027"
+    },
+    {
+      "path": "assets/atlasmap-m064.webp",
+      "bytes": 494862,
+      "sha256": "eb40bd80c9e5ec029eccf9395b18ad3bced5dce247f3bd72967c3f2f40ca594b"
+    },
+    {
+      "path": "assets/atlasmap-m065-s.webp",
+      "bytes": 11686,
+      "sha256": "18d5492467489e3acd1f7e67a6f5a601065726adfb62cc77550a4e369e7610ae"
+    },
+    {
+      "path": "assets/atlasmap-m065.webp",
+      "bytes": 483468,
+      "sha256": "830d440c4cd75b080049720daa6885258c7091658a274be49c914a0ef127d7d6"
+    },
+    {
+      "path": "assets/atlasmap-m066-s.webp",
+      "bytes": 10730,
+      "sha256": "d8bbda5fee7a770aea5d371fdb54007f76cc9bd1f903ba1d00b0c65dad61be36"
+    },
+    {
+      "path": "assets/atlasmap-m066.webp",
+      "bytes": 451568,
+      "sha256": "141c3a51398f31a84889dbac4961836aeafa20e67d6738fed57c7d61a5d5108c"
+    },
+    {
+      "path": "assets/atlasmap-m067-s.webp",
+      "bytes": 12780,
+      "sha256": "1efbd3f2ce81d06ff7f9663d7ef92c15fbd68e62e1bad934cf0f8ecfdb108daf"
+    },
+    {
+      "path": "assets/atlasmap-m067.webp",
+      "bytes": 435246,
+      "sha256": "f942827ad5654123680930c17581b555269f48d4fb719036f31127d45e5d65dd"
+    },
+    {
+      "path": "assets/atlasmap-m068-s.webp",
+      "bytes": 8678,
+      "sha256": "5fb9cdcb73ce3a7492afdcece8658886ac157a4187531531f599dd68b960e28f"
+    },
+    {
+      "path": "assets/atlasmap-m068.webp",
+      "bytes": 309318,
+      "sha256": "08fb61b2e2ca976d83fc656a4829f696b4cbb84fcd6734a723ed3d1c446afa98"
+    },
+    {
+      "path": "assets/atlasmap-m069-s.webp",
+      "bytes": 11174,
+      "sha256": "b0d8a29113fc52c6908b217a7d9b64c8714f198fc441c25f79aba6878e14af96"
+    },
+    {
+      "path": "assets/atlasmap-m069.webp",
+      "bytes": 413584,
+      "sha256": "ee4decf25cb01108a62c05209f7e2cfbb06376c3df4dc28397f08a539cf101a4"
+    },
+    {
+      "path": "assets/atlasmap-m070-s.webp",
+      "bytes": 8366,
+      "sha256": "6159a8a290f247f43ca1b900c8e1b374e2d16ffd504313fddd80e026a68a120e"
+    },
+    {
+      "path": "assets/atlasmap-m070.webp",
+      "bytes": 350106,
+      "sha256": "aca75029da088d2d7302f89f024a2410dd9479d06a87185e822580d26308c08b"
+    },
+    {
+      "path": "assets/atlasmap-m071-s.webp",
+      "bytes": 9482,
+      "sha256": "4f168fee16d0d956aec6b81b9dd9a96879873f58fe001cff4a7ed62e911bf93b"
+    },
+    {
+      "path": "assets/atlasmap-m071.webp",
+      "bytes": 394608,
+      "sha256": "2d0c33b67dc949bbc1ac98711671c7be45117dc2b1443557354ec76d274b72ea"
+    },
+    {
+      "path": "assets/atlasmap-m072-s.webp",
+      "bytes": 10498,
+      "sha256": "fc3b3793468bcbb7d473c6241cd879a6b23c121e6025be266b359241bfa2dccc"
+    },
+    {
+      "path": "assets/atlasmap-m072.webp",
+      "bytes": 444952,
+      "sha256": "de6601a328464d0b6cbd2614fd6244eab3285e6c29aaa6d8d5f10dc4ba7e6464"
+    },
+    {
+      "path": "assets/atlasmap-m073-s.webp",
+      "bytes": 5802,
+      "sha256": "c3bf216fc2ee98ee4d917d046077d2e5e7d22d51bd11a38a71600480da459b8a"
+    },
+    {
+      "path": "assets/atlasmap-m073.webp",
+      "bytes": 403798,
+      "sha256": "50173d7299ee4c408ac45fc8c8ffeea29e2f558af886fa6d7a7fe2d302f83289"
+    },
+    {
+      "path": "assets/atlasmap-m074-s.webp",
+      "bytes": 12580,
+      "sha256": "672c65fd51cc5f4f1818919c3fc2167cecc1fa2770c2466926f63bea39871c75"
+    },
+    {
+      "path": "assets/atlasmap-m074.webp",
+      "bytes": 431924,
+      "sha256": "e08aa840c6ab46ad408084c82eec8cd83584c2c764617e6078c9751b5bcbfd37"
+    },
+    {
+      "path": "assets/atlasmap-m075-s.webp",
+      "bytes": 10566,
+      "sha256": "d22700a7c14323aecf8b1b5327c769e521f3777fd5ca563dc174bf6035f6a771"
+    },
+    {
+      "path": "assets/atlasmap-m075.webp",
+      "bytes": 340158,
+      "sha256": "90577a13ed474c078ea9d00d2dfec924bd2ceca44305ed7fbac195cae3513857"
+    },
+    {
+      "path": "assets/atlasmap-m076-s.webp",
+      "bytes": 12304,
+      "sha256": "00b583806b49571d986a7ed54e81f014e1c98e32968ab404c10c0b241a71acd8"
+    },
+    {
+      "path": "assets/atlasmap-m076.webp",
+      "bytes": 450146,
+      "sha256": "919e9eedfad67520da254f04ce98875a51810e368f50530a8838f2a842c8b31b"
+    },
+    {
+      "path": "assets/atlasmap-m077-s.webp",
+      "bytes": 12142,
+      "sha256": "9ef8fe30ea078b987015d7c213555981320ff4374140341d4110ee7d1c4d3852"
+    },
+    {
+      "path": "assets/atlasmap-m077.webp",
+      "bytes": 507876,
+      "sha256": "784c1ada438c4da66eeb6d281dc75fed92c29000042f905a59eaead4801e7b09"
+    },
+    {
+      "path": "assets/atlasmap-m078-s.webp",
+      "bytes": 9570,
+      "sha256": "7e34adca13d6289d564c6b2f207c4ee78d3b1e45bd4bc46cb5321b2af49b9df2"
+    },
+    {
+      "path": "assets/atlasmap-m078.webp",
+      "bytes": 349600,
+      "sha256": "59d1accf427b5bd364175e9e44694bd5706ad7c4e2f4b978c85aa3f2874ab3a5"
+    },
+    {
+      "path": "assets/atlasmap-m079-s.webp",
+      "bytes": 12194,
+      "sha256": "8a8d3cf4811d99ed445aa75a64b1b6ecd602d3efaa46562536065666a73c6e03"
+    },
+    {
+      "path": "assets/atlasmap-m079.webp",
+      "bytes": 441170,
+      "sha256": "8e3a5b0702d9028507dcc4fd63c0b5a6df2d434b7ab05dba13f352d7b1f5f8e9"
+    },
+    {
+      "path": "assets/atlasmap-m080-s.webp",
+      "bytes": 12522,
+      "sha256": "cf8cdbedcf76a00ee99edd4fd39d89b651bb4923d18f3c2379ae3d3f2c934c5f"
+    },
+    {
+      "path": "assets/atlasmap-m080.webp",
+      "bytes": 492938,
+      "sha256": "284062a5a1da7c8fa1d4c1756ee6f1e7448784ffc3a91ff577bdf878c7e70336"
+    },
+    {
+      "path": "assets/atlasmap-m081-s.webp",
+      "bytes": 10340,
+      "sha256": "0e50bbf55923009a34f3c18cd6667894313e8653ba41ce2e7c7468bb39665a5f"
+    },
+    {
+      "path": "assets/atlasmap-m081.webp",
+      "bytes": 385274,
+      "sha256": "0765b9b4db0300bf93f42debcf63b967a252cc89c7f1aa78c1e5f34bcee26faa"
+    },
+    {
+      "path": "assets/atlasmap-m082-s.webp",
+      "bytes": 11152,
+      "sha256": "d683a8b3183ca6e3d3e4864e8a93013b3f2da8e0f2161dc817c154f7471f9093"
+    },
+    {
+      "path": "assets/atlasmap-m082.webp",
+      "bytes": 449408,
+      "sha256": "8abead0cccd2bdb241532e66239f8075fa89e39d8ed31d03c05cde2a32c575bc"
+    },
+    {
+      "path": "assets/atlasmap-m083-s.webp",
+      "bytes": 12318,
+      "sha256": "a793cbdf05d7ac53e711172d289bce2a65bc71b6cddb45f04cdc46ad86ffe2c4"
+    },
+    {
+      "path": "assets/atlasmap-m083.webp",
+      "bytes": 383042,
+      "sha256": "b34ef9ff6dffcfb4f49bfba6205b79803b1c124d904b637bff1ae6abd3675120"
+    },
+    {
+      "path": "assets/atlasmap-m084-s.webp",
+      "bytes": 11514,
+      "sha256": "a7ee1d2ef571da94091eda0c32206b0f86defd4a1ee2bbfbbda7b53b91bca245"
+    },
+    {
+      "path": "assets/atlasmap-m084.webp",
+      "bytes": 354716,
+      "sha256": "4bf5f968607183a52fbc42f7a159786e8a08acc86185a12a93ae3677b4c620c9"
+    },
+    {
+      "path": "assets/atlasmap-m085-s.webp",
+      "bytes": 9596,
+      "sha256": "01472c4669dc70b2383689b233c1097b0c470a0fcc45540a3ce61624182af007"
+    },
+    {
+      "path": "assets/atlasmap-m085.webp",
+      "bytes": 408328,
+      "sha256": "95238737df06c263873ac9965a345f7d6f656984329b7b85307f6b188b9f03ec"
+    },
+    {
+      "path": "assets/atlasmap-m086-s.webp",
+      "bytes": 11662,
+      "sha256": "ed6c38cc8261dd2bcee1dce2880e83e89813762d598d8c4454c7c635e292e86c"
+    },
+    {
+      "path": "assets/atlasmap-m086.webp",
+      "bytes": 439726,
+      "sha256": "d809830a688ace5d698ec1ed0b848715000815c13ecd5dd0cfcf0900e3d86c79"
+    },
+    {
+      "path": "assets/atlasmap-m087-s.webp",
+      "bytes": 11900,
+      "sha256": "99af9903180079c2f28ead11d881b32a641bf0a0bc641de1c0409a9475903a9e"
+    },
+    {
+      "path": "assets/atlasmap-m087.webp",
+      "bytes": 460630,
+      "sha256": "b5d1da0994d8018dcd9bc72423f08ce15f4ea7a74f97e16a68364f02862e5a96"
+    },
+    {
+      "path": "assets/atlasmap-m088-s.webp",
+      "bytes": 12246,
+      "sha256": "47c74993142ec36cdc0c9aa3ea5a614f707c47de33048870587811a8fb86b2f8"
+    },
+    {
+      "path": "assets/atlasmap-m088.webp",
+      "bytes": 463166,
+      "sha256": "c043546a188f1f41033d5ef6413b8c41929755e082d47f6fb06a1fefad77ab04"
+    },
+    {
+      "path": "assets/atlasmap-m089-s.webp",
+      "bytes": 12116,
+      "sha256": "d82d2315b0ba9d2af67c7c16eef9e481b267a10d8e33569ee0489ea9ea1fbf95"
+    },
+    {
+      "path": "assets/atlasmap-m089.webp",
+      "bytes": 516228,
+      "sha256": "493e7a5b39b97b3dc94a4dbea17ea99a3c2ff68c63bdb4e5e41060f0053b9b23"
+    },
+    {
+      "path": "assets/atlasmap-m090-s.webp",
+      "bytes": 11284,
+      "sha256": "332e346e8f1a9cae113bd71e2b64a2700100c3b188916c666da68bbd1db23b9e"
+    },
+    {
+      "path": "assets/atlasmap-m090.webp",
+      "bytes": 448388,
+      "sha256": "200e2ae3e92226bbfc40970e352243e885f053b82bf40e26a4c129db1bac4a83"
+    },
+    {
+      "path": "assets/atlasmap-m091-s.webp",
+      "bytes": 11754,
+      "sha256": "86d48faad5512c511eff59b792084ecbc2c8d49acbea90c21653ccb8e2ebf708"
+    },
+    {
+      "path": "assets/atlasmap-m091.webp",
+      "bytes": 442154,
+      "sha256": "9cd181da8b13dc09f7e3cbee26e9bdddbf809614ccf622e3e564d2ab55e88d7b"
+    },
+    {
+      "path": "assets/atlasmap-m092-s.webp",
+      "bytes": 11594,
+      "sha256": "f6666b508ce1a6a55d3fe729927e876331128baa37cf9a87ee1fa0fee3729894"
+    },
+    {
+      "path": "assets/atlasmap-m092.webp",
+      "bytes": 454592,
+      "sha256": "ad925803cee6fe03016fcd901cc0beaa2c18dd666651c3aa4ea6ac94d6a0e73d"
+    },
+    {
+      "path": "assets/atlasmap-m093-s.webp",
+      "bytes": 11904,
+      "sha256": "27bf6ba45de705a790214da1416f93d2a21a3b9309c136552c777e615892a9a0"
+    },
+    {
+      "path": "assets/atlasmap-m093.webp",
+      "bytes": 415286,
+      "sha256": "03ba99f46af7a49f3ae68410d0974e4fe5585dbece78e91f9299ffc7952dbcc9"
+    },
+    {
+      "path": "assets/atlasmap-m094-s.webp",
+      "bytes": 11670,
+      "sha256": "75fa97d68808f42a2da24de2d8887aef397631cf21d644011627f4e9ed3a4cda"
+    },
+    {
+      "path": "assets/atlasmap-m094.webp",
+      "bytes": 398356,
+      "sha256": "4179d28079a6aa8b51bc22374f89cee6f95f6823e7b968306c8883065794b716"
+    },
+    {
+      "path": "assets/atlasmap-m095-s.webp",
+      "bytes": 10964,
+      "sha256": "4550410d8acdc6cea689dfffff783630a162227a53c0ad7211ef90462b5685e1"
+    },
+    {
+      "path": "assets/atlasmap-m095.webp",
+      "bytes": 431378,
+      "sha256": "fafb2cf557157e536a21811b0d22e6913d6899518b2fede2ef94c30eb26e49ab"
+    },
+    {
+      "path": "assets/atlasmap-m096-s.webp",
+      "bytes": 11882,
+      "sha256": "06dbeaf0f9704f71584daeae9f4ee0858d8202bf1e4488e067989c13897e890a"
+    },
+    {
+      "path": "assets/atlasmap-m096.webp",
+      "bytes": 530146,
+      "sha256": "4b0636a05f8aa16de1bac035e0c3c0cacd5371136ca5927c74c0fd1198c7e58a"
+    },
+    {
+      "path": "assets/atlasmap-m097-s.webp",
+      "bytes": 8148,
+      "sha256": "e4d67f75e99f776393e2d4257a9f9f37ec8643539a6e59249abc26dbcbe5ed9b"
+    },
+    {
+      "path": "assets/atlasmap-m097.webp",
+      "bytes": 382458,
+      "sha256": "c551bd516956f5d953e7419cc3b9ba881b49c84be82c734eb62b624e3e2fe4c2"
+    },
+    {
+      "path": "assets/atlasmap-m098-s.webp",
+      "bytes": 9252,
+      "sha256": "f20b16002866c04cd76e1556b034458e98cdfe029b1413c32dbea29b380ac2d7"
+    },
+    {
+      "path": "assets/atlasmap-m098.webp",
+      "bytes": 450796,
+      "sha256": "60c5e8248c16d3b04764146e7aca92bdf4f149daae3020c4c61a4d54335f4f66"
+    },
+    {
+      "path": "assets/atlasmap-m099-s.webp",
+      "bytes": 11172,
+      "sha256": "ba7e13c8429bf5a768ad26e4bdab2de0d4690553b87e0a8b11c25b5cc12fc31b"
+    },
+    {
+      "path": "assets/atlasmap-m099.webp",
+      "bytes": 415426,
+      "sha256": "2a2d0f9ff4f91aebbe02eb49adf041be5e0195618c69beeed90dd90ce35ecdbd"
+    },
+    {
+      "path": "assets/atlasmap-m100-s.webp",
+      "bytes": 11574,
+      "sha256": "1f313ba836cf18284ac79558335435f1574a7d81dd96cc4ffc08dc9e9701ff95"
+    },
+    {
+      "path": "assets/atlasmap-m100.webp",
+      "bytes": 437452,
+      "sha256": "701eb85ca1be9f61f54f72cdb2536369062bf83c694e19cc8957b7927ce7d3da"
+    },
+    {
+      "path": "assets/atlasmap-m101-s.webp",
+      "bytes": 10860,
+      "sha256": "66f1cc961c6c94212c868d15757e9ce2d87fe668556bbd59f06aeca82f0a2d5f"
+    },
+    {
+      "path": "assets/atlasmap-m101.webp",
+      "bytes": 479720,
+      "sha256": "21354ae0004c9bfd781786dc837f96c3928e8edb72c00a59e1564d1ed9f3b752"
+    },
+    {
+      "path": "assets/atlasmap-m102-s.webp",
+      "bytes": 9916,
+      "sha256": "cfce658f0cc57f09d0e9e3b3db1162cac5d0fe417cca2c2702afc8181a86ff4f"
+    },
+    {
+      "path": "assets/atlasmap-m102.webp",
+      "bytes": 394686,
+      "sha256": "610d4c9d066cb991364b6d4a1a69d31b4e87bca433d1a4a1f7487cb70c2d670c"
+    },
+    {
+      "path": "assets/atlasmap-m103-s.webp",
+      "bytes": 9298,
+      "sha256": "b732c285721161c44b633bd3616b39ffcf2c8fc5974cbd94191da2ed6fbff7c6"
+    },
+    {
+      "path": "assets/atlasmap-m103.webp",
+      "bytes": 430360,
+      "sha256": "523aca73017bde30e0a378e5dece853258fc1d887042106c681ab408ab1efe91"
+    },
+    {
+      "path": "assets/atlasmap-m104-s.webp",
+      "bytes": 6328,
+      "sha256": "808a703219e24617984ac225b06f62f0447ba93b010272e0f23924999c67562c"
+    },
+    {
+      "path": "assets/atlasmap-m104.webp",
+      "bytes": 79566,
+      "sha256": "ecaa2745278958ef169116ba3f95492a599517a06905f482bbc43b567d45402e"
+    },
+    {
+      "path": "assets/atlasmap-m105-s.webp",
+      "bytes": 6606,
+      "sha256": "5c048d99dde2ec690f8d49a8296b42ec51cf0863270ca61b14c808dd64103f4d"
+    },
+    {
+      "path": "assets/atlasmap-m105.webp",
+      "bytes": 98422,
+      "sha256": "9b892de275e7e135e0f70365e8570f9455042cab8a20db90b6b5fa97eb6b2fbd"
+    },
+    {
+      "path": "assets/atlasmap-m106-s.webp",
+      "bytes": 9022,
+      "sha256": "b124c1986fd608d73d0acd3e78e5bad214e4379cbe0987badd8415c3913a93ed"
+    },
+    {
+      "path": "assets/atlasmap-m106.webp",
+      "bytes": 58472,
+      "sha256": "ec7835e77d8080ba6865ae99748a1c4fa30fceb6c5205d7c6550e56bc86be3b5"
+    },
+    {
+      "path": "assets/atlasmap-m107-s.webp",
+      "bytes": 9394,
+      "sha256": "151c5eb637c2d4d79fecc5b093f4fc54b8257b73c6aff41d41da87453f859ce1"
+    },
+    {
+      "path": "assets/atlasmap-m107.webp",
+      "bytes": 14218,
+      "sha256": "d300b49852a93b98d9e2e923e37e084683fbac2f735b7d62fa3477522ed3f642"
+    },
+    {
+      "path": "assets/atlasmap-m108-s.webp",
+      "bytes": 8884,
+      "sha256": "9dabad43d06f386744f0b1c426f790614c549fed37f1595c90dcd9a8381a0f08"
+    },
+    {
+      "path": "assets/atlasmap-m108.webp",
+      "bytes": 204566,
+      "sha256": "822392b17b80117d964a5af81aa544e61096676d20a34409a795a32a2e719bcb"
+    },
+    {
+      "path": "assets/atlasmap-m109-s.webp",
+      "bytes": 4678,
+      "sha256": "0a7bee8f9e01761cb7aa36023af12b238792ee3fca4090556481d9d5d3830a0c"
+    },
+    {
+      "path": "assets/atlasmap-m109.webp",
+      "bytes": 10940,
+      "sha256": "10efc54e3947b6bb40a069577c3b2031e3cf1dd330b954720ad9e12b6ebeb6e6"
+    },
+    {
+      "path": "assets/atlasmap-m110-s.webp",
+      "bytes": 11904,
+      "sha256": "f8e0668f29679ff21444d239cbc629e45a9ef6ffb578f3592dd4cadb4ad4cbd0"
+    },
+    {
+      "path": "assets/atlasmap-m110.webp",
+      "bytes": 429938,
+      "sha256": "58bfaeff59a3be76a02f28f3e82f0c8f3210317f63417416b461cdfb4968e7ed"
+    },
+    {
+      "path": "assets/atlasmap-m111-s.webp",
+      "bytes": 4336,
+      "sha256": "427e2324b97491ac504a3d338c51c87e87d0ffc14925823143d1e791f11e2a82"
+    },
+    {
+      "path": "assets/atlasmap-m111.webp",
+      "bytes": 36880,
+      "sha256": "2297ba9b60a5029e8da97fc575125cabe2c6662272948947948a181d0aacf713"
+    },
+    {
+      "path": "assets/atlasmap-m112-s.webp",
+      "bytes": 8690,
+      "sha256": "112416b7c9c082bcd5346389bfc1f897c5e745d4c2dc1c238e1eca1b948f288b"
+    },
+    {
+      "path": "assets/atlasmap-m112.webp",
+      "bytes": 135630,
+      "sha256": "df33e39c96fb096165a48a23029d8a0b0ebad0da763161441caf20c4407124d9"
+    },
+    {
+      "path": "assets/atlasmap-m113-s.webp",
+      "bytes": 9594,
+      "sha256": "64926a813fde7119dfefb44a8728a990d25ec064920655a60962e1dc454ca518"
+    },
+    {
+      "path": "assets/atlasmap-m113.webp",
+      "bytes": 132974,
+      "sha256": "2af3f163951d565fc16df574bcdd2073e3cc26176ae12849be54f5a15d11b8f5"
+    },
+    {
+      "path": "assets/atlasmap-m114-s.webp",
+      "bytes": 7550,
+      "sha256": "56ff23717b9fc93c23eeb0703867f3e4ba8037986c44309530aa9bceebf55e67"
+    },
+    {
+      "path": "assets/atlasmap-m114.webp",
+      "bytes": 102956,
+      "sha256": "1185832e556a8a3e046c643c02b018baf01c29e228b31bd3823d5e53644048f2"
+    },
+    {
+      "path": "assets/atlasmap-m115-s.webp",
+      "bytes": 9814,
+      "sha256": "f27df410c2e9287f580eb31f4aa5144f7e5de80bf006085895e853567a50ca70"
+    },
+    {
+      "path": "assets/atlasmap-m115.webp",
+      "bytes": 138686,
+      "sha256": "f1121f7c5507c2a7686e2177cd94eb157026af3e3b0109690135ec65b2dd71ff"
+    },
+    {
+      "path": "assets/atlasmap-m116-s.webp",
+      "bytes": 6170,
+      "sha256": "6936c4cdfad3efa15ef2c0934efb5998271744d386600891154a3804062edcb7"
+    },
+    {
+      "path": "assets/atlasmap-m116.webp",
+      "bytes": 91730,
+      "sha256": "68cdd8ae34c2ca8226f3210ddd8a581d4a89eb6f2ffefba64613a280fc65ba15"
+    },
+    {
+      "path": "assets/atlasmap-m117-s.webp",
+      "bytes": 9942,
+      "sha256": "3cf23b483211b28dc72ffaef6708eee8bded8106a8615be6d226d9fcc410f135"
+    },
+    {
+      "path": "assets/atlasmap-m117.webp",
+      "bytes": 197388,
+      "sha256": "2708da6c78e4dc9f7495b27966be63ee381a1be05fefe475f2dea0a17933382c"
+    },
+    {
+      "path": "assets/atlasmap-m118-s.webp",
+      "bytes": 7530,
+      "sha256": "2a2499494d6c7230f5f6ff46f4fe5f34b597cc18681bf11f8b81a7600165b771"
+    },
+    {
+      "path": "assets/atlasmap-m118.webp",
+      "bytes": 121174,
+      "sha256": "96f91fc3b52a071871af169734d203e3a85c96c0fc0c67498a86ff8232129229"
+    },
+    {
+      "path": "assets/atlasmap-m119-s.webp",
+      "bytes": 10512,
+      "sha256": "1bcd0880b4c72f5c252cc48d78c1f0384c7a9ec45cbe88c0950ecac8bf468268"
+    },
+    {
+      "path": "assets/atlasmap-m119.webp",
+      "bytes": 155846,
+      "sha256": "3f4dc59e4d8bd9945fe0a930226359c633ab959a10fa7c67372b0e88b2664b90"
+    },
+    {
+      "path": "assets/atlasmap-m120-s.webp",
+      "bytes": 6996,
+      "sha256": "a0502432d788448d6017b5b1c083862c675c890f1c8fc3dc4e581cdaeae0b4b4"
+    },
+    {
+      "path": "assets/atlasmap-m120.webp",
+      "bytes": 978600,
+      "sha256": "b1c2398c0357b997f4dfad7c530845df148b08772bfca68ea497efc6fb238f0d"
+    },
+    {
+      "path": "assets/atlasmap-m121-s.webp",
+      "bytes": 7220,
+      "sha256": "fbabe193c01c8df57374fde054b1f21fff0b479dcf864c3c022b1e55543d38db"
+    },
+    {
+      "path": "assets/atlasmap-m121.webp",
+      "bytes": 866854,
+      "sha256": "aa34fea6faa313af881cc68fa02f460cbb4128097f4824ac6dff5bbb4b5a29c5"
+    },
+    {
+      "path": "assets/atlasmap-m122-s.webp",
+      "bytes": 8828,
+      "sha256": "ae46b15e0810e54ffdf1c487b8eb24b038f13b1ee1ddce04520b1e50de1b24dc"
+    },
+    {
+      "path": "assets/atlasmap-m122.webp",
+      "bytes": 557412,
+      "sha256": "28f0b02e38f2430579ed4482fa2f60aab0830e96a405c3fc82b5753bec93524b"
+    },
+    {
+      "path": "assets/atlasmap-m123-s.webp",
+      "bytes": 8440,
+      "sha256": "6589b5f27397c61b02c3b8d0878b25fc417d9a5cf51c69c01d54cd36b7b7e947"
+    },
+    {
+      "path": "assets/atlasmap-m123.webp",
+      "bytes": 819670,
+      "sha256": "ef0011990675b6ffbcf06d9ff58254eb9d306e1a328fa2ff82ef5e16e2c4c420"
+    },
+    {
+      "path": "assets/atlasmap-m124-s.webp",
+      "bytes": 8050,
+      "sha256": "68fad5b21da523d338ef31fc02359494d3096d5154c6619dd935c6e639d8b5bd"
+    },
+    {
+      "path": "assets/atlasmap-m124.webp",
+      "bytes": 568852,
+      "sha256": "6b43c524093ee256d2376311ff0e158392b02122132389699136102421796866"
+    },
+    {
+      "path": "assets/atlasmap-m125-s.webp",
+      "bytes": 6240,
+      "sha256": "1b36fd82cfaf758e8cb510a82c508c0a39d32c381efc43b55fb7f491899b6e21"
+    },
+    {
+      "path": "assets/atlasmap-m125.webp",
+      "bytes": 99082,
+      "sha256": "b1def47790993b3e10f2fb9e59ac7f3031647ea796c9722e893aa72a413a336e"
+    },
+    {
+      "path": "assets/atlasmap-m126-s.webp",
+      "bytes": 6388,
+      "sha256": "a3466802974e276505a8cdc19e7b664d20d76209865e8fe7b5b6be072424e27d"
+    },
+    {
+      "path": "assets/atlasmap-m126.webp",
+      "bytes": 96626,
+      "sha256": "aa2decf5726be981502e7a6a274c62b64c24554e6bb84225652beaff6d8512b5"
+    },
+    {
+      "path": "assets/atlasmap-m127-s.webp",
+      "bytes": 9658,
+      "sha256": "cc3ac685c04fd7fb44c4b486d5d7ded3f75d66cce77b7c648da55b0bc2ff038b"
+    },
+    {
+      "path": "assets/atlasmap-m127.webp",
+      "bytes": 148250,
+      "sha256": "6c07ef0b2cc3a79aa69313d6b4e91d7798d13693b85086d3fec59611b3636a72"
+    },
+    {
+      "path": "assets/atlasmap-m128-s.webp",
+      "bytes": 8536,
+      "sha256": "f38e3d58faeff993e57c43449d0d0ebf2ada75e753fe3d0edcc6b1f4c72b3113"
+    },
+    {
+      "path": "assets/atlasmap-m128.webp",
+      "bytes": 809496,
+      "sha256": "5f3903152becc98212dc6f95e53ebf04db07dd6f62174066b8fd3b5937142709"
+    },
+    {
+      "path": "assets/atlasmap-m129-s.webp",
+      "bytes": 10502,
+      "sha256": "67104cec4830bdba7914470b5d67665f2fd917f57f35cfd9c70bba80d819ec39"
+    },
+    {
+      "path": "assets/atlasmap-m129.webp",
+      "bytes": 153628,
+      "sha256": "14fa31868723fdce4f36a4d703644497f73b3bb19bee0968a7bf7aa94b07da16"
+    },
+    {
+      "path": "assets/atlasmap-m130-s.webp",
+      "bytes": 8420,
+      "sha256": "8b15167c5368801676a1fe3b6cc73bf433b3e1b2ea6d186d54fec1779f6173c9"
+    },
+    {
+      "path": "assets/atlasmap-m130.webp",
+      "bytes": 682470,
+      "sha256": "1732676cbb61f302115baadf82a77af37360f8a298523a745bfc749cb7f75e19"
+    },
+    {
+      "path": "assets/atlasmap-m131-s.webp",
+      "bytes": 10318,
+      "sha256": "d4bf8609107ea193ed05808e22dc0f09a8652ef11d626a3f50c56bde811b44c5"
+    },
+    {
+      "path": "assets/atlasmap-m131.webp",
+      "bytes": 196160,
+      "sha256": "7a044aac971b4865a9f6b7407b90193d5ef3d00360c61fc38f48c133d91523e9"
+    },
+    {
+      "path": "assets/atlasmap-m132-s.webp",
+      "bytes": 7682,
+      "sha256": "9124153a69548140661e4887c194b53c34cf3c1239e68a6b7c85f3da3503fb4a"
+    },
+    {
+      "path": "assets/atlasmap-m132.webp",
+      "bytes": 109504,
+      "sha256": "a2f8225eb43e99c27dc29504d530d5d996ec62592abb35a396c295cacc67c595"
+    },
+    {
+      "path": "assets/atlasmap-m133-s.webp",
+      "bytes": 10134,
+      "sha256": "3b064e5f99f580bd974d7cae01e5d779835f2c4ea5c25bd978634fd17c7a47fc"
+    },
+    {
+      "path": "assets/atlasmap-m133.webp",
+      "bytes": 182816,
+      "sha256": "2add9f338990bf0891b82abd0171aad86ff83262d1b694f15752b66c7a28d217"
+    },
+    {
+      "path": "assets/atlasmap-m134-s.webp",
+      "bytes": 10188,
+      "sha256": "48b4186d5b450cd5414f77dd491023737ef8993d94a6849bf7ef0aa8a6cddbe9"
+    },
+    {
+      "path": "assets/atlasmap-m134.webp",
+      "bytes": 172116,
+      "sha256": "da0d70f6f4f1b1e42772fb67e3f1dee3349557d2879381bf7e0f78c2a3a02af2"
+    },
+    {
+      "path": "assets/atlasmap-m135-s.webp",
+      "bytes": 10154,
+      "sha256": "1b2be3b51e79fc67c0376afee5afca4a18e5f89aefc2349dc0eabd7aff2e78bf"
+    },
+    {
+      "path": "assets/atlasmap-m135.webp",
+      "bytes": 183246,
+      "sha256": "6384a43c9801b6064b0f3d9824ef442389c5a9a4998cb63c402cb93718efa0fe"
+    },
+    {
+      "path": "assets/atlasmap-m136-s.webp",
+      "bytes": 8894,
+      "sha256": "b4a4dc7d75173cccc086276ccd34b5714213af67a68860e968fdbd47a924dee3"
+    },
+    {
+      "path": "assets/atlasmap-m136.webp",
+      "bytes": 141684,
+      "sha256": "039fcca25b72455f16ecbc1b73c31200fb60ea07e983091427b00539169daea4"
+    },
+    {
+      "path": "assets/atlasmap-m137-s.webp",
+      "bytes": 10826,
+      "sha256": "132af90154f8efd34f252790522b2d9f3a09739dc56bf4f26cd10e1711ae6d35"
+    },
+    {
+      "path": "assets/atlasmap-m137.webp",
+      "bytes": 163162,
+      "sha256": "69325c9644a00f331836d11016d4d018320546a92d1fc2cf68119f4d96a024c8"
+    },
+    {
+      "path": "assets/atlasmap-m138-s.webp",
+      "bytes": 7742,
+      "sha256": "6cc9efd5cfd3e47c7ce7194e5e2ce2ead7ceb536d9f702929b19315e4e73e46e"
+    },
+    {
+      "path": "assets/atlasmap-m138.webp",
+      "bytes": 113116,
+      "sha256": "d264f537a0bcfd87034788619aa505e0f860f7a4622d55e74c8f3190349749f0"
+    },
+    {
+      "path": "assets/atlasmap-m139-s.webp",
+      "bytes": 6558,
+      "sha256": "f12cbf6d9ba5e705bfe236a83c20c071ff7466bf622db7b5163719b2720a3f3c"
+    },
+    {
+      "path": "assets/atlasmap-m139.webp",
+      "bytes": 96018,
+      "sha256": "5d57c47d2a64357a4ef27c0697c01386cf17fdb490903317b1aeb11f3af6f18a"
+    },
+    {
+      "path": "assets/atlasmap-m140-s.webp",
+      "bytes": 7184,
+      "sha256": "22a5a8f3fb49c3423f3dcfedfe976f1bf6fa796478c6a3f4c0191006df4882b0"
+    },
+    {
+      "path": "assets/atlasmap-m140.webp",
+      "bytes": 117824,
+      "sha256": "1681b68d09758b0541f9ac8ac90dcc37d18655b65a43cc3e53b33e884111551e"
+    },
+    {
+      "path": "assets/atlasmap-m141-s.webp",
+      "bytes": 7320,
+      "sha256": "f67b808d21344fe981707aa3c6c82c61b730f492148658d26fd4cf78b5112e91"
+    },
+    {
+      "path": "assets/atlasmap-m141.webp",
+      "bytes": 107566,
+      "sha256": "9e89ffb2ab882e6b9bd42f344428447ad5bc7b13641bfebb11781c44b23000a2"
+    },
+    {
+      "path": "assets/auyl-panorama.webp",
+      "bytes": 270478,
+      "sha256": "271b3a3c0217bcec669c3c62a530e91c99a82c8684d08644a6baca46366f67fa"
+    },
+    {
+      "path": "assets/era-ancient.webp",
+      "bytes": 102808,
+      "sha256": "1c33bb0dafdbb36d0d599d3f792d74f590962fb64e6767fc8e1690bd9f1b5b07"
+    },
+    {
+      "path": "assets/era-imperial.webp",
+      "bytes": 89878,
+      "sha256": "ca396190453d0d4150503c38c24ec3729743e0675110fca02dba0fb4ad21c5ba"
+    },
+    {
+      "path": "assets/era-khanate.webp",
+      "bytes": 96042,
+      "sha256": "f9a3ff5763bd97db1a828750136c47db532803610c6c266abf76c1ce8815e2fd"
+    },
+    {
+      "path": "assets/era-medieval.webp",
+      "bytes": 95768,
+      "sha256": "92db666e4a5a52f9c7467b0efda6d430b3ba2718f71793b0f848534ac0bdf38e"
+    },
+    {
+      "path": "assets/era-modern.webp",
+      "bytes": 81734,
+      "sha256": "1ededc79a7d0b664877f6066a5d4d41951e290ebb3ada06b4bd697bef6370316"
+    },
+    {
+      "path": "assets/era-soviet.webp",
+      "bytes": 127346,
+      "sha256": "53f201cb581cb6473a3218bff7b6753e0c5750024863bb4772e5294925b65345"
+    },
+    {
+      "path": "assets/era-turkic.webp",
+      "bytes": 96528,
+      "sha256": "b3816111b0bfff7d559efd2bfebbc6acad6e7adf1968ae5235f5e3230a3fb208"
+    },
+    {
+      "path": "assets/face-early-abilkhair.webp",
+      "bytes": 36168,
+      "sha256": "28f3e5eee39eb0ae33a4d79b120904d170c848b940dec045b0484aaf0fa93472"
+    },
+    {
+      "path": "assets/face-early-agybai.webp",
+      "bytes": 32878,
+      "sha256": "3bfb309f63a571e1f3a08a65fdd4645ea4578255e2f313a3f4fd4fa737de3753"
+    },
+    {
+      "path": "assets/face-early-aiteke.webp",
+      "bytes": 25988,
+      "sha256": "409730a9920e88dbe631d87e4a487b5acf07ca7f812794bee58eaf06786a4b4f"
+    },
+    {
+      "path": "assets/face-early-attila.webp",
+      "bytes": 45500,
+      "sha256": "2f935ab61a4f6cf60066eb756c0d51516ce6d802808c230c77427e4db84ef676"
+    },
+    {
+      "path": "assets/face-early-balasaguni.webp",
+      "bytes": 49496,
+      "sha256": "2ae39821538908d8189682bb33f1482bba9d0450ab3bc28386f656bb06634b52"
+    },
+    {
+      "path": "assets/face-early-bayan.webp",
+      "bytes": 32052,
+      "sha256": "c9b51903fc0664968f3511ffe404c8eb14ad705d6a94b0854324e0c075d6ebcd"
+    },
+    {
+      "path": "assets/face-early-bilge.webp",
+      "bytes": 16318,
+      "sha256": "638a151cef67300a0468fc0205d0844078d4e313bad8559afc01fbc3faf70ed4"
+    },
+    {
+      "path": "assets/face-early-bogenbai.webp",
+      "bytes": 32732,
+      "sha256": "62c7da42a4119186a4b21bc10cfab411af31c4a519a24757562ec96d0e9c5030"
+    },
+    {
+      "path": "assets/face-early-bopai.webp",
+      "bytes": 36254,
+      "sha256": "c96574d43138c990587abe000d68b13439e248789b0976dcc02f44a9f958df4b"
+    },
+    {
+      "path": "assets/face-early-bukhar.webp",
+      "bytes": 35292,
+      "sha256": "6178314c3dc63f765f09bef8dd2213923c69d8b8fac64952ba7e41ef57a2811a"
+    },
+    {
+      "path": "assets/face-early-bumyn.webp",
+      "bytes": 29074,
+      "sha256": "e57c4502cd270c67537cb3adef2e928a2ceda5a2ffe71516db42ff14f5e79939"
+    },
+    {
+      "path": "assets/face-early-dosan.webp",
+      "bytes": 33254,
+      "sha256": "bedde6a3a4fff193c50a70f754fe26b3ac1d75c13ae6dcb49494aeb5064b80a8"
+    },
+    {
+      "path": "assets/face-early-eset.webp",
+      "bytes": 25274,
+      "sha256": "971ed0325233584e8979f8f5ad02d179e6c86614224e4b607b0c494a972c95fd"
+    },
+    {
+      "path": "assets/face-early-esim.webp",
+      "bytes": 26362,
+      "sha256": "e6d57f5354b7c814c989b02e55e6ebf8a81e30fe680251c5dfe78fc5b49cd5e5"
+    },
+    {
+      "path": "assets/face-early-farabi.webp",
+      "bytes": 61832,
+      "sha256": "bbcfb7a402851d3e947aa9bf486b97b24d4bd7ce4fb166b698ff58a86f847917"
+    },
+    {
+      "path": "assets/face-early-haknazar.webp",
+      "bytes": 35076,
+      "sha256": "b68c36538ffd5c7a48f41ea4e6a3e36f9bc07f9844393685b54d122896203050"
+    },
+    {
+      "path": "assets/face-early-isatay.webp",
+      "bytes": 26946,
+      "sha256": "4310d799b6f50848c6a5ec02ce118248d9c37d495da245ba10ea2a3f8c6988c4"
+    },
+    {
+      "path": "assets/face-early-istemi.webp",
+      "bytes": 29522,
+      "sha256": "82c0faa1011a7921bf75693313ee3a7a8547d04cb77eee467301dd273e9ee8a2"
+    },
+    {
+      "path": "assets/face-early-kabanbai.webp",
+      "bytes": 32244,
+      "sha256": "fb42658492b5b4b55fcc5e195c42d2e424debd614231e956ebe9804172d3d5b7"
+    },
+    {
+      "path": "assets/face-early-kashkari.webp",
+      "bytes": 32104,
+      "sha256": "000e2e9696d5a38ed269e65663a28db1b917eb4116a66907a62e4b66e056e5ae"
+    },
+    {
+      "path": "assets/face-early-kasym.webp",
+      "bytes": 26648,
+      "sha256": "a32061140e59f0b00a98f2509430d68a429009c92522d2e1853ef40ef7bd6386"
+    },
+    {
+      "path": "assets/face-early-kazybek.webp",
+      "bytes": 24034,
+      "sha256": "a966c321f2c04599d3b0683219fcdd330999a5a13f81e795c3a85c8ed2b6b942"
+    },
+    {
+      "path": "assets/face-early-kenesary.webp",
+      "bytes": 43480,
+      "sha256": "c7793a54cce06cab9325ea3096a0043b3fe8350f9cd368bfc72822175d50c50c"
+    },
+    {
+      "path": "assets/face-early-kerey.webp",
+      "bytes": 36830,
+      "sha256": "2f4c2cfaedcd6df5568516d8629ba9509573a008ea6c365bbd9480edc27162a2"
+    },
+    {
+      "path": "assets/face-early-kultegin.webp",
+      "bytes": 11824,
+      "sha256": "3398e4243af21db4b36edb264d89073032667fdcc1a25abc668e1e29b45ac3ae"
+    },
+    {
+      "path": "assets/face-early-makhambet.webp",
+      "bytes": 16416,
+      "sha256": "a7c9bc10a30afe60858f5e2447a9d78f8b526ba3a5603c023adc5702f224afe6"
+    },
+    {
+      "path": "assets/face-early-mode.webp",
+      "bytes": 30408,
+      "sha256": "99e93928e2b70e17e07d428d212e43b9e90ebe3da9a03ab97e3fa9b25524b429"
+    },
+    {
+      "path": "assets/face-early-nauryzbai.webp",
+      "bytes": 27782,
+      "sha256": "242ad114e722d1f9083f7ff263b6effd71a3166f347ddb3f642d097996c9b310"
+    },
+    {
+      "path": "assets/face-early-raiymbek.webp",
+      "bytes": 30220,
+      "sha256": "d5eb3491ce34dfa6cb2c734f42650ca7459e1082a24030ade25de790a319f84c"
+    },
+    {
+      "path": "assets/face-early-shyrak.webp",
+      "bytes": 29236,
+      "sha256": "625b7280962260c64101d9e6a3d35b27da8f659aa66cd4dda040b0e5bf491fb9"
+    },
+    {
+      "path": "assets/face-early-sulu.webp",
+      "bytes": 36826,
+      "sha256": "772967263a0685725407d741e4d183aa83caa065daf8d34cee40b63a779e4399"
+    },
+    {
+      "path": "assets/face-early-syrym.webp",
+      "bytes": 29374,
+      "sha256": "555ff678f95152d8362c1f92eeb3e6a52157eb2a16b958438adb2a470d640790"
+    },
+    {
+      "path": "assets/face-early-tauekel.webp",
+      "bytes": 34802,
+      "sha256": "72d293dcd7324e4c2822fa4697029250a68f1b0e373756c36460639dead076bf"
+    },
+    {
+      "path": "assets/face-early-tauke.webp",
+      "bytes": 30128,
+      "sha256": "0560c4eac19c56efcda832380f9235a346893333759d2c5066d7b6301fcdfbb2"
+    },
+    {
+      "path": "assets/face-early-tole.webp",
+      "bytes": 22544,
+      "sha256": "234716fc64c548a7fc0a419280e42ca66bc5f4549576aeb6e5ecb839f3661421"
+    },
+    {
+      "path": "assets/face-early-tomiris.webp",
+      "bytes": 41792,
+      "sha256": "444fd9b9139f0c96226eed51bb831ed2362c2ee6c24907d1fd34ba3fde064aad"
+    },
+    {
+      "path": "assets/face-early-tonykok.webp",
+      "bytes": 25674,
+      "sha256": "d0a86e17a4ee710ade7e8647deb6e2cf54eb44cfc9c83553af19b56d78581a46"
+    },
+    {
+      "path": "assets/face-early-yasawi.webp",
+      "bytes": 24918,
+      "sha256": "be91e8e3693f4566dcd91d43139f08865fb2657e67ae63bb518b2a621800e22f"
+    },
+    {
+      "path": "assets/face-early-zhangir.webp",
+      "bytes": 29044,
+      "sha256": "0c56e63b75cfdaa945e5355dcf67a5f9f1b5184248246fe85386e944857c0f64"
+    },
+    {
+      "path": "assets/face-early-zhanibek.webp",
+      "bytes": 31210,
+      "sha256": "5c87be2a4ec268bc634b1fd925825faa9981ea415a16e92c682390a63249dea2"
+    },
+    {
+      "path": "assets/face-early-zhankozha.webp",
+      "bytes": 39114,
+      "sha256": "5b14153b0d25f0332d548f63573c1c81b779bf056d209965fc3c6601fab73fa6"
+    },
+    {
+      "path": "assets/hero.webp",
+      "bytes": 279362,
+      "sha256": "60c8d2deec3f12873314426f8d1e1285db945fc986cddeec60d13d8b593ef6fe"
+    },
+    {
+      "path": "assets/history.webp",
+      "bytes": 114556,
+      "sha256": "99a71794fe306878962c6491a6ab677a283596e1aaabfca2e5a903e3970791b4"
+    },
+    {
+      "path": "assets/interview-compat.wasm",
+      "bytes": 17641894,
+      "sha256": "6c5445f579a152c19ccad65aacebb57084d1db2f1b87ad473fa3acc0051ac72f"
+    },
+    {
+      "path": "assets/interview-engine.wasm",
+      "bytes": 10838652,
+      "sha256": "b012436a101ede8c877f2d26644c3181429d4fb8da4fd90c356110d86bfd74a6"
+    },
+    {
+      "path": "assets/interview-runtime.mjs",
+      "bytes": 119399,
+      "sha256": "f022676cfcef2f631c86746f0dc5ba422f33cdc3f734286d6d23b492f904e5bf"
+    },
+    {
+      "path": "assets/language.webp",
+      "bytes": 136516,
+      "sha256": "0021568bc09b83f0a5343197b811bda16a4478926d6a7b8220c120656859c26f"
+    },
+    {
+      "path": "assets/life.webp",
+      "bytes": 125378,
+      "sha256": "3f9e85cb6276e75c0e984265c71fdebf425b5de1a3e118d19fec049404a83a69"
+    },
+    {
+      "path": "assets/mark.svg",
+      "bytes": 626,
+      "sha256": "38ffd61b1d80633576d52bc8d96109a771afae9a2b012a8749915834ba12d61e"
+    },
+    {
+      "path": "assets/music.webp",
+      "bytes": 92898,
+      "sha256": "d23c44b6da7a578226d05953d0babeb29cb9beb94d1023c0c908155b7715e408"
+    },
+    {
+      "path": "assets/people.webp",
+      "bytes": 94074,
+      "sha256": "7a049e891d4e97c9a53524765aa8e9565bafbc39681198fbb837b33597ddc887"
+    },
+    {
+      "path": "assets/pet-kulyn-contact.webp",
+      "bytes": 101776,
+      "sha256": "2c97b790ad3afb4863464b10d362f3512b63b9796970d58f0b2c6c729b626428"
+    },
+    {
+      "path": "assets/pet-kulyn-pat.mp4",
+      "bytes": 244008,
+      "sha256": "c95280029608f6c257abde30b864693539ac4d8360bed97ce7f7f5fd0ee02496"
+    },
+    {
+      "path": "assets/pet-kulyn.webp",
+      "bytes": 67094,
+      "sha256": "05123ca608847e959d711eeebbd30d0886c1eeab62d87cb0d4c0e286ecbbb721"
+    },
+    {
+      "path": "assets/pet-kunan-contact.webp",
+      "bytes": 126728,
+      "sha256": "adb767562fafdbfeb9103f7b44def9391a8a38cfa55f760c121d74be7f484fd6"
+    },
+    {
+      "path": "assets/pet-kunan-pat.mp4",
+      "bytes": 287766,
+      "sha256": "270c26c882dd5250721772851b0415620a3c608fbca02b9693164740f55073a0"
+    },
+    {
+      "path": "assets/pet-kunan.webp",
+      "bytes": 128874,
+      "sha256": "6ad793e00ac1f8d57e2620d018f187bc0bf128f6c9da62e66adf50dd90872058"
+    },
+    {
+      "path": "assets/pet-tai-contact.webp",
+      "bytes": 112998,
+      "sha256": "4c9286d28e17e60f1dace639a9912bbb0a1506bdb34175beb9aaa53a4403a7d0"
+    },
+    {
+      "path": "assets/pet-tai-pat.mp4",
+      "bytes": 235006,
+      "sha256": "452358887504418d91f6695533c1c0d68267076ab396fbd5b37f2fe7aacbaef7"
+    },
+    {
+      "path": "assets/pet-tai.webp",
+      "bytes": 82018,
+      "sha256": "6c96af77c944c68c4acf3685516efc6bd31215d36679fbdd3e12cbce27e6cea8"
+    },
+    {
+      "path": "assets/portrait-abai.webp",
+      "bytes": 108058,
+      "sha256": "ed55c0c6fdbe5bd2a72c77a8d31af77ea0b8bd236c97ae30ea74175ad5b051d3"
+    },
+    {
+      "path": "assets/portrait-abylai.webp",
+      "bytes": 35504,
+      "sha256": "8d4983c9316f10ae1b16344f00da663efe13fd365c295090864bf23e35fc3bfe"
+    },
+    {
+      "path": "assets/portrait-aliya.webp",
+      "bytes": 19942,
+      "sha256": "09be3aae751450aff01a8a1edbc1efd1645e6aa47ab2f5fed0349f5e4683e45c"
+    },
+    {
+      "path": "assets/portrait-altynsarin.webp",
+      "bytes": 20052,
+      "sha256": "67e8d0fbb8bd798d18ca7e2b83da97879a4e462ce17a7febde80d02dcebe5a4f"
+    },
+    {
+      "path": "assets/portrait-bokeikhan.webp",
+      "bytes": 41946,
+      "sha256": "5c07aae59130f3e46c104d92951807a644b545cd0aed841f35892e37a59e2186"
+    },
+    {
+      "path": "assets/portrait-denis-ten.webp",
+      "bytes": 32468,
+      "sha256": "1d35ee0779aa6779ff8f1f8ad536a8516d498798be82a4a04825b367ea8f2694"
+    },
+    {
+      "path": "assets/portrait-dina.webp",
+      "bytes": 44430,
+      "sha256": "6e1386d4eb2744ead25445afa6f7193ce3cf8d493deceebad9073280d26515a2"
+    },
+    {
+      "path": "assets/portrait-dulatuly.webp",
+      "bytes": 28066,
+      "sha256": "8730997dad8e612519dd2ee5607c5fa2215891704c6ed9cbec04775d1c4a2089"
+    },
+    {
+      "path": "assets/portrait-kanysh.webp",
+      "bytes": 17932,
+      "sha256": "2d45ffcaf062768525d07bc4f988db125e1014a552b94aee7a200fd610ab020b"
+    },
+    {
+      "path": "assets/portrait-manshuk.webp",
+      "bytes": 23008,
+      "sha256": "37aa42f21a47a749808505f94c82b2114953aa0d2afb0f9dd0e2e52380091795"
+    },
+    {
+      "path": "assets/portrait-shokan.webp",
+      "bytes": 68270,
+      "sha256": "e8184d56ff8b6ad1e28832119c58286e43d620ca6ab91e1dc772596a74b94fda"
+    },
+    {
+      "path": "assets/sound-adai.mp3",
+      "bytes": 62324,
+      "sha256": "9fb6408660387ff932e90a695799bfa0f4482489acb44cbd25180b0e38d5a12b"
+    },
+    {
+      "path": "assets/sound-baizhuma.mp3",
+      "bytes": 52964,
+      "sha256": "101a5a8d0697da2824c0a1f1c83a8a5b1a8172e873441f6bdaf5c801476b1811"
+    },
+    {
+      "path": "assets/sound-dauylpaz.mp3",
+      "bytes": 149464,
+      "sha256": "4aad5f51252a2ea0da8f05e17e9e53d465d3b9c2764af0e647c7925ac4b9bda0"
+    },
+    {
+      "path": "assets/sound-dombra.mp3",
+      "bytes": 59084,
+      "sha256": "aad64f2a0181358ce5d8583a2745db74c874dceba12c1b8cc66ff404265ba2d5"
+    },
+    {
+      "path": "assets/sound-jaw.mp3",
+      "bytes": 50804,
+      "sha256": "4b223d9d35e72aa5c9293729e9f0161b5b134de6390eeefac561058828bd3a39"
+    },
+    {
+      "path": "assets/sound-kelinshek.mp3",
+      "bytes": 117404,
+      "sha256": "6b2b8e190dc42c251ea633ab54342e509df7a56f2136f2c8269d166d92a53111"
+    },
+    {
+      "path": "assets/sound-kobyz.mp3",
+      "bytes": 49004,
+      "sha256": "d1d4497b113649bca16c6dfc492aeebdfd6d58a6324bf19c360d2c1ff70a3e1f"
+    },
+    {
+      "path": "assets/sound-korogly.mp3",
+      "bytes": 76724,
+      "sha256": "1bc381c1567836f0d07e75acafac47b5c17ab55e2ea8348b0df19d371040b73a"
+    },
+    {
+      "path": "assets/sound-sybyzgy.mp3",
+      "bytes": 42524,
+      "sha256": "330282f44389aac279858e9ae356166b7bd16c33cc8b388dfb70cf3972a269db"
+    },
+    {
+      "path": "assets/sport.webp",
+      "bytes": 127692,
+      "sha256": "25a803cc9c071462582e4d53f02bfbe0635b71a89897f1b8d7553f1aab351eb0"
+    },
+    {
+      "path": "assets/syrmaq.webp",
+      "bytes": 147580,
+      "sha256": "8bec23b7e15687cddae2d41dd9cc77e7489b911adeb2a3edd4041ad2b4fe63c9"
+    },
+    {
+      "path": "assets/traditions.webp",
+      "bytes": 119986,
+      "sha256": "40d16e870b307c086a3d60fcbb04db2cfffc02dd101f780795b504b59d6d0787"
+    },
+    {
+      "path": "atlas-early.js",
+      "bytes": 33748,
+      "sha256": "ecef2e14449221a359a994297f7dee469623b3f1696e29c4a3b5ba0dc5af0e93"
+    },
+    {
+      "path": "atlas-modern.js",
+      "bytes": 47005,
+      "sha256": "28f347cc53a381d44ce28b541266e8ec150d666966230c9f312fb3fdbd92d324"
+    },
+    {
+      "path": "atlas.css",
+      "bytes": 13696,
+      "sha256": "593de012120a7bc135469d8ec544ed6ccd6c146f43851dce9cca471675b6a5fa"
+    },
+    {
+      "path": "atlas.js",
+      "bytes": 20631,
+      "sha256": "e564ac406ba8a021ef06b20cc8df528bfe8f5076aaaa1c733424fefb5a853b3d"
+    },
+    {
+      "path": "costume.js",
+      "bytes": 12525,
+      "sha256": "57741866f7982b028762231c1d983e6267385dc0b40e6c7fc3bf3ac2185e9038"
+    },
+    {
+      "path": "culture.js",
+      "bytes": 76441,
+      "sha256": "e5d3de2fa1718ba0326f33fec1102903490379ccfd0ca1b6a1af155a4603d728"
+    },
+    {
+      "path": "curriculum.js",
+      "bytes": 6043,
+      "sha256": "838f7ab37adace5356577d1e899b547f98c8fefd31f952cb2fc036c1d185ee98"
+    },
+    {
+      "path": "discovery.css",
+      "bytes": 2988,
+      "sha256": "a2676e43bf6a5a5eb801352f6a09eceac9db32fa9e475a18916735a5ae9e9877"
+    },
+    {
+      "path": "discovery.js",
+      "bytes": 4114,
+      "sha256": "95a2efbcf7a933789a022eec758d7787de248143f75b5f2beb5b9aaba0914563"
+    },
+    {
+      "path": "duel.js",
+      "bytes": 8930,
+      "sha256": "f1dd116990709193d1952dc9edc666f9bc90942548de4ff7188016e70914de23"
+    },
+    {
+      "path": "early.js",
+      "bytes": 62782,
+      "sha256": "908c3d2a8e316903d70a2d027446ceed2927b61076155c6fe653717a249b7dfa"
+    },
+    {
+      "path": "history-sources.js",
+      "bytes": 30904,
+      "sha256": "75ac43fa55c4f3af224dd54febf17462b805b4c09fb807ed494aab6d6b184a3f"
+    },
+    {
+      "path": "index.html",
+      "bytes": 3121,
+      "sha256": "945b34c8e826a85b527d1577fc2b0726495a403dbdcd5338f9f5d6762ac60eb7"
+    },
+    {
+      "path": "interview.js",
+      "bytes": 16315,
+      "sha256": "d6bdc30c206ce5420c652cf48fa32f8f3baf0a70ab11252aae1e27298751b43d"
+    },
+    {
+      "path": "journey.js",
+      "bytes": 13846,
+      "sha256": "59c1b3579ca5d88d089f8ea712243498bc4fc670ab4b2f8b072af8b62e5fb877"
+    },
+    {
+      "path": "late.js",
+      "bytes": 87941,
+      "sha256": "1363f357273bf4a080f7c66305a4099ae79551af8d114e2bc51478f07cf9fe38"
+    },
+    {
+      "path": "learning.css",
+      "bytes": 16435,
+      "sha256": "ad6a987efa668a03d91be176c22efeb7c95b29b36739161deb690659c26bf922"
+    },
+    {
+      "path": "legend.js",
+      "bytes": 12009,
+      "sha256": "33b561070e1a37f437cf318b06dda44356914f1e6740dadc3671d3b606a1040e"
+    },
+    {
+      "path": "lessons.js",
+      "bytes": 47875,
+      "sha256": "241e9d899aeb974e3872603f69ad5ec039271435007d6439089a19ff5674aca6"
+    },
+    {
+      "path": "llama-cpp-LICENSE.txt",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "map-archive-data.js",
+      "bytes": 31739,
+      "sha256": "03996c49d7b2aa3dbc5d6924f8419a0e7677d1560c8c1f911be51cd40273a665"
+    },
+    {
+      "path": "map-archive.css",
+      "bytes": 5095,
+      "sha256": "93bb368b07ccb474b3fea6330d2b5b56fa2230398bf33eabac464611e10fcc18"
+    },
+    {
+      "path": "map-archive.js",
+      "bytes": 9593,
+      "sha256": "9c639bf88b92cadcf596d5de49d1e49db9a3f09dc06ecd64ae1a60c380c26fbf"
+    },
+    {
+      "path": "memory.css",
+      "bytes": 6768,
+      "sha256": "3e0a379807383e9a5be21add3793f03eb4696ed0a9676f0250556a5be54fddb0"
+    },
+    {
+      "path": "memory.js",
+      "bytes": 16478,
+      "sha256": "89288e0abf2120ad8cc63636411e7a54557a0f3a864dea65e21e7e677399281c"
+    },
+    {
+      "path": "new-sections.js",
+      "bytes": 72953,
+      "sha256": "e4184c26b54491dad00f704d620ee0c64b8127c8c59f75a78bb80c6462a84f90"
+    },
+    {
+      "path": "play.css",
+      "bytes": 22283,
+      "sha256": "eef307f12aecbb08bbacb05ce9d77bf416f24ddffe23ed49be2b2a6f3bb33392"
+    },
+    {
+      "path": "play.js",
+      "bytes": 23405,
+      "sha256": "5e2e547256dcc485d389594f22a3aa346bd77b4ec02fd6f8b951dd73086d5744"
+    },
+    {
+      "path": "portrait-captions.js",
+      "bytes": 5684,
+      "sha256": "ad9883a5f7331237632847e1f014818f5c30fbc04fe637c0e575e6e3c3b04cb2"
+    },
+    {
+      "path": "portraits-early.js",
+      "bytes": 18207,
+      "sha256": "c585c758d0c7a5fdc5b89c1ee1dcb99f77febc5a3dee2d13a45b9c946af3e71a"
+    },
+    {
+      "path": "portraits-modern.js",
+      "bytes": 23838,
+      "sha256": "e784376a1f5f8b6f453a876580f2d6e84686371ac05991262ac06e3768750e64"
+    },
+    {
+      "path": "practice.css",
+      "bytes": 7699,
+      "sha256": "2c3cbac349f03af8de00020ae76ec60db8b239b105d0425871c571c1f04d7d72"
+    },
+    {
+      "path": "practice.js",
+      "bytes": 24511,
+      "sha256": "4024fe0c6de4e8db233d7c6a63abc2dfc9dc199b426712af2cc0c41c58531a74"
+    },
+    {
+      "path": "Qolda-LICENSE.txt",
+      "bytes": 12517,
+      "sha256": "76cb06b43fae497d56b6cc4b467f4df7906c87df0dc60764cf87178519b03dc5"
+    },
+    {
+      "path": "quest.js",
+      "bytes": 15354,
+      "sha256": "6518d02f417233234b218a044f2d927e08dfb9c752e9c27153906dc3c5f52d2a"
+    },
+    {
+      "path": "Qwen3-4B-LICENSE.txt",
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "path": "rewards.css",
+      "bytes": 17424,
+      "sha256": "75e9e444f3950fb2d3e93b525bac254197bf95969b64a83de5b6ef620761604e"
+    },
+    {
+      "path": "rewards.js",
+      "bytes": 29294,
+      "sha256": "30665909163be9485be5b423b99dbdb1ff723ad9f4300f027715a26d5465f0e9"
+    },
+    {
+      "path": "sound.css",
+      "bytes": 6726,
+      "sha256": "b8b85a63aecac4e54a63d16eed4cc57554d3b1e64626a8bbc8b77ad894e06536"
+    },
+    {
+      "path": "sound.js",
+      "bytes": 20554,
+      "sha256": "b141545e2198e2a4a7bc2da5e8ab1b1cd05bad35e38ea761e4b211f12fb90a3d"
+    },
+    {
+      "path": "style.css",
+      "bytes": 20730,
+      "sha256": "dbd5db3821d84c3aa4b851042a2752fb28bacc0fb8dc2e707cd80d08b46e7c7a"
+    },
+    {
+      "path": "timeline.js",
+      "bytes": 10792,
+      "sha256": "827ad584d8a5c5029ad2f7a77b6c819a7af280df3b5919bcecc5e8fcf683a900"
+    },
+    {
+      "path": "tour.js",
+      "bytes": 7407,
+      "sha256": "f7c943a843f872ecbbcd652a82e488ea1e8b1e38e1f29c1131231124c644c0d9"
+    },
+    {
+      "path": "tutor.js",
+      "bytes": 4104,
+      "sha256": "08f676fe8ae30b7189cb0c7536195a365c9ca09bfa05037f7f677bd60adc5e95"
+    },
+    {
+      "path": "voice-facts.js",
+      "bytes": 28627,
+      "sha256": "b549851ec87933cb3bd866a66a0469d7ae145bda787afa564defd6b91fc8af6d"
+    },
+    {
+      "path": "wllama-LICENSE.txt",
+      "bytes": 1071,
+      "sha256": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720"
+    }
+  ]
+}

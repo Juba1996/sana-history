@@ -1,0 +1,5 @@
+# Local development only. Real secrets must never be committed.
+COMICS_ADMIN_TOKEN=""
+GEMINI_API_KEY=""
+# Optional model override after checking availability in your account.
+# GEMINI_MODEL=""

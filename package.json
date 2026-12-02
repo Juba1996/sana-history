@@ -1,0 +1,17 @@
+{
+  "name": "sana-history",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SANA History — preserved historical atlas with multilingual extensions",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "node scripts/build.mjs",
+    "test": "node --test tests/*.mjs",
+    "dev": "node scripts/build.mjs && wrangler dev --ip 127.0.0.1 --port 8787",
+    "preview": "node scripts/build.mjs && node scripts/preview.mjs",
+    "deploy": "node scripts/build.mjs && wrangler deploy",
+    "check:deploy": "node scripts/build.mjs && wrangler deploy --dry-run"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "wrangler": "4.170.0" }
+}
