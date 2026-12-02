@@ -1,0 +1,46 @@
+.forks-page{--forks-accent:#e7bd7e;--forks-border:#3a494b;padding-bottom:2rem}
+.forks-head{display:flex;justify-content:space-between;align-items:center;gap:2rem;margin:1.6rem 0 2rem}
+.forks-head h1{font-size:clamp(2.45rem,5vw,4.4rem);line-height:1.07;letter-spacing:-.035em}
+.forks-head p{max-width:68ch;color:var(--muted);line-height:1.65;margin-top:.85rem}
+.forks-count{display:grid;gap:.3rem;min-width:9rem}
+.forks-count b{font:500 2rem/1.1 var(--serif);color:var(--forks-accent)}
+.forks-count span{font-size:.9rem;color:var(--muted)}
+.forks-count progress{width:100%;height:5px;accent-color:var(--forks-accent)}
+.forks-layout{display:grid;grid-template-columns:minmax(200px,23%) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.forks-index{border:1px solid var(--forks-border);border-radius:12px;background:#132329;overflow:hidden}
+.forks-index h2{padding:1.2rem;font-size:1.45rem}
+.forks-index nav{max-height:75vh;overflow:auto;scrollbar-color:#71644e #132329}
+.forks-entry{position:relative;display:grid;grid-template-columns:1fr auto;gap:.15rem .5rem;padding:.8rem 1rem .8rem 1.2rem;border-top:1px solid #314149;line-height:1.4;font-size:.95rem}
+.forks-entry:hover,.forks-entry:focus-visible{background:#22343a}
+.forks-entry[aria-current]{border-inline-start:3px solid var(--forks-accent);background:#34403c;padding-inline-start:calc(1.2rem - 3px)}
+.forks-entry-date{grid-column:1/-1;color:var(--forks-accent);font-variant-numeric:tabular-nums;font-size:.82rem}
+.forks-done{color:#a0d3b2}
+.forks-picker{display:none}
+.forks-banner{display:grid;align-content:end;min-height:clamp(160px,20vw,250px);padding:clamp(1.3rem,3vw,2.6rem);border:1px solid var(--forks-border);border-radius:14px 14px 0 0;background:linear-gradient(0deg,#101c22 0%,#112029b8 48%,#1120291a),var(--forks-art) 50% 42%/cover}
+.forks-banner span{color:#ffe0ab;font-size:1rem;font-weight:600;letter-spacing:.06em}
+.forks-banner h2{font-size:clamp(2rem,3.5vw,3.1rem);line-height:1.12;max-width:27ch}
+.forks-chat{display:grid;gap:1rem;padding:clamp(1rem,3vw,2.3rem);border:1px solid var(--forks-border);border-top:0;border-radius:0 0 14px 14px;background:linear-gradient(140deg,#132329,#102026)}
+.forks-bubble,.forks-fact{max-width:85%;justify-self:start;padding:1rem 1.15rem;background:#1d3038;border:1px solid #3e535a;border-radius:2px 14px 14px}
+.forks-bubble h3,.forks-fact h3{font:600 .9rem var(--sans);letter-spacing:.01em;color:var(--forks-accent);margin-bottom:.4rem}
+.forks-bubble p,.forks-fact p{line-height:1.6}
+.forks-setting{max-width:94%;background:#1c2a2e}
+.forks-person,.forks-proposal{justify-self:end;background:#273b38;border-color:#486357;border-radius:14px 2px 14px 14px}
+.forks-person h3,.forks-proposal h3{color:#c5dec4}
+.forks-possible{background:#322e26;border-color:#695940}
+.forks-fact{max-width:100%;background:#1b302c;border-color:#4c6b60}
+.forks-fact h3{display:flex;align-items:center;gap:.5rem;color:#b7dec8}
+.forks-fact a{margin-top:.8rem}
+.forks-prompt{font-size:1.4rem;margin-top:.6rem}
+.forks-options{display:grid;gap:.6rem}
+.forks-options button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.75rem;padding:.95rem 1rem;text-align:start;border:1px solid #4c5e61;border-radius:8px;background:#1c3036;line-height:1.4;transition:background .2s,border-color .2s}
+.forks-options button:hover,.forks-options button:focus-visible{background:#32413b;border-color:var(--forks-accent)}
+.forks-options .i{color:var(--forks-accent)}
+.forks-buttons{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.forks-complete{display:flex;align-items:center;gap:.8rem;color:#b7dec8;padding:1rem 0}
+@media(max-width:760px){
+ .forks-head{align-items:start;gap:.7rem;flex-wrap:wrap;margin:1.1rem 0}
+ .forks-count{grid-template-columns:auto 1fr;align-items:center;gap:.2rem .5rem}.forks-count b{font-size:1.35rem}.forks-count progress{grid-column:1/-1}
+ .forks-layout{display:block}.forks-index{display:none}.forks-picker{display:grid;gap:.4rem;margin:.9rem 0;color:var(--muted);font-size:.9rem}
+ .forks-picker select{width:100%;background:#20333a;color:var(--ink);border:1px solid var(--forks-border);border-radius:7px;padding:.65rem;font:inherit}
+ .forks-bubble{max-width:94%}.forks-banner{min-height:155px}
+}

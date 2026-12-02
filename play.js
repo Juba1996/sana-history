@@ -268,9 +268,9 @@
     ['timeline', 'Уақыт таспасы', '100 тұлға мен 30-дан астам оқиға бір таспада.', 'time', 'history'],
     ['costume', 'Ұлттық киім', 'Қалыңдықты, батырды және салт аттыны дәстүрге сай киіндір.', 'life', 'life']
   ];
-  function gamesGrid({ic, img}, heading = true) {
+  function gamesGrid({ic, img}, heading = true, classicsOnly = false) {
     return `<section class="pl-games">${heading ? `<div class="pl-games-head"><div><div class="eyebrow">${ic('compass')} Квест және ойындар</div><h2>Ойнап үйрен</h2></div><a class="outline-btn" href="#tour">${ic('spark')} Жобамен 2 минутта таныс</a></div>` : ''}
-      <div class="pl-game-grid">${GAMES.map(([id, title, text, icon, art]) => `<a class="pl-game" href="#${id}"><div class="pl-game-art"><img src="${img(art)}" alt="" loading="lazy"><span>${ic(icon)}</span></div><div class="pl-game-copy"><h3>${title}</h3><p>${text}</p></div></a>`).join('')}</div></section>`;
+      <div class="pl-game-grid">${classicsOnly ? '' : window.SANA_GAME_HALL?.cards({ic,img}) || ''}${GAMES.map(([id, title, text, icon, art]) => `<a class="pl-game" href="#${id}"><div class="pl-game-art"><img src="${img(art)}" alt="" loading="lazy"><span>${ic(icon)}</span></div><div class="pl-game-copy"><h3>${title}</h3><p>${text}</p></div></a>`).join('')}</div></section>`;
   }
   function homeBlock(ctx) {
     return `${gamesGrid(ctx)}<section class="pl-daily" id="pl-daily"></section>`;

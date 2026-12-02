@@ -14,7 +14,7 @@ for (const dir of ['assets']) {
   if (await fs.stat(path.join(root, dir)).catch(() => null)) await fs.cp(path.join(root, dir), path.join(output, dir), { recursive: true });
 }
 await fs.mkdir(path.join(output,'locales'),{recursive:true});
-for(const file of ['ui.js','lessons.js','coverage.json'])await fs.copyFile(path.join(root,'locales',file),path.join(output,'locales',file));
+for(const file of ['ui.js','lessons.js','names.js','music.js','editorial.js','extra.js','maps.js','corpus.js','coverage.json'])await fs.copyFile(path.join(root,'locales',file),path.join(output,'locales',file));
 const window = { TARIH_ARCHIVE_PICTURES: [], TARIH_CARD_CAPTIONS: {}, TARIH_PORTRAITS_EARLY: {}, TARIH_PORTRAITS_MODERN: {} };
 const context = vm.createContext({ window });
 for (const name of ['atlas-early.js', 'atlas-modern.js', 'atlas.js', 'voice-facts.js']) {

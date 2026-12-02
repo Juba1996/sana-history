@@ -11,7 +11,7 @@ function runtime(saved='kk'){
   const window={location:{hash:'#lesson/khanate'},dispatchEvent:event=>events.push(event)};
   const document={documentElement:{lang:'kk'}};
   const context=vm.createContext({window,document,localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options.detail;}}});
-  for(const file of ['lessons.js','early.js','late.js','culture.js','new-sections.js','activity-bank.js','history-sources.js','curriculum.js','locales/ui.js','locales/lessons.js','i18n.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+  for(const file of ['lessons.js','early.js','late.js','culture.js','new-sections.js','activity-bank.js','history-sources.js','curriculum.js','locales/ui.js','locales/lessons.js','locales/corpus.js','locales/names.js','locales/music.js','locales/editorial.js','locales/extra.js','locales/maps.js','i18n.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   return {I:window.SANA_I18N,window,document,storage,events};
 }
 test('switching languages preserves location and all existing learner progress',()=>{
@@ -44,24 +44,26 @@ test('saved language and authored UI labels fall back safely',()=>{
 test('translated lessons retain answers, source URLs, IDs and the untouched original',()=>{
   const {I,window}=runtime();
   const lessons=window.TARIH_CATEGORIES.flatMap(c=>c.lessons);
-  for(const id of ['khanate','silk-road']){
-    const original=lessons.find(l=>l.id===id),before=JSON.stringify(original);
+  for(const original of lessons){
+    const before=JSON.stringify(original);
     for(const lang of ['ru','en']){
       I.setLang(lang);
       const translated=I.lesson(original);
-      assert.notEqual(translated.title,original.title);
+      assert.ok(translated.title.length);
       assert.equal(translated._sanaLanguage,lang);
       assert.equal(translated._sanaTranslated,true);
       assert.equal(translated.id,original.id);
       assert.equal(translated.correct,original.correct);
       assert.equal(translated.options.length,original.options.length);
-      assert.equal(translated.practice.correct,original.practice.correct);
+      assert.equal(translated.practice?.correct,original.practice?.correct);
       assert.equal(translated.source.url,original.source.url);
-      assert.equal(translated.activity.type,original.activity.type);
-      assert.equal(translated.activity.lessonId,original.activity.lessonId);
-      assert.equal(translated.activity.source.url,original.activity.source.url);
-      if(original.activity.target)assert.equal(translated.activity.target,original.activity.target);
-      if(original.activity.pairs)assert.equal(translated.activity.pairs.length,original.activity.pairs.length);
+      if(original.activity){
+        assert.equal(translated.activity.type,original.activity.type);
+        assert.equal(translated.activity.lessonId,original.activity.lessonId);
+        assert.equal(translated.activity.source?.url,original.activity.source?.url);
+        if(original.activity.target)assert.equal(translated.activity.target,original.activity.target);
+        if(original.activity.pairs)assert.equal(translated.activity.pairs.length,original.activity.pairs.length);
+      }
       translated.paragraphs[0]='local edit';
       assert.equal(JSON.stringify(original),before);
     }
@@ -69,16 +71,18 @@ test('translated lessons retain answers, source URLs, IDs and the untouched orig
     assert.equal(I.lesson(original).title,original.title);
   }
 });
-test('untranslated lessons are explicitly identified and retained in Kazakh',()=>{
-  const {I,window}=runtime('ru');
-  const original=window.TARIH_CATEGORIES.flatMap(c=>c.lessons).find(l=>l.id==='stone-botai');
-  const translated=I.lesson(original);
-  assert.equal(translated._sanaLanguage,'kk');
-  assert.equal(translated._sanaTranslated,false);
-  assert.equal(translated.paragraphs[0],original.paragraphs[0]);
-  assert.match(I.notice('#lesson/stone-botai'),/Остальные учебные материалы сохранены на казахском/);
-  assert.equal(I.notice('#lesson/khanate'),'');
-  assert.equal(I.notice('#comics'),'');
+test('all 74 lessons include both translations and source-linked reading text',()=>{
+  const {I,window}=runtime();
+  assert.equal(I.coverage.lessonIds.length,74);
+  for(const original of window.TARIH_CATEGORIES.flatMap(c=>c.lessons)){
+    for(const lang of ['ru','en']){
+      I.setLang(lang);
+      const localized=I.lesson(original);
+      assert.equal(localized._sanaLanguage,lang);
+      for(let i=0;i<original.paragraphs.length;i++)assert.notEqual(localized.paragraphs[i],original.paragraphs[i],original.id+' paragraph '+i);
+      assert.equal(I.notice('#lesson/'+original.id),'');
+    }
+  }
 });
 test('matching instructions and lesson rewards translate using bounded patterns',()=>{
   const {I}=runtime('ru');

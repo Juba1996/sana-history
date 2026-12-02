@@ -14,5 +14,6 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: node locales/inventory.mjs --check
       - run: npm test
       - run: npx wrangler deploy --dry-run

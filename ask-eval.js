@@ -55,8 +55,9 @@
   ];
 
   function run() {
-    const A = window.TARIH_ASK;
-    const lessonSet = window.TARIH_CATEGORIES.flatMap(c => c.lessons).filter(l => l.question).map(l => [l.question, ['#lesson/' + l.id]]);
+    const A = window.TARIH_ASK, i18n=window.SANA_I18N;
+    const language=i18n?.lang||'kk', localize=q=>i18n?.ui(q)??q;
+    const lessonSet = window.TARIH_CATEGORIES.flatMap(c => c.lessons).filter(l => l.question).map(l => [language==='kk'?l.question:i18n.lesson(l).question, ['#lesson/' + l.id]]);
     const judge = set => set.map(([q, expected]) => {
       const r = A.ask(q, null);
       const top3 = (r.ranking || []).map(x => x.doc.href);
@@ -66,9 +67,12 @@
       const n = rows.length, answered = rows.filter(x => x.answered).length, right = rows.filter(x => x.right).length;
       return {n, answered, right, top3: rows.filter(x => x.inTop3).length, precision: answered ? right / answered : 0};
     };
-    const lessons = judge(lessonSet), students = judge(student);
-    const out = outside.map(q => ({q, answered: A.ask(q, null).kind === 'answer', got: A.ask(q, null).doc?.title || ''}));
-    return {lessons: summary(lessons), students: summary(students), outside: {n: out.length, refused: out.filter(x => !x.answered).length},
+    const lessons = judge(lessonSet), students = judge(student.map(([q,expected])=>[localize(q),expected]));
+    const out = outside.map(localize).map(q => {
+      const answer=A.ask(q,null);
+      return {q,answered:answer.kind==='answer',got:answer.doc?.title||''};
+    });
+    return {language,lessons: summary(lessons), students: summary(students), outside: {n: out.length, refused: out.filter(x => !x.answered).length},
       misses: [...students.filter(x => !x.right), ...lessons.filter(x => !x.right)], leaks: out.filter(x => x.answered)};
   }
   window.TARIH_ASK_EVAL = {student, outside, run};

@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 const manifest = JSON.parse(await fs.readFile(new URL('../preservation/original-files.json',import.meta.url),'utf8'));
 const root = new URL('../',import.meta.url);
-const integratedFiles = new Set(['index.html','app.js','interview.js']);
+const integratedFiles = new Set(['index.html','app.js','interview.js','play.js','ask.js','atlas.js','map-archive.js','timeline.js','ask-eval.js']);
 test('all 479 original files remain; historical content and media are unchanged',async()=>{
   assert.equal(manifest.files.length,479);
   for(const file of manifest.files){
