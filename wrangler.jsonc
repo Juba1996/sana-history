@@ -15,5 +15,15 @@
   "ratelimits": [
     { "name": "AI_RATE_LIMITER", "namespace_id": "720201", "simple": { "limit": 12, "period": 60 } },
     { "name": "ADMIN_RATE_LIMITER", "namespace_id": "720202", "simple": { "limit": 10, "period": 60 } }
-  ]
+  ],
+  "env": {
+    "site": {
+      "name": "sana-history",
+      "r2_buckets": [],
+      "ratelimits": [
+        { "name": "AI_RATE_LIMITER", "namespace_id": "720201", "simple": { "limit": 12, "period": 60 } },
+        { "name": "ADMIN_RATE_LIMITER", "namespace_id": "720202", "simple": { "limit": 10, "period": 60 } }
+      ]
+    }
+  }
 }
