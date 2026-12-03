@@ -219,6 +219,12 @@
       for (const c of this.query(x - .1, x + .1, z - .1, z + .1)) if (c.y1 <= feet + step && c.y1 > g && c.walk !== false && this.inside(c, x, z, -.05)) g = c.y1;
       return g;
     }
+    /* Height of the terrain (mound) surface under the point; 0 on the plain. */
+    terrainAt(x, z) {
+      let g = 0;
+      for (const c of this.query(x - .1, x + .1, z - .1, z + .1)) if (c.terrain && c.y1 > g && this.inside(c, x, z, -.05)) g = c.y1;
+      return g;
+    }
     /* Push a circle of radius r (feet..head) out of solid colliders. Returns true if anything hit. */
     pushOut(p, r, feet, head, step = .5) {
       let hit = false;
@@ -250,6 +256,7 @@
     /* Is a rectangle free of tall colliders? (used while placing procedural houses) */
     freeRect(x0, x1, z0, z1, m = 0) {
       for (const c of this.query(x0 - m, x1 + m, z0 - m, z1 + m)) {
+        if (c.terrain) continue; /* mound steps are ground, not buildings */
         const b = this.bounds(c);
         if (b[0] < x1 + m && b[1] > x0 - m && b[2] < z1 + m && b[3] > z0 - m) return false;
       }

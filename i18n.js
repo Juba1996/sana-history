@@ -20,7 +20,7 @@
     levelLabel:['Оқу жолы · {count}-деңгей','Учебный маршрут · уровень {count}','Learning path · level {count}'],
     horseExperience:['Жылқыңа {count} тәжірибе ұпайы','{count} очков опыта для твоей лошади','{count} experience points for your horse']
   };
-  const rows = [...(window.SANA_CORPUS || []), ...(window.SANA_UI_TRANSLATIONS || []), ...(window.SANA_NAME_TRANSLATIONS || []), ...(window.SANA_MUSIC_TRANSLATIONS || []), ...(window.SANA_EDITORIAL_TRANSLATIONS || []), ...(window.SANA_EXTRA_TRANSLATIONS || []), ...(window.SANA_MAP_TRANSLATIONS || [])];
+  const rows = [...(window.SANA_CORPUS || []), ...(window.SANA_UI_TRANSLATIONS || []), ...(window.SANA_NAME_TRANSLATIONS || []), ...(window.SANA_MUSIC_TRANSLATIONS || []), ...(window.SANA_EDITORIAL_TRANSLATIONS || []), ...(window.SANA_EXTRA_TRANSLATIONS || []), ...(window.SANA_MAP_TRANSLATIONS || []), ...(window.SANA_WORLDS_TRANSLATIONS || [])];
   const uiMap = new Map(rows.map(row => [row[0],row]));
   const memo = {en:new Map(), ru:new Map()};
   const templates = [];

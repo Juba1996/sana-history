@@ -36,3 +36,4 @@ a.w3-card:hover{border-color:var(--gold);transform:translateY(-3px)}
 .w3-go{margin-top:auto;padding-top:8px;color:var(--gold);font-weight:600}
 .w3-disc{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:14px;margin-top:22px;max-width:760px}
 @media (max-width:640px){.w3-banner{padding:18px}.w3-banner-go{display:none}.w3-hero-copy{padding:22px}}
+.w3-actions .btn,.w3-actions .outline-btn{margin-top:0}

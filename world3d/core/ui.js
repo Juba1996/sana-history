@@ -15,7 +15,15 @@
       ctrlMove: 'Жүру', ctrlLook: 'Жан-жаққа қарау', ctrlRun: 'Жүгіру', ctrlJump: 'Секіру', ctrlAct: 'Зерттеу', ctrlMap: 'Карта', ctrlEsc: 'Үзіліс / курсор',
       mouse: 'Тышқан', touchMove: 'Сол жақтағы джойстик — жүру', touchLook: 'Экранды тартып — жан-жаққа қарау', touchAct: '«Зерттеу» батырмасы — нысанды ашу',
       lockFail: 'Тышқанмен тартып жан-жаққа қара', clickToPlay: 'Жалғастыру үшін экранды бас', done: 'Құттықтаймыз!', doneText: 'Сен Түркістанның барлық тарихи орнын зерттедің. Енді атластағы сабақтарды оқып, біліміңді тереңдете аласың.', toLessons: 'Атласқа өту', keepWalking: 'Қаланы аралауды жалғастыру',
-      seen: 'көрген', learned: 'зерттелді', next: 'Келесі нысан', go: 'Сонда бару', fly: 'Ұшу', view: 'Камера', flyOn: 'Ұшу режимі: Space — көтерілу, C — түсу, Shift — жылдам. F — қону', flyOff: 'Жерге қондың', tpOn: 'Үшінші жақтан көрініс · тышқан дөңгелегі — қашықтық', fpOn: 'Бірінші жақтан көрініс', ctrlFly: 'Ұшу', ctrlView: 'Камера', allDone: 'Барлық нысан зерттелді!', clickOpen: 'басып аш', loading: 'Қала салынып жатыр…', near: 'Жақын маңда', lessonNames: {yasawi: 'Түркістанның күмбезі', khanate: 'Қазақ хандығының құрылуы', 'silk-road': 'Жібек жолы', otrar: 'Отырар'}, dirs: ['С', 'СШ', 'Ш', 'ОШ', 'О', 'ОБ', 'Б', 'СБ'], legend: ['Құжатталған нысан', 'Ішінара реконструкция', 'Реконструкция', 'Сен']},
+      seen: 'көрген', learned: 'зерттелді', next: 'Келесі нысан', go: 'Сонда бару', fly: 'Ұшу', view: 'Камера', flyOn: 'Ұшу режимі: Space — көтерілу, C — түсу, Shift — жылдам. F — қону', flyOff: 'Жерге қондың', tpOn: 'Үшінші жақтан көрініс · тышқан дөңгелегі — қашықтық', fpOn: 'Бірінші жақтан көрініс', ctrlFly: 'Ұшу', ctrlView: 'Камера', allDone: 'Барлық нысан зерттелді!', clickOpen: 'басып аш', loading: 'Қала салынып жатыр…', near: 'Жақын маңда', lessonNames: {yasawi: 'Түркістанның күмбезі', khanate: 'Қазақ хандығының құрылуы', 'silk-road': 'Жібек жолының тораптары', otrar: 'Отырардың тұрғын орамдары'}, dirs: ['С', 'СШ', 'Ш', 'ОШ', 'О', 'ОБ', 'Б', 'СБ'], legend: ['Құжатталған нысан', 'Ішінара реконструкция', 'Реконструкция', 'Сен']},
+    en: {start: 'Explore the city', resume: 'Continue', paused: 'Paused', map: 'Map', exit: 'Back to the site', explore: 'explore', learnedToast: 'New knowledge', progress: 'Explored', stars: 'Correct answers',
+      fact: 'Fact', mixed: 'Partly reconstructed', recon: 'Reconstruction', history: 'Historical background', meaning: 'Why it matters', facts: 'Interesting facts', events: 'Related events', quiz: 'Think about it', reconT: 'Fact and reconstruction', lessons: 'Atlas lesson',
+      correct: 'Correct!', wrong: 'Not quite.', close: 'Close', mapTitle: 'City map', explored: 'area explored', setTarget: 'Set as target', openCard: 'Open card', unknown: 'Place not found yet', target: 'Target', m: 'm',
+      sources: 'Sources', sound: 'Sound', quality: 'Graphics', lang: 'Language', hide: 'Hide hints',
+      ctrlMove: 'Walk', ctrlLook: 'Look around', ctrlRun: 'Run', ctrlJump: 'Jump', ctrlAct: 'Explore', ctrlMap: 'Map', ctrlEsc: 'Pause / cursor',
+      mouse: 'Mouse', touchMove: 'Left joystick — walk', touchLook: 'Drag the screen — look around', touchAct: '“Explore” button — open a place',
+      lockFail: 'Drag with the mouse to look around', clickToPlay: 'Click the screen to continue', done: 'Congratulations!', doneText: 'You have explored every historical place in the city. Now read the atlas lessons to learn even more.', toLessons: 'Go to the atlas', keepWalking: 'Keep exploring',
+      seen: 'found', learned: 'explored', next: 'Next place', go: 'Travel there', fly: 'Fly', view: 'Camera', flyOn: 'Flying: Space — up, C — down, Shift — faster. F — land', flyOff: 'You have landed', tpOn: 'Third-person view · mouse wheel — distance', fpOn: 'First-person view', ctrlFly: 'Fly', ctrlView: 'Camera', allDone: 'Every place explored!', clickOpen: 'click to open', loading: 'Building the city…', near: 'Nearby', lessonNames: {yasawi: 'The dome of Turkestan', khanate: 'The founding of the Kazakh Khanate', 'silk-road': 'Crossroads of the Silk Road', otrar: 'The residential quarters of Otrar'}, dirs: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], legend: ['Documented place', 'Partly reconstructed', 'Reconstruction', 'You']},
     ru: {start: 'Исследовать город', resume: 'Продолжить', paused: 'Пауза', map: 'Карта', exit: 'Вернуться на сайт', explore: 'изучить', learnedToast: 'Новое знание', progress: 'Изучено', stars: 'Верные ответы',
       fact: 'Факт', mixed: 'Частично реконструкция', recon: 'Реконструкция', history: 'Историческая справка', meaning: 'Значение', facts: 'Интересные факты', events: 'Связанные события', quiz: 'Подумай', reconT: 'Факт и реконструкция', lessons: 'Урок в атласе',
       correct: 'Верно!', wrong: 'Неверно.', close: 'Закрыть', mapTitle: 'Карта Туркестана', explored: 'исследованная территория', setTarget: 'Проложить путь', openCard: 'Открыть карточку', unknown: 'Место ещё не найдено', target: 'Цель', m: 'м',
@@ -23,7 +31,7 @@
       ctrlMove: 'Идти', ctrlLook: 'Осмотреться', ctrlRun: 'Бежать', ctrlJump: 'Прыжок', ctrlAct: 'Изучить', ctrlMap: 'Карта', ctrlEsc: 'Пауза / курсор',
       mouse: 'Мышь', touchMove: 'Джойстик слева — идти', touchLook: 'Тяни по экрану — осмотреться', touchAct: 'Кнопка «Изучить» — открыть объект',
       lockFail: 'Тяни мышью, чтобы осмотреться', clickToPlay: 'Нажми на экран, чтобы продолжить', done: 'Поздравляем!', doneText: 'Ты изучил все исторические места Туркестана. Теперь можно прочитать уроки атласа и углубить знания.', toLessons: 'Перейти в атлас', keepWalking: 'Гулять дальше',
-      seen: 'найдено', learned: 'изучено', next: 'Следующий объект', go: 'Перенестись туда', fly: 'Полёт', view: 'Камера', flyOn: 'Режим полёта: Space — вверх, C — вниз, Shift — быстрее. F — приземлиться', flyOff: 'Ты приземлился', tpOn: 'Вид от третьего лица · колесо мыши — расстояние', fpOn: 'Вид от первого лица', ctrlFly: 'Полёт', ctrlView: 'Камера', allDone: 'Все объекты изучены!', clickOpen: 'нажми', loading: 'Строим город…', near: 'Рядом', lessonNames: {yasawi: 'Түркістанның күмбезі', khanate: 'Қазақ хандығының құрылуы', 'silk-road': 'Жібек жолы', otrar: 'Отырар'}, dirs: ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'], legend: ['Задокументированный объект', 'Частично реконструкция', 'Реконструкция', 'Ты']}
+      seen: 'найдено', learned: 'изучено', next: 'Следующий объект', go: 'Перенестись туда', fly: 'Полёт', view: 'Камера', flyOn: 'Режим полёта: Space — вверх, C — вниз, Shift — быстрее. F — приземлиться', flyOff: 'Ты приземлился', tpOn: 'Вид от третьего лица · колесо мыши — расстояние', fpOn: 'Вид от первого лица', ctrlFly: 'Полёт', ctrlView: 'Камера', allDone: 'Все объекты изучены!', clickOpen: 'нажми', loading: 'Строим город…', near: 'Рядом', lessonNames: {yasawi: 'Купол Туркестана', khanate: 'Образование Казахского ханства', 'silk-road': 'Узлы Шёлкового пути', otrar: 'Жилые кварталы Отрара'}, dirs: ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'], legend: ['Задокументированный объект', 'Частично реконструкция', 'Реконструкция', 'Ты']}
   };
   const ICONS = {
     dome: '<path d="M4 20h16M6 20v-6h12v6M7 14a5 5 0 0 1 10 0M12 4v3"/>', cauldron: '<path d="M4 9h16l-1.5 7a4 4 0 0 1-4 3h-5a4 4 0 0 1-4-3zM3 9h18M8 5c0 1 1 1 1 2M12 4c0 1 1 1 1 2M16 5c0 1 1 1 1 2"/>',
@@ -38,7 +46,9 @@
       Object.assign(this, o); /* engine, player, data, audio, life */
       const d = this.data;
       this.store = this.load();
-      let ls = null; try { ls = localStorage.getItem('sana-3d-lang'); } catch (e) {}
+      /* the language follows the main site (sana-language), so a learner who reads the atlas in Russian or
+         English lands in the 3D world in the same language */
+      let ls = null; try { ls = localStorage.getItem('sana-language') || localStorage.getItem('sana-3d-lang'); } catch (e) {}
       this.lang = ls || this.store.lang || 'kk';
       if (!STR[this.lang]) this.lang = 'kk';
       this.state = {panel: null, map: false, started: false, target: null, near: null, zone: null};
@@ -49,14 +59,15 @@
       this.labels = []; this.v = new T.Vector3(); this.saveT = 0; this.exploreT = 0;
       this.wire(); this.buildLabels(); this.applyLang();
     }
-    t(k) { return STR[this.lang][k] ?? STR.kk[k]; }
-    L(o) { return o ? (o[this.lang] ?? o.kk) : ''; }
+    /* a city may override any string (map title, completion text …) in data.strings[key] = {kk, ru, en} */
+    t(k) { const o = this.data.strings && this.data.strings[k]; if (o) return this.L(o); return STR[this.lang][k] ?? STR.kk[k]; }
+    L(o) { return o ? (o[this.lang] ?? o.ru ?? o.kk) : ''; }
     load() { try { return JSON.parse(localStorage.getItem(this.data.storeKey)) || {}; } catch (e) { return {}; } }
     save() {
       let s = ''; for (let i = 0; i < this.explored.length; i++) s += String.fromCharCode(this.explored[i]);
       const st = {learned: this.learned(), quiz: this.store.quiz || {}, seen: this.store.seen || [], lang: this.lang, explored: btoa(s), visits: (this.store.visits || 0), last: Date.now()};
       this.store = Object.assign(this.store, st);
-      try { localStorage.setItem(this.data.storeKey, JSON.stringify(this.store)); localStorage.setItem('sana-3d-lang', this.lang); } catch (e) {}
+      try { localStorage.setItem(this.data.storeKey, JSON.stringify(this.store)); localStorage.setItem('sana-3d-lang', this.lang); localStorage.setItem('sana-language', this.lang); } catch (e) {}
     }
     learned() { return Array.isArray(this.store.learned) ? this.store.learned : (this.store.learned = []); }
     seen() { if (!Array.isArray(this.store.seen)) this.store.seen = []; if (!this.store.seen.includes(this.data.pois[0].id)) this.store.seen.push(this.data.pois[0].id); return this.store.seen; }
@@ -75,7 +86,7 @@
       $('#pClose').onclick = () => this.closePanel();
       $('#bSound').onclick = () => { this.audio.setMuted(!this.audio.muted); $('#bSound').setAttribute('aria-pressed', String(!this.audio.muted)); };
       $('#bQuality').onclick = () => { E.setQuality(!E.hq); $('#bQuality').setAttribute('aria-pressed', String(E.hq)); };
-      $('#bLang').onclick = () => { this.lang = this.lang === 'kk' ? 'ru' : 'kk'; this.applyLang(); this.save(); };
+      $('#bLang').onclick = () => { const order = ['kk', 'ru', 'en']; this.lang = order[(order.indexOf(this.lang) + 1) % order.length]; this.applyLang(); this.save(); };
       $('#tAct').onclick = () => this.interact(); $('#tJump').onpointerdown = e => { e.preventDefault(); P.jump(); };
       $('#targetX').onclick = () => { this.state.target = null; };
       $('#doneKeep').onclick = () => { $('#done').hidden = true; this.resume(); };
@@ -110,8 +121,8 @@
       document.querySelectorAll('[data-tt]').forEach(el => { el.title = this.t(el.dataset.tt); el.setAttribute('aria-label', this.t(el.dataset.tt)); });
       $('#sCity').textContent = this.L(d.name); $('#sEra').textContent = this.L(d.era); $('#sIntro').textContent = this.L(d.intro); $('#sDisc').textContent = this.L(d.disclaimer);
       $('#locEra').textContent = this.L(d.era);
-      $('#bLang').textContent = l === 'kk' ? 'ҚАЗ' : 'РУС';
-      $('#sources').innerHTML = d.sources.map(([n, u]) => u ? `<a href="${esc(u)}" ${u.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(n)}</a>` : `<span>${esc(n)}</span>`).join('');
+      $('#bLang').textContent = {kk: 'ҚАЗ', ru: 'РУС', en: 'ENG'}[l];
+      $('#sources').innerHTML = d.sources.map(([n0, u]) => { const n = typeof n0 === 'string' ? n0 : this.L(n0); return u ? `<a href="${esc(u)}" ${u.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${esc(n)}</a>` : `<span>${esc(n)}</span>`; }).join('');
       this.labels.forEach(o => o.name.textContent = this.L(o.poi.title));
       const lg = this.t('legend'); $('#legend').innerHTML = `<span><i class="dot fact"></i>${esc(lg[0])}</span><span><i class="dot mixed"></i>${esc(lg[1])}</span><span><i class="dot recon"></i>${esc(lg[2])}</span><span><i class="dot" style="background:#e6b767"></i>${esc(lg[3])}</span>`;
       $('#pCity').textContent = this.L(d.name);
@@ -199,7 +210,7 @@
         const reach = poi.r * 1.35 + (this.player.flying ? 6 : 0);
         if (dist > reach || P.y > 16) continue;
         const inK = d.zones[0].test(P.x, P.z);
-        if (poi.id === 'mausoleum' && inK) continue;
+        if (poi.id === d.indoorParent && inK) continue;
         if (poi.indoor && !inK) continue;
         const facing = dist < 4 ? 1 : (dx * fx + dz * fz) / dist;
         const score = dist / reach - facing * .35;
@@ -310,12 +321,14 @@
       L.fields.forEach(f => { g.fillStyle = fcol[f[4]] || '#b8b88a'; g.fillRect(X(f[0]), Z(f[2]), (f[1] - f[0]) * k, (f[3] - f[2]) * k); });
       g.fillStyle = '#6f9fb0'; L.water.forEach(w => g.fillRect(X(w[0]), Z(w[2]), (w[1] - w[0]) * k, Math.max(1.5, (w[3] - w[2]) * k)));
       g.strokeStyle = '#efe3c8'; g.lineCap = 'round';
-      L.outRoads.concat(L.streets).forEach(s => { g.lineWidth = Math.max(2, s[4] * k); g.beginPath(); g.moveTo(X(s[0]), Z(s[1])); g.lineTo(X(s[2]), Z(s[3])); g.stroke(); });
-      g.fillStyle = 'rgba(239,227,200,.9)'; const bz = L.bazaar; g.fillRect(X(bz[0]), Z(bz[2]), (bz[1] - bz[0]) * k, (bz[3] - bz[2]) * k);
+      (L.outRoads || []).concat(L.streets).forEach(s => { g.lineWidth = Math.max(2, s[4] * k); g.beginPath(); g.moveTo(X(s[0]), Z(s[1])); g.lineTo(X(s[2]), Z(s[3])); g.stroke(); });
+      g.fillStyle = 'rgba(239,227,200,.9)'; const bz = L.bazaar; if (bz) g.fillRect(X(bz[0]), Z(bz[2]), (bz[1] - bz[0]) * k, (bz[3] - bz[2]) * k);
+      if (L.mounds) L.mounds.forEach(m => { g.fillStyle = m[4] || 'rgba(176,140,98,.55)'; g.fillRect(X(m[0]), Z(m[2]), (m[1] - m[0]) * k, (m[3] - m[2]) * k); });
+      if (L.river) { g.strokeStyle = '#6f9fb0'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = L.river.w * k; g.beginPath(); L.river.pts.forEach(([x, z], i) => i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z))); g.stroke(); }
       g.fillStyle = '#b08d66'; L.blocks.forEach(b => g.fillRect(X(b[0] - b[2] / 2), Z(b[1] - b[3] / 2), b[2] * k, b[3] * k));
       g.fillStyle = '#7a5a3c'; L.landmarks.forEach(b => g.fillRect(X(b[0] - b[2] / 2), Z(b[1] - b[3] / 2), b[2] * k, b[3] * k));
-      g.fillStyle = '#2f8f8c'; g.beginPath(); g.arc(X(0), Z(11.3), 11 * k, 0, 7); g.fill(); g.beginPath(); g.arc(X(0), Z(-15.5), 6.5 * k, 0, 7); g.fill();
-      g.fillStyle = '#f3ede0'; g.strokeStyle = '#7a5a3c'; g.lineWidth = 1; L.yurts.forEach(([x, z]) => { g.beginPath(); g.arc(X(x), Z(z), 3.5 * k, 0, 7); g.fill(); g.stroke(); });
+      (d.mapDomes || []).forEach(([x, z, rr, col]) => { g.fillStyle = col || '#2f8f8c'; g.beginPath(); g.arc(X(x), Z(z), rr * k, 0, 7); g.fill(); });
+      g.fillStyle = '#f3ede0'; g.strokeStyle = '#7a5a3c'; g.lineWidth = 1; (L.yurts || []).forEach(([x, z]) => { g.beginPath(); g.arc(X(x), Z(z), 3.5 * k, 0, 7); g.fill(); g.stroke(); });
       g.strokeStyle = '#6b4a2c'; L.walls.forEach((w, i) => { g.lineWidth = (i ? 3 : 4) * k + 1; g.strokeRect(X(w[0]), Z(w[2]), (w[1] - w[0]) * k, (w[3] - w[2]) * k); });
       this.base = {c, k, W: Wd, H: Hd, X, Z};
       this.fog = document.createElement('canvas'); this.fog.width = Wd; this.fog.height = Hd; this.fogDirty = true;
@@ -414,7 +427,8 @@
     for (let r = inside ? 3.5 : Math.max(5, p.r * .6); r < p.r * 2 + 14 && !spot; r += 2) for (let i = 0; i < 16; i++) {
       const a = i / 16 * Math.PI * 2 + .2, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
       if (inside && !this.data.zones[0].test(x, z)) continue;
-      if (!C.solidAt(x, 1, z, .6) && !C.solidAt(x, .45, z, .6)) { spot = [x, z]; break; }
+      const gy = C.terrainAt(x, z);
+      if (!C.solidAt(x, gy + 1, z, .6) && !C.solidAt(x, gy + .45, z, .6)) { spot = [x, z]; break; }
     }
     if (!spot) spot = [p.x, p.z + p.r];
     if (this.player.flying) this.player.setFly(false);

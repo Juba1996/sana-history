@@ -6,16 +6,17 @@
 
   /* Local frame: build in local coords, then rotate (ry ∈ multiples of 90° for colliders) and move. */
   class Place {
-    constructor(ctx, ox, oz, ry = 0) { Object.assign(this, ctx); this.ox = ox; this.oz = oz; this.ry = ry; }
+    /* oy: base height of the place (0 on the plain; cities on a mound build on top of it) */
+    constructor(ctx, ox, oz, ry = 0, oy = 0) { Object.assign(this, ctx); this.ox = ox; this.oz = oz; this.ry = ry; this.oy = oy; }
     w(lx, lz) { const c = Math.cos(this.ry), s = Math.sin(this.ry); return [this.ox + lx * c + lz * s, this.oz - lx * s + lz * c]; }
-    geo(key, g, lx = 0, y = 0, lz = 0, lry = 0, color) { if (lry) g.rotateY(lry); g.translate(lx, y, lz); if (color != null) tint(g, color); return this.B.add(key, g, this.ox, 0, this.oz, this.ry); }
+    geo(key, g, lx = 0, y = 0, lz = 0, lry = 0, color) { if (lry) g.rotateY(lry); g.translate(lx, y, lz); if (color != null) tint(g, color); return this.B.add(key, g, this.ox, this.oy, this.oz, this.ry); }
     box(key, w, h, d, lx, y0, lz, lry = 0, color) { return this.geo(key, box(w, h, d), lx, y0 + h / 2, lz, lry, color); }
     cyl(key, rt, rb, h, lx, y0, lz, seg = 16, color) { return this.geo(key, cyl(rt, rb, h, seg), lx, y0 + h / 2, lz, 0, color); }
-    col(w, d, lx, lz, y1 = 50, lry = 0, y0 = 0) { const [x, z] = this.w(lx, lz); return this.C.obox(x, z, w, d, this.ry + lry, y1, y0); }
-    circle(lx, lz, r, y1 = 50) { const [x, z] = this.w(lx, lz); return this.C.circle(x, z, r, y1); }
-    prop(type, lx, y, lz, s = 1, ry = 0, color = 0xffffff) { const [x, z] = this.w(lx, lz); this.PROPS.push({type, x, y, z, s, ry: ry + this.ry, color}); }
+    col(w, d, lx, lz, y1 = 50, lry = 0, y0 = 0) { const [x, z] = this.w(lx, lz); return this.C.obox(x, z, w, d, this.ry + lry, y1 + this.oy, y0 ? y0 + this.oy : 0); }
+    circle(lx, lz, r, y1 = 50) { const [x, z] = this.w(lx, lz); return this.C.circle(x, z, r, y1 + this.oy); }
+    prop(type, lx, y, lz, s = 1, ry = 0, color = 0xffffff) { const [x, z] = this.w(lx, lz); this.PROPS.push({type, x, y: y + this.oy, z, s, ry: ry + this.ry, color}); }
     spot(kind, lx, lz, face = 0, extra = {}) { const [x, z] = this.w(lx, lz); (this.SPOTS[kind] = this.SPOTS[kind] || []).push(Object.assign({x, z, ry: face + this.ry}, extra)); }
-    emit(kind, lx, y, lz) { const [x, z] = this.w(lx, lz); this.EMIT.push({kind, x, y, z}); }
+    emit(kind, lx, y, lz) { const [x, z] = this.w(lx, lz); this.EMIT.push({kind, x, y: y + this.oy, z}); }
   }
 
   /* ======================= Mausoleum of Khoja Ahmed Yasawi ======================= */
@@ -381,5 +382,5 @@
     P.col(12, 9, 0, -1.5, 5.3); P.col(12, 3.4, 0, 4.2, .3); P.circle(-7.5, -4.5, 1.3);
   }
 
-  S.turkestanArchitecture = {Place, mausoleum, rabiga, hilvet, bath, wallRing, caravanserai, bazaar, pottery, smithy, weaving, yurt, orda, guzarMosque};
+  S.turkestanArchitecture = {Place, closedDoor, merlons, tower, mausoleum, rabiga, hilvet, bath, wallRing, caravanserai, bazaar, pottery, smithy, weaving, yurt, orda, guzarMosque};
 })();

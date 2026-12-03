@@ -1,0 +1,7 @@
+.git
+.github
+.assetsignore
+node_modules
+.wrangler
+*.patch
+.DS_Store
