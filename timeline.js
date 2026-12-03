@@ -3,6 +3,7 @@
 /* «Уақыт таспасы» — 100 тұлға мен тарих сабақтарындағы оқиғалар бір шкалада. */
 (() => {
   const P = window.TARIH_PLAY;
+  const searchPeople=window.TARIH_ATLAS.catalogSearch(window.TARIH_ATLAS.people,p=>[p.name]);
   const NOW = 2026;
   const roman = s => { const v = {I: 1, V: 5, X: 10}; let t = 0; for (let i = 0; i < s.length; i++) { const a = v[s[i]], b = v[s[i + 1]] || 0; t += a < b ? -a : a; } return t; };
   /* Кезең мәтінін [басы, соңы] жылдарына айналдырады. Б.з.б. жылдар теріс сан. */
@@ -86,8 +87,9 @@
       const evH = evLanes * 34 + 16, axisY = evH + 20, pTop = axisY + 58;
       const H = pTop + pLanes * 44 + 20;
       const bands = atlas.eras.map((e, i) => { const xs = ppl.filter(x => x.p.era === i).map(x => x.x); return xs.length && {i, a: Math.min(...xs) - 22, b: Math.max(...xs) + 22, name: e.short}; }).filter(Boolean);
-      const q = query.toLocaleLowerCase('kk');
-      const dim = x => (era !== 'all' && String(x.p.era) !== era) || (q && !x.p.name.toLocaleLowerCase('kk').includes(q));
+      const q = query.trim();
+      const matching=q?new Set(searchPeople(q)):null;
+      const dim = x => (era !== 'all' && String(x.p.era) !== era) || (matching && !matching.has(x.p));
       box.innerHTML = `<div class="pl-tl-canvas" style="width:${W}px;height:${H}px">
         ${bands.map(b => `<div class="pl-band tone-${b.i} ${era !== 'all' && String(b.i) !== era ? 'dim' : ''}" style="left:${b.a}px;width:${b.b - b.a}px;top:${pTop - 24}px;height:${H - pTop + 18}px"><span>${esc(b.name)}</span></div>`).join('')}
         <div class="pl-axis" style="top:${axisY}px"></div>
@@ -131,5 +133,5 @@
     return {title: 'Уақыт таспасы'};
   }
   P.register('timeline', {nav: 'people', render});
-  window.TARIH_TIMELINE = {parsePeriod};
+  window.TARIH_TIMELINE = {parsePeriod,searchPeople};
 })();

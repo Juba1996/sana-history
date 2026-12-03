@@ -13,8 +13,27 @@
   const people=groups.flatMap((group,era)=>group.map((record,i)=>({...record,era,id:eras[era].ids[i]})));
   const byId=new Map(people.map(p=>[p.id,p]));
   const normalize=s=>s.toLocaleLowerCase('kk').normalize('NFC').replace(/[’'’\s-]+/g,' ').trim();
+  function catalogSearch(records, fields) {
+    const indexes=new Map();
+    const clean=text=>String(text).normalize('NFKC').toLowerCase().replaceAll('ё','е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    return function search(input) {
+      const terms=clean(input).split(' ').filter(Boolean);
+      if(!terms.length)return records;
+      const i18n=window.SANA_I18N,lang=i18n?.lang||'kk';
+      if(!indexes.has(lang)){
+        indexes.set(lang,records.map(record=>{
+          const parts=fields(record).filter(Boolean);
+          const localized=lang==='kk'?[]:parts.map(part=>i18n.ui(part));
+          return clean([...parts,...localized].join(' '));
+        }));
+      }
+      const index=indexes.get(lang);
+      return records.filter((record,i)=>terms.every(term=>index[i].includes(term)));
+    };
+  }
   const alternate={zhangir:'Салқам Жәңгір',nauryzbai:'Шапырашты Наурызбай Құттымбетұлы',bopai:'Бопай Қасымқызы Бопай ханым',mode:'Модэ Мөде шаньюй',shyrak:'Ширақ',mashhur:'Мәшһүр-Жүсіп',farabi:'Әбу Насыр әл-Фараби',tynyshpaev:'Мұхамеджан Тынышбайұлы Тынышбай',abilkhair:'Әбілқайыр Әбілхайыр',tokayev:'Қасым Жомарт Тоқаев',kashkari:'Махмұт Қашқари',kultegin:'Күлтегін Көлтегін'};
   const originals=new Map(window.TARIH_ARCHIVE_PICTURES.map(p=>[normalize(p.name),p]));
+  const searchPeople=catalogSearch(people,p=>[p.id,p.name,p.role,p.period,p.clue,p.bio,alternate[p.id],eras[p.era].short]);
   const artReferences={
     sabira:['«Жайық Пресс» · мұрағаттағы портрет','https://zhaikpress.kz/kk/news/zheltoksan-koterilisinin-kurbany-sabira-muxamedzhanova-zhajly-talaj-dunie-ali-ajtylgan-zhok-tarixshy/'],
     nurkadilov:['Алматы облысының әкімдігі · Кегендегі мүсін','https://www.gov.kz/memleket/entities/almobl/press/news/details/894187?lang=kk'],
@@ -70,8 +89,7 @@
       </section></div></div>`;
     const query=document.getElementById('atlas-query'),owned=document.getElementById('atlas-owned');
     function draw(){
-      const search=normalize(local.query);
-      const filtered=people.filter(p=>(local.era==='all'||String(p.era)===local.era)&&(!local.only||earned(p,ctx.state))&&(!search||normalize([p.name,p.role,p.period,p.clue,p.bio,alternate[p.id]||''].join(' ')).includes(search)));
+      const filtered=searchPeople(local.query).filter(p=>(local.era==='all'||String(p.era)===local.era)&&(!local.only||earned(p,ctx.state)));
       const pages=Math.ceil(filtered.length/pageSize);
       local.page=Math.max(0,Math.min(local.page,pages-1));
       const slice=filtered.slice(local.page*pageSize,(local.page+1)*pageSize);
@@ -158,5 +176,5 @@
     main().innerHTML=`<div class="shell inner atlas-game">${ctx.crumbs([['Тұлғалар','#people'],['Жұптарды табу']])}<div class="eyebrow">${ctx.ic('collection')} Есте сақтау ойыны</div><h1 class="page-title">Тұлғаны таны</h1><p class="deck-intro">Тарихи бейнесі сақталған 70 тұлғаның арасынан әр жолы 10 адам кездейсоқ таңдалады. 20 карточканы ашып, бейнелерді тарихи деректермен жұптастыр.</p><div id="atlas-game-start"></div><a class="profile-return" href="#people">Тұлғалар атласына өту</a></div>`;
     window.mountMemory(document.getElementById('atlas-game-start'),{open:true});
   }
-  window.TARIH_ATLAS={people,byId,eras,atlasPage,profile,game,collection,sectionLinks,mountSectionRecall,imageOrSeal};
+  window.TARIH_ATLAS={people,byId,eras,atlasPage,profile,game,collection,sectionLinks,mountSectionRecall,imageOrSeal,searchPeople,catalogSearch};
 })();
