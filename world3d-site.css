@@ -1,0 +1,38 @@
+/* «3D әлемдер» — сайттағы кіру нүктелері (баннер және #worlds беті) */
+.w3-banner{position:relative;display:flex;align-items:center;gap:18px;margin:28px 0 8px;min-height:132px;padding:22px 26px;border-radius:18px;overflow:hidden;border:1px solid rgba(230,183,103,.35);color:var(--ink);text-decoration:none;isolation:isolate;transition:border-color .2s,transform .2s}
+.w3-banner:hover{border-color:var(--gold);transform:translateY(-2px)}
+.w3-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s}
+.w3-banner:hover>img{transform:scale(1.04)}
+.w3-banner::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(13,23,29,.95) 0%,rgba(13,23,29,.78) 45%,rgba(13,23,29,.25) 100%)}
+.w3-banner-copy{display:flex;flex-direction:column;gap:4px;flex:1;max-width:640px}
+.w3-banner-copy strong{font:400 clamp(24px,3vw,32px)/1.15 var(--serif)}
+.w3-banner-copy small{color:var(--muted);font-size:14px}
+.w3-banner-go{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1b1408}
+.w3-hub{padding-bottom:48px}
+.w3-hero{position:relative;border-radius:20px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;border:1px solid var(--line);isolation:isolate;margin-top:12px}
+.w3-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.w3-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(13,23,29,.96) 10%,rgba(13,23,29,.35) 100%)}
+.w3-hero-copy{padding:32px;max-width:720px}
+.w3-hero h1{font:400 clamp(30px,4.4vw,48px)/1.08 var(--serif);margin:8px 0 10px}
+.w3-hero p{color:#e1dbcf;margin:0 0 18px}
+.w3-actions{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.w3-note{color:var(--muted);font-size:13px}
+.w3-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:26px}
+.w3-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+a.w3-card:hover{border-color:var(--gold);transform:translateY(-3px)}
+.w3-card.soon{opacity:.6}
+.w3-card-art{position:relative;aspect-ratio:16/9;overflow:hidden}
+.w3-card-art img{width:100%;height:100%;object-fit:cover}
+.w3-card.soon .w3-card-art img{filter:grayscale(.7)}
+.w3-tag{position:absolute;top:12px;left:12px;background:rgba(13,23,29,.8);border:1px solid rgba(230,183,103,.5);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.w3-card-copy{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.w3-era{color:var(--gold);font-size:12px;letter-spacing:.06em}
+.w3-card h3{font:400 24px var(--serif);margin:0}
+.w3-card p{margin:0;color:var(--muted);font-size:14px}
+.w3-prog{display:flex;align-items:center;gap:10px;margin-top:6px}
+.w3-bar{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.w3-bar i{display:block;height:100%;background:var(--gold)}
+.w3-prog small{color:var(--muted);font-size:12px;white-space:nowrap}
+.w3-go{margin-top:auto;padding-top:8px;color:var(--gold);font-weight:600}
+.w3-disc{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:14px;margin-top:22px;max-width:760px}
+@media (max-width:640px){.w3-banner{padding:18px}.w3-banner-go{display:none}.w3-hero-copy{padding:22px}}

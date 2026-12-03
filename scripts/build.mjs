@@ -10,7 +10,7 @@ await fs.rm(output, { recursive: true, force: true });
 await fs.mkdir(output, { recursive: true });
 const publicFiles = (await fs.readdir(root)).filter(name => /\.(html|css|js|txt)$/.test(name) || name === '_headers');
 for (const name of publicFiles) await fs.copyFile(path.join(root, name), path.join(output, name));
-for (const dir of ['assets']) {
+for (const dir of ['assets', 'world3d']) {
   if (await fs.stat(path.join(root, dir)).catch(() => null)) await fs.cp(path.join(root, dir), path.join(output, dir), { recursive: true });
 }
 await fs.mkdir(path.join(output,'locales'),{recursive:true});
