@@ -241,8 +241,12 @@
       return [path[0][0], path[0][1], 0];
     }
     writePeople(t) {
-      const z = this.zero;
+      const z = this.zero, cam = this.e.camera.position, farP = this.e.hq ? 320 : 200;
       this.people.forEach((p, i) => {
+        /* far away: collapse the figure once (no matrix work, no pixels) until it comes back in range */
+        const far = Math.abs(p.x - cam.x) + Math.abs(p.z - cam.z) + Math.abs(cam.y) * .5 > farP;
+        if (far) { if (!p.hidden) { this.hidePerson(p, i); p.hidden = true; } return; }
+        p.hidden = false;
         const walk = p.sp > .1, ph = t * (walk ? 6.5 * p.sp / 1.2 : 1) + p.ph;
         const bob = walk ? Math.abs(Math.sin(ph)) * .04 : Math.sin(t * 1.2 + p.ph) * .006;
         let sway = 0, armL = 0, armR = 0, lean = 0, scaleY = 1;
@@ -270,6 +274,15 @@
         if (p.sSpear >= 0) { _l.makeTranslation(.3, .02, .18); _m.multiplyMatrices(_b, _l); this.spear.setMatrixAt(p.sSpear, _m); if (p.sTip >= 0) this.tip.setMatrixAt(p.sTip, _m); }
       });
       [this.robe, this.dress, this.belt, this.boots, this.head, this.arms, this.hands, this.beard, this.spear, this.tip, ...Object.values(this.hats)].forEach(m => m.instanceMatrix.needsUpdate = true);
+    }
+    hidePerson(p, i) {
+      const z = this.zero;
+      (p.dress ? this.dress : this.robe).setMatrixAt(p.sBody, z);
+      this.belt.setMatrixAt(i, z); this.boots.setMatrixAt(i, z); this.head.setMatrixAt(i, z);
+      if (p.sHat >= 0) this.hats[p.hat].setMatrixAt(p.sHat, z);
+      if (p.sBeard >= 0) this.beard.setMatrixAt(p.sBeard, z);
+      for (let s = 0; s < 2; s++) { this.arms.setMatrixAt(i * 2 + s, z); this.hands.setMatrixAt(i * 2 + s, z); }
+      if (p.sSpear >= 0) { this.spear.setMatrixAt(p.sSpear, z); if (p.sTip >= 0) this.tip.setMatrixAt(p.sTip, z); }
     }
     updateAnimals(dt, t) {
       const M = this.animalMeshes;
@@ -323,7 +336,7 @@
     const carpet = new T.Mesh(cg, new T.MeshStandardMaterial({map: tex, roughness: .95, side: T.DoubleSide})); carpet.castShadow = true; carpet.rotation.y = Math.PI / 2;
     const base = cg.attributes.position.array.slice(); root.add(carpet); carpet.visible = false;
     scene.add(root);
-    let ph = 0, fly = 0;
+    let ph = 0, fly = 0, tilt = 0;
     return {
       root, carpet,
       update(dt, t, speed, onGround, flying, climb) {
@@ -334,12 +347,16 @@
         arms[0].rotation.x = -sw * .9 + fly * .5; arms[1].rotation.x = sw * .9 + fly * .5;
         arms[0].rotation.z = -fly * .35; arms[1].rotation.z = fly * .35;
         body.position.y = (onGround ? Math.abs(Math.sin(ph)) * .04 * walk : 0) + fly * (.32 + Math.sin(t * 2) * .05);
+        /* climb/dive tilt: vertical speed reaches ±34 m/s when boosting, so it must be clamped and smoothed —
+           unclamped (vy × 0.08) it rolled the carpet upside down while climbing on Space */
+        const want = flying ? -Math.max(-.22, Math.min(.22, (climb || 0) * .018)) : 0; /* nose up on climb */
+        tilt += (want - tilt) * Math.min(1, dt * 5);
         body.rotation.x = fly * Math.min(.25, speed * .01) - (onGround ? 0 : .05);
         /* sitting pose on the carpet */
         legs.forEach(l => { l.rotation.x = l.rotation.x * (1 - fly) - fly * 1.35; });
         body.scale.y = 1 - fly * .15;
         carpet.visible = fly > .05; carpet.position.y = .3 + fly * .02 + Math.sin(t * 2) * .05; carpet.scale.setScalar(Math.max(.01, fly));
-        carpet.rotation.z = (climb || 0) * .08;
+        carpet.rotation.z = tilt;
         const a = cg.attributes.position.array;
         for (let i = 0; i < a.length; i += 3) a[i + 1] = base[i + 1] + Math.sin(base[i] * 2.2 - t * 6) * .045 * (1 + speed * .03) * (Math.abs(base[i]) / 1.2);
         cg.attributes.position.needsUpdate = true; cg.computeVertexNormals();

@@ -8,19 +8,28 @@
     constructor(canvas, opt = {}) {
       this.canvas = canvas;
       this.isTouch = matchMedia('(pointer: coarse)').matches;
-      const r = this.renderer = new T.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
-      S.maxAniso = Math.min(8, r.capabilities.getMaxAnisotropy());
+      /* weak device: phones/tablets, few cores or little memory → lighter defaults (user can still toggle) */
+      const cores = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || 8;
+      this.low = this.isTouch || cores <= 4 || mem <= 4;
+      const r = this.renderer = new T.WebGLRenderer({canvas, antialias: !this.low, powerPreference: 'high-performance', stencil: false});
+      S.maxAniso = Math.min(this.low ? 4 : 8, r.capabilities.getMaxAnisotropy());
       r.outputEncoding = T.sRGBEncoding;
       r.toneMapping = T.ACESFilmicToneMapping;
       r.toneMappingExposure = opt.exposure || 1.05;
       r.shadowMap.enabled = true;
-      r.shadowMap.type = T.PCFSoftShadowMap;
+      /* PCF (not PCFSoft): ~4× fewer shadow taps; the map is re-rendered on demand, not every frame */
+      r.shadowMap.type = T.PCFShadowMap;
+      r.shadowMap.autoUpdate = false;
       this.scene = new T.Scene();
       this.camera = new T.PerspectiveCamera(70, 1, .1, 4200);
       this.updates = [];
       this.clock = new T.Clock();
       this.elapsed = 0;
-      this.hq = !this.isTouch;
+      this.hq = !this.low;
+      /* distance culling: [{o, d}] — objects whose bounding sphere lies beyond d metres are hidden */
+      this.culls = []; this.frame = 0;
+      /* adaptive resolution: pixel ratio follows the measured frame time */
+      this.dprMax = 1; this.dpr = 1; this.ftAvg = 16.7; this.ftN = 0; this.dprCool = 0;
       this.focus = new T.Vector3();
       this.setupLight(opt);
       this.setupSky(opt);
@@ -36,6 +45,9 @@
       sun.shadow.bias = -.0004; sun.shadow.normalBias = .04;
       const sc = sun.shadow.camera; sc.near = 1; sc.far = 600; sc.left = sc.bottom = -75; sc.right = sc.top = 75;
       s.add(sun); s.add(sun.target);
+      /* light-space basis, used to snap the shadow frustum to whole texels (no crawling shadow edges) */
+      const lz = this.sunDir.clone(), lx = new T.Vector3(0, 1, 0).cross(lz).normalize(), ly = lz.clone().cross(lx).normalize();
+      this.lightBasis = [lx, ly, lz]; this.shadowKey = '';
       this.fogFar = opt.fogFar || 1100; s.fog = new T.Fog(opt.fog || 0xe6d3b5, opt.fogNear || 140, this.fogFar);
     }
     setupSky(opt) {
@@ -104,31 +116,78 @@
       });
     }
     onUpdate(fn) { this.updates.push(fn); }
+    /* hide `obj` (or every mesh in a list) while it is farther than `dist` metres (low quality: ×lowK) */
+    /* minDist > 0 makes a far-LOD stand-in: shown only once the camera is that far from the object's centre */
+    cull(obj, dist, lowK = .7, minDist = 0) {
+      (Array.isArray(obj) ? obj : [obj]).forEach(o => {
+        const g = o.geometry; if (!g) return;
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        this.culls.push({o, d: dist, lk: lowK, min: minDist, c: g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld), r: g.boundingSphere.radius});
+      });
+    }
+    runCull() {
+      const p = this.camera.position, far = this.scene.fog.far + 60;
+      for (const k of this.culls) {
+        const q = this.hq ? 1 : k.lk, lim = Math.min(far, k.d * q), dc = p.distanceTo(k.c), dd = dc - k.r;
+        k.o.visible = dd < lim && (!k.min || dc - k.r * .35 > k.min * q);
+      }
+    }
     setQuality(hq) {
       this.hq = hq;
-      this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, hq ? 1.75 : 1));
+      /* retina screens: 1.5 is sharp enough; adaptive resolution lowers it further if frames run long */
+      this.dprMax = Math.min(devicePixelRatio || 1, hq ? 1.5 : 1);
+      this.dpr = Math.min(this.dprMax, hq ? 1.25 : .9); this.renderer.setPixelRatio(this.dpr);
       this.renderer.shadowMap.enabled = true;
       this.sun.shadow.mapSize.set(hq ? 2048 : 1024, hq ? 2048 : 1024);
       if (this.sun.shadow.map) { this.sun.shadow.map.dispose(); this.sun.shadow.map = null; }
+      this.shadowKey = ''; this.renderer.shadowMap.needsUpdate = true;
       this.scene.fog.far = hq ? this.fogFar : this.fogFar * .75;
-      this.resize();
+      this.resize(); this.runCull();
     }
     resize() {
       const w = innerWidth, h = innerHeight;
       this.renderer.setSize(w, h, false); this.camera.aspect = w / h;
       this.camera.fov = w < h ? 80 : 70; this.camera.updateProjectionMatrix();
     }
+    /* Track the frame time; step the pixel ratio down fast when slow, back up slowly when there is headroom. */
+    adapt(ms) {
+      this.ftAvg += (ms - this.ftAvg) * .08;
+      if (++this.ftN < 30 || --this.dprCool > 0) return;
+      let d = this.dpr;
+      if (this.ftAvg > 21) d = Math.max(this.hq ? .75 : .6, d - .1);
+      else if (this.ftAvg < 17.6 && d < this.dprMax) d = Math.min(this.dprMax, d + .05);
+      if (Math.abs(d - this.dpr) > .01) { this.dpr = d; this.renderer.setPixelRatio(d); this.resize(); this.dprCool = 45; this.ftN = 0; }
+    }
+    /* Sun & shadow frustum follow the viewer, snapped to whole shadow texels so edges never crawl or flicker.
+       The shadow map is re-rendered only when that frustum moves, plus every few frames for moving people. */
+    updateShadow() {
+      const f = this.focus, d = this.sunDir, [lx, ly, lz] = this.lightBasis, sc = this.sun.shadow.camera;
+      const texel = (sc.right - sc.left) / this.sun.shadow.mapSize.x, fx = f.x, fz = f.z;
+      const a = Math.round((fx * lx.x + fz * lx.z) / texel) * texel, b = Math.round((fx * ly.x + fz * ly.z) / texel) * texel, c = fx * lz.x + fz * lz.z;
+      const tx = lx.x * a + ly.x * b + lz.x * c, ty = lx.y * a + ly.y * b + lz.y * c, tz = lx.z * a + ly.z * b + lz.z * c;
+      this.sun.target.position.set(tx, ty, tz); this.sun.target.updateMatrixWorld();
+      this.sun.position.set(tx + d.x * 300, ty + d.y * 300, tz + d.z * 300);
+      const key = a + ',' + b, every = this.hq ? 2 : 3;
+      if (key !== this.shadowKey || this.frame % every === 0) { this.shadowKey = key; this.renderer.shadowMap.needsUpdate = true; }
+    }
+    /* Near plane grows with altitude: depth precision far below stays fine, so thin facade details
+       (windows, tiles, doors) no longer z-fight when the city is seen from the air. */
+    updateNear() {
+      const cam = this.camera, n = clamp(cam.position.y * .008, .1, 2.2);
+      if (Math.abs(n - cam.near) > cam.near * .06) { cam.near = n; cam.updateProjectionMatrix(); }
+    }
     start() {
       this.setQuality(this.hq);
+      let last = performance.now();
       const loop = () => {
         requestAnimationFrame(loop);
-        const dt = Math.min(this.clock.getDelta(), .05); this.elapsed += dt;
+        const now = performance.now(), ms = now - last; last = now;
+        const dt = Math.min(this.clock.getDelta(), .05); this.elapsed += dt; this.frame++;
         if (this.paused) { this.renderer.render(this.scene, this.camera); return; }
+        if (!document.hidden && ms < 250) this.adapt(ms);
         for (const f of this.updates) f(dt, this.elapsed);
-        /* sun & shadow frustum follow the viewer */
-        const f = this.focus, d = this.sunDir;
-        this.sun.position.set(f.x + d.x * 300, d.y * 300, f.z + d.z * 300);
-        this.sun.target.position.set(f.x, 0, f.z); this.sun.target.updateMatrixWorld();
+        this.updateShadow(); this.updateNear();
+        if (this.frame % 6 === 0) this.runCull();
         this.sky.position.copy(this.camera.position);
         this.renderer.render(this.scene, this.camera);
         if (this.afterRender) this.afterRender(dt);

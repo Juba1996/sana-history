@@ -31,8 +31,8 @@
       life = new S.Life(engine, city.colliders, city.graph, city.ctx.SPOTS, city.ctx.EMIT);
       life.player = player.pos;
       player.dynamic = (q, r) => life.pushPlayer(q, r);
-      engine.dust(engine.isTouch ? 350 : 700, 40);
-      engine.clouds(engine.isTouch ? 14 : 28);
+      engine.dust(engine.low ? 300 : 600, 40);
+      engine.clouds(engine.low ? 14 : 28);
       shafts(engine, city.ctx.shafts || []);
       bar(.88);
     });

@@ -224,6 +224,12 @@
     };
     for (const k of ['ground', 'street', 'grass', 'fieldGreen', 'fieldGold', 'fieldMelon']) { M[k].polygonOffset = true; M[k].polygonOffsetFactor = k === 'ground' ? 2 : -1; M[k].polygonOffsetUnits = k === 'ground' ? 2 : -2; }
     M.water.polygonOffset = true; M.water.polygonOffsetFactor = -2; M.water.polygonOffsetUnits = -3;
+    /* thin panels laid a few cm over a wall (window shadows, doors, tiles, friezes): pull them toward the
+       camera in depth so they never z-fight with the wall behind — that was the black/white flicker on
+       houses seen from the air */
+    for (const k of ['shadow', 'door', 'girikh', 'band', 'windowGlow', 'carpet']) { M[k].polygonOffset = true; M[k].polygonOffsetFactor = -1.5; M[k].polygonOffsetUnits = -6; }
+    /* double-sided thin interior plaster: cast from the back faces only (no self-shadow acne inside the hall) */
+    M.ganch.shadowSide = T.BackSide;
     /* matte surfaces: keep the painted environment from washing them out */
     for (const k in M) if (M[k].metalness < .3) M[k].envMapIntensity = .5;
     return M;
