@@ -9,7 +9,7 @@
   const p = arr => pick(...arr);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   /* Google Form for school / museum applications; the buttons stay hidden while it is empty. */
-  const LEAD_FORM_URL = '';
+  const LEAD_FORM_URL = 'https://docs.google.com/forms/d/1pOIhF3XUvU-g9de4dJYGq90NnsQ1iuuqLk2BIAYT2Hk/viewform';
 
   const PLANS = [
     {id: 'student', icon: 'diamond', featured: true,
