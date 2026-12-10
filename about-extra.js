@@ -7,7 +7,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
   /* Link to the Google Form. Leave empty to hide the button. */
-  const SURVEY_URL = '';
+  const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdgBRwnw42Zv8nOrh5GBfzjNDZXptz-QU0fM2xBeFStlpFzuw/viewform';
   /* Team members: {name, role: [kk, ru, en], photo?: 'assets/…', link?: 'https://…'}. Leave empty to hide the block. */
   const TEAM = [];
 
