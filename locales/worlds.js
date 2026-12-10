@@ -3,6 +3,7 @@
 // «3D әлемдер» section: Kazakh source strings with Russian and English translations.
 window.SANA_WORLDS_TRANSLATIONS = [
   ['3D әлемдер', '3D-миры', '3D worlds'],
+  ['Бейнелер', 'Видео', 'Videos'],
   ['3D реконструкция', '3D-реконструкция', '3D reconstruction'],
   ['Тарихи қалаларды аралап көр', 'Прогуляйся по историческим городам', 'Walk through historic cities'],
   ['Ортағасырлық қалаға бірінші адамның көзімен кір: көшелерді аралап, базарға соқ, ескерткіштерді зертте. Әр нысанда — тарихи анықтама, қызықты деректер және шағын сұрақ.', 'Войди в средневековый город от первого лица: пройди по улицам, загляни на базар, изучи памятники. У каждого места — историческая справка, интересные факты и небольшой вопрос.', 'Enter a medieval city in first person: walk its streets, visit the bazaar, explore its monuments. Every place comes with historical background, interesting facts and a short quiz.'],

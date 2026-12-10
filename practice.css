@@ -31,3 +31,16 @@
 @media(max-width:560px){.lab-types-grid{grid-template-columns:1fr}.lab-type{display:grid;grid-template-columns:100px 1fr}.lab-type-image{height:100%;min-height:120px}.lab-emblem{left:8px;bottom:8px;width:28px;height:28px}.lab-emblem .i{width:16px}.lab-type-copy h3{margin:3px 0 6px}.lab-hero-copy{padding:27px 21px}.lab-strip-icon{width:33px;height:33px}.lab-strip-action{display:none}.lab-caption{display:grid}.coach-method{margin:11px 0 0;display:block}.lab-task{padding:17px 13px}}
 @media(prefers-reduced-motion:reduce){.lab-type{transition:none}.lab-type:hover{transform:none}}
 .skill-line{flex-wrap:wrap}.skill-p{flex:1 1 100%;order:3;height:5px;margin:4px 0 2px 26px;max-width:calc(100% - 70px);background:#34434a;border-radius:4px;overflow:hidden}.skill-p i{display:block;height:100%;background:linear-gradient(90deg,#c9954a,var(--gold));transition:width .5s}.skill-pct{order:4;font-style:normal;font-size:.76rem;color:#9fe0b6;margin-left:auto;font-variant-numeric:tabular-nums}
+.aud-grid,.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:18px}
+.aud-grid article,.team-grid article{border:1px solid #394b4c;background:#122228;border-radius:10px;padding:18px}
+.aud-grid h3,.team-grid h3{font-size:1.1rem;margin:8px 0 6px}.aud-grid p,.team-grid p{color:var(--muted);line-height:1.55;font-size:.93rem;margin:0}
+.aud-icon{font-size:1.7rem}
+.survey-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:20px 0 26px}
+.survey-stat{border:1px solid #5b5236;background:#1f2a24;border-radius:10px;padding:16px;display:grid;gap:6px}
+.survey-stat strong{font-size:2.3rem;line-height:1;color:var(--gold)}.survey-stat span{line-height:1.45}.survey-stat small{color:var(--muted)}
+.survey-asks{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}
+.survey-asks li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr);gap:12px;align-items:center;padding:12px 14px;border:1px solid #394b4c;border-radius:8px;background:#122228}
+.survey-asks .ask-need{color:var(--muted)}.survey-asks .ask-arrow{color:var(--gold)}.survey-asks a{color:var(--ink);text-decoration:underline;text-decoration-color:#a2916280}
+.survey-note{color:var(--muted);font-size:.9rem}
+.team-grid img,.team-initial{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#29494d;color:var(--gold);font-size:1.8rem}
+@media(max-width:640px){.survey-asks li{grid-template-columns:1fr}.survey-asks .ask-arrow{display:none}}
