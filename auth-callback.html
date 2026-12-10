@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>SANA History</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c161c;color:#e8e2d4;font:16px/1.6 system-ui,sans-serif}
+    main{max-width:420px;padding:32px;text-align:center}a{color:#e0b86a}img{width:56px;height:56px}
+  </style>
+</head>
+<body>
+  <main><img src="assets/mark.svg" alt=""><p id="msg">…</p><p><a id="back" href="/#home" hidden></a></p></main>
+  <script>
+    'use strict';
+    (async () => {
+      const lang = ['kk', 'ru', 'en'].indexOf(localStorage.getItem('sana-language')) ;
+      const pick = (...v) => v[lang < 0 ? 0 : lang];
+      const msg = document.getElementById('msg'), back = document.getElementById('back');
+      const params = new URLSearchParams(location.hash.slice(1));
+      history.replaceState(null, '', location.pathname); // keep the token out of history
+      let pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem('sana-auth-pending')); } catch {}
+      sessionStorage.removeItem('sana-auth-pending');
+      const home = '/' + (pending && /^#[\w/-]*$/.test(pending.back) ? pending.back : '#home');
+      const failWith = text => { msg.textContent = text; back.textContent = pick('Сайтқа оралу', 'Вернуться на сайт', 'Back to the site'); back.href = home; back.hidden = false; };
+      if (params.get('error')) return location.replace(home);
+      if (!pending || params.get('state') !== pending.state || !params.get('id_token'))
+        return failWith(pick('Кіру аяқталмады. Қайталап көріңіз.', 'Вход не завершён. Попробуйте ещё раз.', 'Sign-in did not finish. Please try again.'));
+      msg.textContent = pick('Кіріп жатырмыз…', 'Выполняем вход…', 'Signing in…');
+      try {
+        const r = await fetch('/api/auth/session', {method: 'POST', headers: {'content-type': 'application/json'}, cache: 'no-store',
+          body: JSON.stringify({idToken: params.get('id_token'), nonce: pending.nonce})});
+        if (!r.ok) throw new Error(String(r.status));
+        location.replace(home);
+      } catch {
+        failWith(pick('Google арқылы кіру сәтсіз аяқталды.', 'Не удалось войти через Google.', 'Could not sign in with Google.'));
+      }
+    })();
+  </script>
+</body>
+</html>

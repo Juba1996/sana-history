@@ -1,5 +1,6 @@
 import { handleComics } from './comics.mjs';
 import { handleGemini } from './gemini.mjs';
+import { handleAccounts } from './accounts.mjs';
 
 export default {
   async fetch(request, env) {
@@ -12,6 +13,10 @@ export default {
       }
       if (url.pathname === '/api/comics' || url.pathname.startsWith('/api/comics/')) {
         const response = await handleComics(request,env);
+        if (response) return response;
+      }
+      if (url.pathname.startsWith('/api/auth/') || url.pathname === '/api/progress') {
+        const response = await handleAccounts(request,env);
         if (response) return response;
       }
       if (url.pathname.startsWith('/api/ai/')) {

@@ -1,0 +1,9 @@
+.auth-box{margin-top:14px;padding-top:14px;border-top:1px solid #3a474e;display:grid;gap:9px}
+.auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:9px 12px;border-radius:8px;background:#fff;color:#1f1f1f;font:600 .88rem/1.2 system-ui,sans-serif;border:1px solid #dadce0;cursor:pointer}
+.auth-google:hover{background:#f3f4f6}.auth-google svg{width:18px;height:18px;flex:none}
+.auth-note,.auth-sync{margin:0;font-size:.8rem!important;line-height:1.45!important;color:var(--muted)}
+.auth-sync.auth-saved{color:#9fe0b6}.auth-sync.auth-error{color:#e7b26b}
+.auth-user{display:flex;align-items:center;gap:10px;min-width:0}.auth-user img{width:36px;height:36px;border-radius:50%;flex:none}
+.auth-user span{display:grid;min-width:0}.auth-user b{margin:0!important;font-size:.9rem}.auth-user small{color:var(--dim);font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-out{justify-self:start;color:var(--gold);font-size:.88rem;padding:0;background:none;border:0;cursor:pointer;text-decoration:underline}
+.user-emblem img{width:100%;height:100%;border-radius:50%;object-fit:cover}

@@ -11,8 +11,8 @@
   /* Team members: {name, role: [kk, ru, en], photo?: 'assets/…', link?: 'https://…'}. Leave empty to hide the block. */
   const TEAM = [];
 
-  /* Survey of school students, 35 answers, 10–11 December 2026. */
-  const SURVEY = {total: 35, dates: ['10–11 желтоқсан 2026', '10–11 декабря 2026', '10–11 December 2026'],
+  /* Survey of school students, 35 answers, December 2026. */
+  const SURVEY = {total: 35, dates: ['2026 жылғы желтоқсан', 'декабрь 2026', 'December 2026'],
     grades: ['7–11 сынып оқушылары: 9–10 сынып — 18, 11 сынып — 14, 7–8 сынып — 3', 'ученики 7–11 классов: 9–10 класс — 18, 11 класс — 14, 7–8 класс — 3', 'students in grades 7–11: grades 9–10 — 18, grade 11 — 14, grades 7–8 — 3'],
     stats: [
       [30, ['Қазақстан тарихын интерактивті форматта оқығысы келеді', 'хотят изучать историю Казахстана в интерактивном формате', 'want to learn Kazakhstan’s history in an interactive format']],

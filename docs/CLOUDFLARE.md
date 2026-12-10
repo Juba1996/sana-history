@@ -31,3 +31,17 @@ Worker: `sana-history`. Адрес аккаунта: `ironman010112212.workers.d
 - Изменение или публикация без входа отклоняется.
 
 Документация: [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [Static Assets](https://developers.cloudflare.com/workers/static-assets/binding/), [R2](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/).
+
+## Google sign-in and progress sync
+
+`server/accounts.mjs` signs visitors in with Google and keeps their progress in KV. It stays off (no button, `/api/auth/me` reports `enabled:false`) until both are configured:
+
+1. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID → Web application.
+   - Authorized JavaScript origins: `https://sana-history.ironman010112212.workers.dev`
+   - Authorized redirect URIs: `https://sana-history.ironman010112212.workers.dev/auth-callback.html`
+   - The OAuth consent screen needs the scopes `openid`, `email`, `profile`; publish it (or add testers) so students can sign in.
+2. Cloudflare → Storage & databases → KV → create a namespace (for example `sana-history-accounts`).
+3. In `wrangler.jsonc` under `env.site` add `"vars": {"GOOGLE_CLIENT_ID": "<client id>"}` and
+   `"kv_namespaces": [{"binding": "ACCOUNTS", "id": "<namespace id>"}]`. The client ID is public; no secret is needed.
+
+Sessions are random IDs in KV (30 days) behind an HttpOnly cookie; Google tokens are verified against Google's keys and never stored. Synced data is every `sana-*`/`tarih-*` localStorage entry except the Gemini key.
