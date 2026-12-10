@@ -21,6 +21,7 @@
       "name": "sana-history",
       "vars": { "GOOGLE_CLIENT_ID": "895165170242-esijoi1mb366jqdes0083o39nli4n1nu.apps.googleusercontent.com" },
       "r2_buckets": [],
+      "kv_namespaces": [{ "binding": "ACCOUNTS", "id": "868474569e2e4d7296d89a2da5539753" }],
       "ratelimits": [
         { "name": "AI_RATE_LIMITER", "namespace_id": "720201", "simple": { "limit": 12, "period": 60 } },
         { "name": "ADMIN_RATE_LIMITER", "namespace_id": "720202", "simple": { "limit": 10, "period": 60 } }
