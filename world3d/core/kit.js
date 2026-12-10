@@ -135,15 +135,16 @@
   /* ---------- Batcher: merge static geometry per material AND per spatial chunk ----------
      Chunks keep draw calls low while letting three.js frustum-cull whole districts. */
   class Batcher {
-    constructor(chunk = 96) { this.chunk = chunk; this.bins = new Map(); }
+    /* chunkFor: per-material chunk size (flat ground layers are cheap → few big chunks, few draw calls) */
+    constructor(chunk = 96, chunkFor = {}) { this.chunk = chunk; this.chunkFor = chunkFor; this.bins = new Map(); }
     /* geo is consumed. Optional transform: position, rotationY, scale. */
     add(key, geo, x = 0, y = 0, z = 0, ry = 0, sx = 1, sy = 1, sz = 1) {
       if (ry || sx !== 1 || sy !== 1 || sz !== 1) { geo.scale(sx, sy, sz); if (ry) geo.rotateY(ry); }
       geo.translate(x, y, z);
-      geo.computeBoundingBox(); const b = geo.boundingBox;
+      geo.computeBoundingBox(); const b = geo.boundingBox, ch = this.chunkFor[key] || this.chunk;
       const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
-      const big = (b.max.x - b.min.x) > this.chunk * 1.5 || (b.max.z - b.min.z) > this.chunk * 1.5;
-      const ck = big ? 'big' : Math.floor(cx / this.chunk) + ',' + Math.floor(cz / this.chunk);
+      const big = (b.max.x - b.min.x) > ch * 1.5 || (b.max.z - b.min.z) > ch * 1.5;
+      const ck = big ? 'big' : Math.floor(cx / ch) + ',' + Math.floor(cz / ch);
       const k = key + '|' + ck;
       if (!this.bins.has(k)) this.bins.set(k, {key, geos: []});
       this.bins.get(k).geos.push(geo);
@@ -153,7 +154,7 @@
       const meshes = [];
       for (const {key, geos} of this.bins.values()) {
         const mat = mats[key]; if (!mat) { console.warn('SANA3D: no material', key); continue; }
-        const m = new T.Mesh(merge(geos), mat);
+        const m = new T.Mesh(merge(geos), mat); m.userData.key = key;
         const o = opts[key] || {};
         m.castShadow = o.cast !== false; m.receiveShadow = o.receive !== false;
         m.matrixAutoUpdate = false; m.updateMatrix();
@@ -218,6 +219,12 @@
       for (const c of this.query(x - .1, x + .1, z - .1, z + .1)) if (c.y1 <= feet + step && c.y1 > g && c.walk !== false && this.inside(c, x, z, -.05)) g = c.y1;
       return g;
     }
+    /* Height of the terrain (mound) surface under the point; 0 on the plain. */
+    terrainAt(x, z) {
+      let g = 0;
+      for (const c of this.query(x - .1, x + .1, z - .1, z + .1)) if (c.terrain && c.y1 > g && this.inside(c, x, z, -.05)) g = c.y1;
+      return g;
+    }
     /* Push a circle of radius r (feet..head) out of solid colliders. Returns true if anything hit. */
     pushOut(p, r, feet, head, step = .5) {
       let hit = false;
@@ -249,6 +256,7 @@
     /* Is a rectangle free of tall colliders? (used while placing procedural houses) */
     freeRect(x0, x1, z0, z1, m = 0) {
       for (const c of this.query(x0 - m, x1 + m, z0 - m, z1 + m)) {
+        if (c.terrain) continue; /* mound steps are ground, not buildings */
         const b = this.bounds(c);
         if (b[0] < x1 + m && b[1] > x0 - m && b[2] < z1 + m && b[3] > z0 - m) return false;
       }
@@ -278,6 +286,9 @@
       list.forEach((it, i) => { c.setRGB(1, 1, 1); if (write(it, m, c) !== false) colored = true; im.setMatrixAt(i, m); im.setColorAt(i, c.convertSRGBToLinear()); });
       g.boundingSphere = new T.Sphere(new T.Vector3((x0 + x1) / 2, (opt.height || 4) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0) / 2 + gr * (opt.maxScale || 6) + (opt.height || 4));
       im.instanceColor.needsUpdate = true; im.castShadow = opt.cast !== false; im.receiveShadow = true; im.matrixAutoUpdate = false; im.updateMatrix();
+      /* three r128 turns frustum culling OFF for every InstancedMesh; our chunks carry a world-space bounding
+         sphere, so turn it back on — otherwise every tree/prop/grass chunk of the map is drawn each frame */
+      im.frustumCulled = true;
       scene.add(im); meshes.push(im);
     }
     return meshes;

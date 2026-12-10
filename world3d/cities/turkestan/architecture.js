@@ -6,16 +6,17 @@
 
   /* Local frame: build in local coords, then rotate (ry ∈ multiples of 90° for colliders) and move. */
   class Place {
-    constructor(ctx, ox, oz, ry = 0) { Object.assign(this, ctx); this.ox = ox; this.oz = oz; this.ry = ry; }
+    /* oy: base height of the place (0 on the plain; cities on a mound build on top of it) */
+    constructor(ctx, ox, oz, ry = 0, oy = 0) { Object.assign(this, ctx); this.ox = ox; this.oz = oz; this.ry = ry; this.oy = oy; }
     w(lx, lz) { const c = Math.cos(this.ry), s = Math.sin(this.ry); return [this.ox + lx * c + lz * s, this.oz - lx * s + lz * c]; }
-    geo(key, g, lx = 0, y = 0, lz = 0, lry = 0, color) { if (lry) g.rotateY(lry); g.translate(lx, y, lz); if (color != null) tint(g, color); return this.B.add(key, g, this.ox, 0, this.oz, this.ry); }
+    geo(key, g, lx = 0, y = 0, lz = 0, lry = 0, color) { if (lry) g.rotateY(lry); g.translate(lx, y, lz); if (color != null) tint(g, color); return this.B.add(key, g, this.ox, this.oy, this.oz, this.ry); }
     box(key, w, h, d, lx, y0, lz, lry = 0, color) { return this.geo(key, box(w, h, d), lx, y0 + h / 2, lz, lry, color); }
     cyl(key, rt, rb, h, lx, y0, lz, seg = 16, color) { return this.geo(key, cyl(rt, rb, h, seg), lx, y0 + h / 2, lz, 0, color); }
-    col(w, d, lx, lz, y1 = 50, lry = 0, y0 = 0) { const [x, z] = this.w(lx, lz); return this.C.obox(x, z, w, d, this.ry + lry, y1, y0); }
-    circle(lx, lz, r, y1 = 50) { const [x, z] = this.w(lx, lz); return this.C.circle(x, z, r, y1); }
-    prop(type, lx, y, lz, s = 1, ry = 0, color = 0xffffff) { const [x, z] = this.w(lx, lz); this.PROPS.push({type, x, y, z, s, ry: ry + this.ry, color}); }
+    col(w, d, lx, lz, y1 = 50, lry = 0, y0 = 0) { const [x, z] = this.w(lx, lz); return this.C.obox(x, z, w, d, this.ry + lry, y1 + this.oy, y0 ? y0 + this.oy : 0); }
+    circle(lx, lz, r, y1 = 50) { const [x, z] = this.w(lx, lz); return this.C.circle(x, z, r, y1 + this.oy); }
+    prop(type, lx, y, lz, s = 1, ry = 0, color = 0xffffff) { const [x, z] = this.w(lx, lz); this.PROPS.push({type, x, y: y + this.oy, z, s, ry: ry + this.ry, color}); }
     spot(kind, lx, lz, face = 0, extra = {}) { const [x, z] = this.w(lx, lz); (this.SPOTS[kind] = this.SPOTS[kind] || []).push(Object.assign({x, z, ry: face + this.ry}, extra)); }
-    emit(kind, lx, y, lz) { const [x, z] = this.w(lx, lz); this.EMIT.push({kind, x, y, z}); }
+    emit(kind, lx, y, lz) { const [x, z] = this.w(lx, lz); this.EMIT.push({kind, x, y: y + this.oy, z}); }
   }
 
   /* ======================= Mausoleum of Khoja Ahmed Yasawi ======================= */
@@ -34,7 +35,7 @@
     P.geo('brickRough', archWall(20, 37.5, 9, 18, 19, 11), 0, yb, 26.85);
     P.geo('brickRough', archWall(18.2, 30, 2, 4.2, 4.4, 2.2), 0, yb, 21.4);
     /* carved wooden door, both leaves swung open */
-    for (const s of [-1, 1]) { const g = new T.BoxGeometry(2.05, 5.4, .14); g.translate(-s * 1.02, 2.7, 0); g.rotateY(-s * 1.2); P.geo('door', g, s * 2.1, yb, 22.45); }
+    for (const s of [-1, 1]) { const g = new T.BoxGeometry(2.05, 5.4, .14); g.translate(-s * 1.02, 2.7, 0); g.rotateY(s * 1.95); P.geo('door', g, s * 2.1, yb, 22.48); }
     P.col(13.9, 9, -15.95, 26.85); P.col(13.9, 9, 15.95, 26.85);
     P.col(7, 2, -5.6, 21.4); P.col(7, 2, 5.6, 21.4);
     /* ---- main mass, around the Kazandyk hall ---- */
@@ -82,13 +83,13 @@
     /* ---- Kazandyk interior: whitewashed ganch, great arched niches, inner dome, the Taikazan ---- */
     const zc = 11.3;
     P.box('stone', 18.2, .04, 18.2, 0, yb, zc);
-    P.geo('ganch', archWall(18.2, 20, .12, 4.2, 4.4, 2.2), 0, yb, 20.3);
-    P.box('ganch', 18.2, 20, .12, 0, yb, 2.3); P.box('ganch', .12, 20, 18.2, -9.04, yb, zc); P.box('ganch', .12, 20, 18.2, 9.04, yb, zc);
+    P.geo('ganch', archWall(18.2, 20, .12, 4.2, 4.4, 2.2), 0, yb, zc + 9.04);
+    P.box('ganch', 18.2, 20, .12, 0, yb, zc - 9.04); P.box('ganch', .12, 20, 18.2, -9.04, yb, zc); P.box('ganch', .12, 20, 18.2, 9.04, yb, zc);
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2, nx = Math.sin(a), nz = Math.cos(a);
       if (i === 0) continue; /* the entrance wall keeps the door arch */
-      const g = archSolid(11, 7, 5, .06); g.rotateY(a + Math.PI); P.geo('stone', g, nx * 8.97, yb + 1.2, zc + nz * 8.97, 0, 0xd8cbb0);
-      for (const o of [-6.4, 6.4]) { const g2 = archSolid(2.2, 3.4, 1.2, .05); g2.rotateY(a + Math.PI); P.geo('shadow', g2, nx * 8.97 + nz * o, yb + 1.4, zc + nz * 8.97 - nx * o); }
+      const g = archSolid(11, 7, 5, .06); g.rotateY(a + Math.PI); P.geo('stone', g, nx * 8.92, yb + 1.2, zc + nz * 8.92, 0, 0xd8cbb0);
+      for (const o of [-6.7, 6.7]) { const g2 = archSolid(2.2, 3.4, 1.2, .05); g2.rotateY(a + Math.PI); P.geo('shadow', g2, nx * 8.92 + nz * o, yb + 1.4, zc + nz * 8.92 - nx * o); }
     }
     /* transition zone: ganch ceiling ring with four corner squinches, a drum with 16 windows, the inner dome */
     {
@@ -97,9 +98,10 @@
       const g = new T.ShapeGeometry(sh, 32); g.rotateX(Math.PI / 2); P.geo('ganch', g, 0, yb + 19.98, zc);
       P.geo('band', cyl(8.96, 8.96, .9, 48, true), 0, yb + 19.45, zc);
     }
-    P.geo('ganch', cyl(9.1, 9.1, 1.6, 48, true), 0, yb + 20.8, zc);
-    P.geo('ganch', dome(9.1, 9.4, 48, 16), 0, yb + 21.6, zc);
-    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, g = archSolid(.8, .9, .4, .1); g.rotateY(a + Math.PI); P.geo('windowGlow', g, Math.sin(a) * 9.0, yb + 20.2, zc + Math.cos(a) * 9.0); }
+    /* r 9.0, not 9.1: the roof-slab opening is exactly 9.1 and the two surfaces z-fought as a flickering ring */
+    P.geo('ganch', cyl(9, 9, 1.6, 48, true), 0, yb + 20.8, zc);
+    P.geo('ganch', dome(9, 9.4, 48, 16), 0, yb + 21.6, zc);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, g = archSolid(.8, .9, .4, .1); g.rotateY(a + Math.PI); P.geo('windowGlow', g, Math.sin(a) * 8.9, yb + 20.2, zc + Math.cos(a) * 8.9); }
     /* light shafts from the drum windows */
     ctx.shafts = (ctx.shafts || []).concat({x: 0, y: yb + 20.6, z: zc, r: 8.6});
     /* Taikazan (1399): bronze cauldron on a pedestal */
@@ -171,7 +173,7 @@
       const horiz = az === bz, a = horiz ? ax : az, b = horiz ? bx : bz;
       const gates = o.gates.filter(g => g.side === name).sort((p, q) => p.at - q.at);
       let cur = a; const pieces = [];
-      for (const g of gates) { pieces.push([cur, g.at - g.w / 2 - o.gateTower * .6]); cur = g.at + g.w / 2 + o.gateTower * .6; }
+      for (const g of gates) { pieces.push([cur, g.at - g.w / 2 - o.gateTower * 1.08]); cur = g.at + g.w / 2 + o.gateTower * 1.08; }
       pieces.push([cur, b]);
       for (const [p0, p1] of pieces) {
         const len = p1 - p0; if (len < .5) continue; const mid = (p0 + p1) / 2;
@@ -184,9 +186,12 @@
       for (const g of gates) {
         const gx = horiz ? g.at : ax, gz = horiz ? az : g.at, ry = horiz ? 0 : Math.PI / 2;
         const G = new Place(ctx, gx, gz, ry), gt = o.gateTower;
-        for (const s of [-1, 1]) tower(G, s * (g.w / 2 + gt * .55), 0, gt, h + 4.5, key);
-        G.geo(key, archWall(g.w + gt * .4, h + 3.2, t + 1.6, g.w, h * .42, g.w * .5), 0, 0, 0);
-        G.box(key, g.w + gt * .4, .7, t + 2, 0, h + 3.2, 0);
+        /* gate towers stand beside the opening, not inside it (they used to squeeze a 6 m gate to ~1.5 m) */
+        const tx = g.w / 2 + gt * 1.08, aw = g.w + gt * 1.7;
+        for (const s of [-1, 1]) tower(G, s * tx, 0, gt, h + 4.5, key);
+        G.geo(key, archWall(aw, h + 3.2, t + 1.6, g.w, h * .42, g.w * .5), 0, 0, 0);
+        G.box(key, aw, .7, t + 2, 0, h + 3.2, 0);
+        for (const s of [-1, 1]) G.col(gt * .85, t + 1.6, s * (g.w / 2 + gt * .42), 0, h + 3.9);
         for (const s of [-1, 1]) { const d = new T.BoxGeometry(g.w / 2 - .1, h * .42 + g.w * .25, .16); d.translate(s * (g.w / 4), (h * .42 + g.w * .25) / 2, 0); d.rotateY(s * 1.35); G.geo('woodDark', d, s * g.w / 2, 0, t / 2 + .4); }
         G.spot('guard', -g.w / 2 + .9, t / 2 + 2.2, 0); G.spot('guard', g.w / 2 - .9, t / 2 + 2.2, 0);
         G.spot('guard', g.w / 2 - .9, -t / 2 - 2.2, Math.PI);
@@ -377,5 +382,5 @@
     P.col(12, 9, 0, -1.5, 5.3); P.col(12, 3.4, 0, 4.2, .3); P.circle(-7.5, -4.5, 1.3);
   }
 
-  S.turkestanArchitecture = {Place, mausoleum, rabiga, hilvet, bath, wallRing, caravanserai, bazaar, pottery, smithy, weaving, yurt, orda, guzarMosque};
+  S.turkestanArchitecture = {Place, closedDoor, merlons, tower, mausoleum, rabiga, hilvet, bath, wallRing, caravanserai, bazaar, pottery, smithy, weaving, yurt, orda, guzarMosque};
 })();

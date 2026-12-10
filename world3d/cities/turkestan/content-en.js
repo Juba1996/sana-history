@@ -1,0 +1,116 @@
+'use strict';
+/* English texts for Turkestan. Kept apart from content.js (kk/ru) and laid over it by POI id,
+   so the original Kazakh and Russian data stay untouched. */
+(() => {
+  const D = window.SANA3D.cityData.turkestan;
+  const EN = {
+    mausoleum: {img: 'Khoja Ahmed Yasawi · artistic portrait', period: '1389–1405 · the age of Timur', title: 'The mausoleum of Khoja Ahmed Yasawi',
+      lead: 'The city’s main architectural monument and the spiritual centre of the whole steppe region.',
+      history: 'Khoja Ahmed Yasawi (died 1166) was a Sufi teacher and poet, the author of the collection “Diwan-i Hikmat” (“Book of Wisdom”). He wrote in a Turkic language, so ordinary people of the steppe could understand his verses. Yasawi was first buried in a small mausoleum. In 1389 Timur ordered a huge new building on the site. The work was led by Khoja Husayn Shirazi, a master from Iran. When Timur died in 1405, construction stopped.',
+      meaning: 'In the 16th–17th centuries the mausoleum was a place of pilgrimage. Kazakh khans, sultans and biys were buried beside it: Esim Khan, Zholbarys Khan and later Ablai Khan and Kazybek Bi. Turkestan thus became the spiritual and political centre of the Kazakh Khanate.',
+      facts: ['About 46 × 63 m in plan and about 39 m high.', 'The dome over the Kazandyk hall, 18.2 m across, is the largest surviving brick dome in Central Asia.', 'The building has more than 35 rooms: the Kazandyk, the tomb chamber (gurkhana), a mosque, a library and a refectory.', 'The wooden beams sticking out of the main portal are traces of the unfinished construction.', 'People believed that three visits to Turkestan were almost equal to the hajj.'],
+      events: [['1166', 'Death of Khoja Ahmed Yasawi'], ['1389', 'Timur orders a new mausoleum'], ['1405', 'Timur dies, construction stops'], ['16th c.', 'Yasi (Turkestan) becomes the capital of the Kazakh Khanate'], ['2003', 'Inscribed on the UNESCO World Heritage List']],
+      recon: 'The monument is real. The model gives its main volumes and proportions approximately; the ornament is simplified.',
+      q: {q: 'Why does the main portal of the mausoleum look unfinished?', a: ['Construction stopped after Timur died', 'The architect designed it that way', 'An earthquake destroyed it'], c: 0, ex: 'After Timur’s death in 1405 the work stopped. The portal was left without its facing, and the ends of the beams are still visible.'}},
+    kazandyk: {period: 'The Taikazan was cast in 1399', title: 'The Kazandyk hall and the Taikazan', lead: 'The largest hall of the mausoleum. A bronze cauldron stands in its centre.',
+      history: 'Kazandyk means “the hall of the cauldron”. It measures 18.2 × 18.2 m and is covered by a huge dome. The Taikazan in the middle was cast in 1399. It was filled with water that was handed out to pilgrims on holidays. The inscriptions on the cauldron name Timur and the master who made it.',
+      meaning: 'The Taikazan is seen as a symbol of the shared table, unity and hospitality. Entering the hall, you immediately feel the scale of the whole building.',
+      facts: ['The Taikazan weighs about 2 tonnes and is about 2.45 m across.', 'Its maker was Abd al-Aziz ibn Sharafuddin from Tabriz.', 'In 1935 it was taken to the Hermitage in Leningrad; in 1989 it was returned to Turkestan.'],
+      events: [['1399', 'The Taikazan is cast'], ['1935', 'Taken to the Hermitage'], ['1989', 'Returned to Turkestan']],
+      recon: 'The hall and the cauldron are real. The interior decoration and the muqarnas vaults are simplified in the model.',
+      q: {q: 'What was the Taikazan used for?', a: ['For cooking food', 'For water handed out to pilgrims', 'For keeping money'], c: 1, ex: 'Water was poured into the cauldron and given to visitors on holidays.'}},
+    rabiga: {period: 'late 15th century', title: 'The mausoleum of Rabiga Sultan Begim', lead: 'A small domed mausoleum near the mausoleum of Yasawi.',
+      history: 'Rabiga Sultan Begim was the daughter of Ulugh Beg and the wife of Abulkhair Khan. She died at the end of the 15th century and was buried near the mausoleum of Yasawi. Her mausoleum remained one of the city’s ornaments in the centuries that followed.',
+      meaning: 'The mausoleum shows the family ties between the Timurids and the rulers of the Kipchak Steppe. For centuries the area around Yasawi’s mausoleum served as a burial ground for dynasties and notable people.',
+      facts: ['The original building was taken down in 1898.', 'Today’s mausoleum was rebuilt using excavation data.'],
+      events: [['late 15th c.', 'Rabiga Sultan Begim is buried'], ['1898', 'The building is taken down'], ['21st c.', 'Restored from excavation data']],
+      recon: 'The mausoleum existed in the 16th–17th centuries, but its appearance in the model is approximate.'},
+    hilvet: {period: '12th century (according to legend)', title: 'The Hilvet underground mosque', lead: 'An underground cell where, according to legend, Yasawi spent his last years.',
+      history: 'According to legend, when Khoja Ahmed Yasawi turned 63 — the age of the Prophet Muhammad — he felt unworthy of living above ground any longer and moved into an underground cell. There he prayed and received his disciples.',
+      meaning: 'Hilvet is a symbol of solitude and prayer on the Sufi path. It is one of the stories about Yasawi kept alive in popular memory.',
+      facts: ['The word “hilvet” means “solitude”.', 'Today’s building was rebuilt on the old foundations.'],
+      events: [['12th c.', 'According to legend, Yasawi moves into the underground cell']],
+      recon: 'The story of the underground cell is a legend. The exterior of the building in the model is a reconstruction.'},
+    citadel: {img: 'Esim Khan · artistic portrait', period: '16th–17th centuries', title: 'The citadel (ark) and its gate', lead: 'The mausoleum stood in the fortified part of the city — inside the citadel.',
+      history: 'The inner fortress of Yasi-Turkestan and the town around it grew over centuries. At the end of the 16th century the Kazakh Khanate and the rulers of Bukhara fought for the cities of the Syr Darya. In 1598, after the campaigns of Tauekel Khan, Turkestan passed to the Kazakh khans. Today the citadel is an archaeological site, and part of its wall was rebuilt in the 1970s.',
+      meaning: 'The defences worked like this: thick walls were built of mud brick and pakhsa (rammed clay). Towers projected forward so the defenders could shoot at the enemy from the side. The gate was guarded by two towers, locked at night and watched by sentries.',
+      facts: ['Turkestan stood at a crossroads of caravan routes along the Syr Darya.', 'Esim Khan (1598–1628) is buried in Turkestan.'],
+      events: [['1598', 'Campaigns of Tauekel Khan: the Syr Darya cities pass to the Kazakh Khanate'], ['1598–1628', 'Reign of Esim Khan'], ['1970s', 'Part of the citadel wall is rebuilt']],
+      recon: 'The citadel certainly existed, but the exact line of its 16th–17th-century walls, their height and the number of towers are not known. The model is a reconstruction based on Central-Asian fortresses.',
+      q: {q: 'Why did the towers project forward from the wall?', a: ['For beauty', 'To shoot at the enemy from the side', 'To store goods in them'], c: 1, ex: 'From a projecting tower the defenders could shoot sideways at an enemy who had reached the wall.'}},
+    bazaar: {img: 'A bazaar of a Syr Darya city · artistic illustration', period: 'late 16th — early 17th century', title: 'The eastern bazaar', lead: 'Where the steppe met the settled city.',
+      history: 'The cities of the Syr Darya were centres of trade between nomads and settled people. In “Mihman-nama-yi Bukhara” (early 16th century) Fazlallah ibn Ruzbihan wrote that the Kazakhs came to the Syr Darya cities for cloth and clothing.',
+      meaning: 'From the steppe came livestock, wool, hides, felt, butter and kurt. The city sold grain, cotton cloth, clothes, pottery, ironwork and dried fruit. Caravans from Bukhara, Samarkand and Tashkent brought goods from distant lands too.',
+      facts: ['Trade was often barter: a sheep might be exchanged for several lengths of cloth.', 'Market days were the busiest time in the city.'],
+      events: [['1509', 'Ibn Ruzbihan describes the Kazakhs’ trade with the Syr Darya cities']],
+      recon: 'Turkestan certainly had a bazaar, but its exact place and the look of its stalls are unknown. The model is a reconstruction based on Central-Asian bazaars of the 16th–17th centuries.',
+      q: {q: 'What did people of the steppe most often bring to the bazaar?', a: ['Silk and porcelain', 'Livestock, wool and hides', 'Rice and cotton'], c: 1, ex: 'The products of nomadic herding — livestock, wool, hides and felt — were exchanged for the city’s grain, cloth and ironwork.'}},
+    caravanserai: {img: 'Courtyard of a caravanserai · artistic illustration', period: '16th–17th centuries', title: 'The caravanserai', lead: 'An inn for merchants, envoys and pilgrims.',
+      history: 'A caravanserai was a building around a square courtyard. Along its sides were rooms for travellers (hujras), storerooms for goods and stalls for animals. At night the gate was locked and the caravan and its load were safe.',
+      meaning: 'Merchants from Bukhara, Samarkand and Tashkent, envoys and pilgrims to Yasawi’s mausoleum stayed here. In a caravanserai people traded not only goods but news. A caravan covered about 25–40 km a day, so the stops were built that far apart.',
+      facts: ['A camel could carry 150–200 kg.', 'The caravan leader had to know the road, the water sources and the stops well.'],
+      events: [['16th–17th c.', 'The Syr Darya cities are middlemen in trade between Bukhara and the steppe']],
+      recon: 'No caravanserai of this period has yet been identified in Turkestan. The model is a typical Central-Asian caravanserai.',
+      q: {q: 'Why were caravanserais built roughly every 30 km?', a: ['That is how far a caravan travelled in a day', 'The khan ordered it', 'That was the distance between cities'], c: 0, ex: 'A loaded camel caravan travelled about 25–40 km a day and had to reach the next stop by evening.'}},
+    pottery: {period: '16th–17th centuries', title: 'The potter’s workshop', lead: 'A workshop where dishes, jugs and bricks were fired.',
+      history: 'In Turkestan, Sauran and Otrar archaeologists have found kilns and glazed pottery. The potter shaped a vessel on the wheel, dried it in the sun and fired it in a round kiln. Vessels with turquoise and green glaze were especially valued.',
+      meaning: 'Potters made everything needed at home: tableware, water jugs, big khum jars for grain, bricks and facing tiles.',
+      facts: ['There are records that the bricks for Yasawi’s mausoleum were fired in Sauran.', 'Big khum jars could be as tall as a person.'],
+      events: [['14th–17th c.', 'Pottery production in the cities of the Syr Darya']],
+      recon: 'The exact place of the workshop is unknown. The model is a typical reconstruction based on archaeological finds.'},
+    smithy: {period: '16th–17th centuries', title: 'The smithy', lead: 'The smith forged tools, weapons and harness from iron.',
+      history: 'A smithy had a forge, bellows and an anvil. The smith fanned the fire with the bellows, heated the iron red-hot and hammered it. Knives, ketmen hoes, sickles, horseshoes, bits, arrowheads and mail rings were made here.',
+      meaning: 'Both townspeople and nomads bought the smith’s work. The farmer needed a ketmen and a sickle, the herder a harness, the warrior weapons.',
+      facts: ['In the Kazakh steppe smiths were highly respected: “a master has golden hands”, people said.'],
+      events: [['16th–17th c.', 'Urban crafts supply the steppe with tools']],
+      recon: 'There were smithies in the city, but the building and its place in the model are a reconstruction.'},
+    weaving: {period: '16th–17th centuries', title: 'The weavers’ workshop', lead: 'Cloth, alasha and carpets were woven from cotton and wool.',
+      history: 'Cotton was grown in the fields of the Syr Darya and spun into thread for cloth. Steppe wool was woven into alasha and carpets or pressed into felt. The loom stood horizontally, and the long strips of cloth were later sewn together.',
+      meaning: 'Cloth was one of the most wanted goods at the bazaar. City cloth went out to the steppe, while steppe felt and alasha came into the city.',
+      facts: ['Alasha is a striped woven rug, laid both in yurts and in houses.'],
+      events: [['early 16th c.', 'Ibn Ruzbihan notes the Kazakhs’ demand for city cloth']],
+      recon: 'The model is a typical reconstruction.'},
+    house: {period: '16th–17th centuries', title: 'A residential courtyard and well', lead: 'Townspeople lived in mud-brick houses around a courtyard.',
+      history: 'Houses were built of mud brick and pakhsa. Flat roofs were made of clay over reeds laid on wooden beams. There were hardly any windows onto the street — life went on in the courtyard, with a tandyr oven, an aivan (covered terrace), a well or canal and a tree.',
+      meaning: 'Narrow, winding lanes gave shade in the heat and shelter from the wind. Blank walls protected the family’s peace.',
+      facts: ['Clay plaster keeps a house cool in summer and warm in winter.', 'A well was often shared by the whole neighbourhood.'],
+      events: [['16th–17th c.', 'Housing in the cities of the Syr Darya']],
+      recon: 'The model is a reconstruction based on archaeology and the traditional houses of Central Asia.',
+      q: {q: 'Why did houses have almost no windows onto the street?', a: ['Glass was expensive', 'Life went on in the courtyard, and the wall kept out heat and dust', 'Windows were forbidden'], c: 1, ex: 'All of family life took place in the courtyard, and a blank wall protected it from heat, dust and strangers’ eyes.'}},
+    bath: {period: '16th century', title: 'The eastern bathhouse', lead: 'A half-sunken bathhouse with domes.',
+      history: 'The bathhouse was built half underground so it would keep its heat longer. Its rooms are covered with small domes. Hot air ran through channels under the floor and heated the stone.',
+      meaning: 'The bathhouse was an important part of city life: people not only washed here, they talked and caught up on news.',
+      facts: ['Turkestan’s eastern bathhouse was in use until the 1970s.'],
+      events: [['16th c.', 'The bathhouse is built']],
+      recon: 'The bathhouse is a real monument. Its place and appearance in the model are approximate.'},
+    orda: {img: 'The khan’s camp · artistic illustration', period: 'late 16th — early 17th century', title: 'The khan’s camp (orda)', lead: 'White yurts — the camp of the khan and his court.',
+      history: 'The Kazakh khans spent much of the year on the move, and their camp was made of white yurts. Turkestan was not only a permanent residence but also the centre where envoys were received and important matters decided.',
+      meaning: 'The orda was the heart of a nomadic state. A settled city standing next to a nomadic camp shows what made the Kazakh Khanate special.',
+      facts: ['A white yurt was covered with white felt and tied with patterned bands.', 'The khan’s camp had a horse line and guards.'],
+      events: [['1598–1628', 'Reign of Esim Khan'], ['17th c.', 'Turkestan is named as the centre of the khanate']],
+      recon: 'The exact place of the khan’s camp inside the citadel is unknown. This is an artistic reconstruction.',
+      q: {q: 'What was special about the khan’s camp?', a: ['It was a stone palace', 'It was made of white yurts', 'It was underground'], c: 1, ex: 'The Kazakh khans moved a lot, so their camp was made of white yurts.'}},
+    fields: {period: '16th–17th centuries', title: 'Fields and canals', lead: 'The city was surrounded by irrigated fields and gardens.',
+      history: 'In the Turkestan oasis farmers led the water of rivers and springs flowing down from the Karatau mountains to their fields along canals. Kariz — underground water channels — are known here too. People grew wheat, millet, barley, cotton and melons, and kept orchards and vineyards.',
+      meaning: 'The fields fed the city. Settled farming and nomadic herding complemented each other: the city gave grain, the steppe gave livestock.',
+      facts: ['Canal water was shared out in turns, overseen by a mirab.', 'The Karatau ridge can be seen to the north-east.'],
+      events: [['16th–17th c.', 'Irrigated farming in the oases of the Syr Darya']],
+      recon: 'Fields and canals existed, but their layout and boundaries in the model are a reconstruction.',
+      q: {q: 'What did the city and the steppe give each other?', a: ['The city — grain, the steppe — livestock', 'The city — livestock, the steppe — grain', 'Both gave only silk'], c: 0, ex: 'Settled farmers grew grain, nomads raised livestock, and they exchanged them at the bazaar.'}}
+  };
+  for (const p of D.pois) {
+    const e = EN[p.id]; if (!e) continue;
+    for (const k of ['period', 'title', 'lead', 'history', 'meaning', 'facts', 'events', 'recon']) if (e[k] && p[k]) p[k].en = e[k];
+    if (e.q && p.q) p.q.en = e.q;
+    if (e.img && p.img) p.img[1].en = e.img;
+  }
+  const Z = {mausoleum: 'Kazandyk hall', citadel: 'Citadel', bazaar: 'Bazaar', caravanserai: 'Caravanserai', crafts: 'Craftsmen’s quarter', east: 'Eastern quarter', west: 'Western quarter', outskirts: 'Outskirts'};
+  for (const [k, v] of Object.entries(Z)) if (D.zoneNames[k]) D.zoneNames[k].en = v;
+  D.name.en = 'Turkestan'; D.era.en = 'late 16th — early 17th century';
+  D.intro.en = 'Yasi — Turkestan, the spiritual and political centre of the Kazakh Khanate. Walk its lanes, visit the bazaar, reach the mausoleum of Khoja Ahmed Yasawi and uncover the stories of its historic places.';
+  D.disclaimer.en = 'This is a reconstruction based on scientific data. Documented places are marked “Fact”; conjectural parts are marked “Reconstruction”.';
+  D.strings = Object.assign(D.strings || {}, {
+    mapTitle: {kk: 'Түркістан картасы', ru: 'Карта Туркестана', en: 'Map of Turkestan'},
+    doneText: {kk: 'Сен Түркістанның барлық тарихи орнын зерттедің. Енді атластағы сабақтарды оқып, біліміңді тереңдете аласың.', ru: 'Ты изучил все исторические места Туркестана. Теперь можно прочитать уроки атласа и углубить знания.', en: 'You have explored every historical place in Turkestan. Now read the atlas lessons to learn even more.'}
+  });
+})();

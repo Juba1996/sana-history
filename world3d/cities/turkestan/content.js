@@ -219,6 +219,7 @@
     start: {x: 0, z: 372, yaw: 0},
     bounds: [-760, 760, -700, 900],
     mapRect: [-420, 420, -330, 520], north: [0.7071, -0.7071],
+    indoorParent: 'mausoleum', mapDomes: [[0, 11.3, 11], [0, -15.5, 6.5]],
     pois: POIS, zones: ZONES, zoneNames: ZONE_NAMES
   };
 })();

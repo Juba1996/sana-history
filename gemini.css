@@ -15,3 +15,20 @@
 .interview .ask-log .msg{white-space:pre-wrap;overflow-wrap:anywhere}
 .interview [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.interview-provider-card{transition:none}}
+.gemini-key{margin-top:.9rem;display:grid;gap:.6rem}
+.gemini-key[hidden],.gemini-key [hidden]{display:none!important}
+.gemini-key-form{display:grid;gap:.5rem}
+.gemini-key-form>label:first-child{font-weight:700;color:var(--text,#e6ecef)}
+.gemini-key-form input[type=password]{width:100%;min-height:42px;padding:.55rem .75rem;border:1px solid rgba(173,194,202,.35);border-radius:8px;background:rgba(0,0,0,.25);color:var(--text,#e6ecef);font:inherit;letter-spacing:.04em}
+.gemini-key-form input[type=password]:focus{outline:2px solid var(--gold,#d7b780);outline-offset:2px}
+.gemini-key-form .outline-btn{width:100%;min-height:42px}
+.gemini-key-remember{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted,#b2bec5);cursor:pointer}
+.gemini-key-remember input{accent-color:var(--gold,#d7b780);width:1rem;height:1rem;margin:0}
+.gemini-key-saved{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem .75rem;border:1px solid rgba(215,183,128,.45);border-radius:8px;background:rgba(215,183,128,.08);font-weight:600}
+.gemini-key-saved span{display:inline-flex;align-items:center;gap:.4rem}
+.gemini-key-saved code{font-size:.85rem;color:var(--muted,#b2bec5)}
+.gemini-key-help summary{cursor:pointer;color:var(--gold,#d7b780);font-size:.88rem}
+.gemini-key-help ol{margin:.5rem 0 0;padding-left:1.2rem;color:var(--muted,#b2bec5)}
+.gemini-key-help li{margin:.25rem 0}
+.gemini-key-help a{color:var(--gold,#d7b780)}
+.gemini-key-optional{font-size:.85rem}

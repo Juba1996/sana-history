@@ -91,7 +91,7 @@
       el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
     }
     jump() { if (this.flying) return; if (this.onGround) { this.vy = 5.2; this.onGround = false; } }
-    teleport(x, z, yaw) { this.pos.set(x, this.col.groundAt(x, z, 2), z); if (yaw != null) this.yaw = yaw; this.vy = 0; this.vel.set(0, 0, 0); this.camY = this.pos.y + this.eye; }
+    teleport(x, z, yaw) { this.pos.set(x, this.col.groundAt(x, z, this.col.terrainAt(x, z) + 1.5), z); if (yaw != null) this.yaw = yaw; this.vy = 0; this.vel.set(0, 0, 0); this.camY = this.pos.y + this.eye; }
     update(dt) {
       const k = this.keys, p = this.pos;
       let ix = 0, iz = 0, iy = 0;

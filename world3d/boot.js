@@ -24,29 +24,30 @@
     await next(() => {
       const st = data.start;
       /* the Kazandyk hall has a ceiling: flying and the 3rd-person camera stop below it */
-      const ceilingAt = (x, z) => data.zones[0].test(x, z) ? 20.2 : Infinity;
+      /* zones[0] is the city's walk-in interior: flying and the 3rd-person camera stop below its ceiling */
+      const ceil = data.ceiling || 20.2, ceilingAt = (x, z) => data.zones[0].test(x, z) ? ceil : Infinity;
       player = new S.Player(engine, city.colliders, {start: [st.x, 0, st.z], yaw: st.yaw, bounds: data.bounds, ceilingAt});
       player.avatar = S.makeAvatar(engine.scene);
       player.teleport(st.x, st.z, st.yaw);
       life = new S.Life(engine, city.colliders, city.graph, city.ctx.SPOTS, city.ctx.EMIT);
       life.player = player.pos;
       player.dynamic = (q, r) => life.pushPlayer(q, r);
-      engine.dust(engine.isTouch ? 350 : 700, 40);
-      engine.clouds(engine.isTouch ? 14 : 28);
+      engine.dust(engine.low ? 300 : 600, 40);
+      engine.clouds(engine.low ? 14 : 28);
       shafts(engine, city.ctx.shafts || []);
       bar(.88);
     });
     await next(() => {
       audio = new S.Ambience();
       ui = new S.UI({engine, player, data, audio, life, layers: city.ctx.map});
-      const crowd = [[0, 205, 1, 70], [70, 285, .55, 45], [-160, 156, .45, 60], [62, -52, .3, 30]];
+      const crowd = data.crowd || [[0, 205, 1, 70], [70, 285, .55, 45], [-160, 156, .45, 60], [62, -52, .3, 30]];
       let indoor = false; const base = engine.renderer.toneMappingExposure;
       life.onHammer = p => audio.clink(.22 * Math.max(0, 1 - Math.hypot(p.x - player.pos.x, p.z - player.pos.z) / 40));
       player.onStep = k => audio.step(k, indoor);
       engine.onUpdate((dt, t) => {
         player.update(dt);
-        indoor = data.zones[0].test(player.pos.x, player.pos.z) && player.pos.y < 19;
-        const ex = indoor ? .58 : base; engine.renderer.toneMappingExposure += (ex - engine.renderer.toneMappingExposure) * Math.min(1, dt * 2.5);
+        indoor = data.zones[0].test(player.pos.x, player.pos.z) && player.pos.y < (data.indoorTop || 19);
+        const ex = indoor ? (data.indoorExposure || .58) : base; engine.renderer.toneMappingExposure += (ex - engine.renderer.toneMappingExposure) * Math.min(1, dt * 2.5);
         life.update(dt, t, engine.focus);
         player.avatar.update(dt, t, player.speed, player.onGround, player.flying, player.vy);
         beacons.update(t);
@@ -77,7 +78,7 @@
       const g = new T.CylinderGeometry(1.1, 2.4, 120, 18, 1, true); g.translate(0, 60, 0);
       const m = new T.Mesh(g, mat()); m.position.set(p.x, 0, p.z); m.frustumCulled = false; m.renderOrder = 3;
       const ring = new T.Mesh(new T.RingGeometry(2.2, 3, 32), new T.MeshBasicMaterial({color: 0xffc870, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false}));
-      ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, .06, p.z); engine.scene.add(m, ring); list.push({p, m, ring, k: 0});
+      ring.rotation.x = -Math.PI / 2; const gy = player.col.terrainAt(p.x, p.z); ring.position.set(p.x, gy + .06, p.z); m.position.y = gy; engine.scene.add(m, ring); list.push({p, m, ring, k: 0});
     }
     return {update(t) {
       const L = ui.learned(), tg = ui.tgt(), P = player.pos;

@@ -28,7 +28,7 @@
   /* ---------- a courtyard house (hauli) ---------- */
   const WALL_TINTS = [0xffffff, 0xf4e8d6, 0xebdcc6, 0xfff3e2, 0xe2d0b8, 0xf0dfc4];
   function house(ctx, x, z, w, d, ry, opt = {}) {
-    const P = new (A().Place)(ctx, x, z, ry), col = opt.tint || pick(WALL_TINTS), t = .45, hw = 2.6 + rand() * .5;
+    const P = new (A().Place)(ctx, x, z, ry, opt.y || 0), col = opt.tint || pick(WALL_TINTS), t = .45, hw = 2.6 + rand() * .5;
     const gateW = 1.6;
     /* perimeter wall with a gate on the front (+z local) */
     P.box('adobe', w, hw, t, 0, 0, -d / 2 + t / 2, 0, col);
@@ -38,13 +38,13 @@
     P.box('adobe', w / 2 - gx - gateW / 2, hw, t, (w / 2 + gx + gateW / 2) / 2, 0, d / 2 - t / 2, 0, col);
     P.box('adobe', gateW + .3, .6, t + .1, gx, hw - .1, d / 2 - t / 2, 0, col);
     if (opt.open) { const g = new T.BoxGeometry(gateW / 2, 2.1, .08); g.translate(gateW / 4, 1.05, 0); g.rotateY(-1.3); P.geo('door', g, gx - gateW / 2, 0, d / 2 - t / 2); }
-    else P.geo('door', new T.BoxGeometry(gateW, 2.1, .08), gx, 1.05, d / 2 - t / 2 + .06);
+    else P.geo('door', new T.BoxGeometry(gateW, 2.1, .08), gx, 1.05, d / 2 - t / 2 + .09);
     /* main living wing along the back + aywan */
     const wd = Math.min(4.6, d * .38), rh = R(3.2, 4.1);
     P.box('adobe', w - .9, rh, wd, 0, 0, -d / 2 + t + wd / 2, 0, col);
     P.box('roof', w - .5, .3, wd + .5, 0, rh, -d / 2 + t + wd / 2);
     P.box('adobe', w - .5, .35, .25, 0, rh + .3, -d / 2 + t + wd + .1, 0, col);
-    for (let i = 0; i < Math.floor((w - 2) / 3); i++) P.geo('shadow', box(.9, 1.3, .05), -w / 2 + 2 + i * 3 + R(-.3, .3), 1.4, -d / 2 + t + wd + .03);
+    for (let i = 0; i < Math.floor((w - 2) / 3); i++) P.geo('shadow', box(.9, 1.3, .05), -w / 2 + 2 + i * 3 + R(-.3, .3), 1.4, -d / 2 + t + wd + .07);
     const ay = rand() < .7;
     if (ay) {
       const n = Math.max(2, Math.floor(w / 3.2));
@@ -55,11 +55,11 @@
     /* side wing */
     if (!opt.open && rand() < .55 && d > 12) { const sw = 3.8, s = rand() < .5 ? -1 : 1, len = d - wd - 3.5; P.box('adobe', sw, rh - .4, len, s * (w / 2 - t - sw / 2), 0, -d / 2 + t + wd + len / 2 + .2, 0, col); P.box('roof', sw + .4, .25, len + .3, s * (w / 2 - t - sw / 2), rh - .4, -d / 2 + t + wd + len / 2 + .2); }
     /* balakhana: small upper room on the roof */
-    if (!opt.open && rand() < .3) { const bx = R(-w / 4, w / 4); P.box('adobe', 3.2, 2.5, 3, bx, rh + .3, -d / 2 + t + wd / 2, 0, col); P.box('roof', 3.6, .25, 3.4, bx, rh + 2.8, -d / 2 + t + wd / 2); P.geo('shadow', box(1, 1.1, .05), bx, rh + 1.6, -d / 2 + t + wd / 2 + 1.53); }
+    if (!opt.open && rand() < .3) { const bx = R(-w / 4, w / 4); P.box('adobe', 3.2, 2.5, 3, bx, rh + .3, -d / 2 + t + wd / 2, 0, col); P.box('roof', 3.6, .25, 3.4, bx, rh + 2.8, -d / 2 + t + wd / 2); P.geo('shadow', box(1, 1.1, .05), bx, rh + 1.6, -d / 2 + t + wd / 2 + 1.57); }
     /* courtyard life: tree, tandyr, well, drying laundry */
     const [cx, cz] = P.w(R(-w / 4, w / 4), R(0, d / 4));
-    if (rand() < .65) ctx.TREES.push({x: cx, z: cz, s: R(.8, 1.15), k: pick(['mulberry', 'apricot', 'apricot', 'elm'])});
-    if (rand() < .4) { const [tx, tz] = P.w(w / 2 - 1.6, d / 2 - 1.8); ctx.B.add('adobe', dome(.55, .9, 10, 4), tx, 0, tz); }
+    if (rand() < .65) ctx.TREES.push({x: cx, z: cz, y: P.oy, s: R(.8, 1.15), k: pick(['mulberry', 'apricot', 'apricot', 'elm'])});
+    if (rand() < .4) { const [tx, tz] = P.w(w / 2 - 1.6, d / 2 - 1.8); ctx.B.add('adobe', dome(.55, .9, 10, 4), tx, P.oy, tz); }
     if (opt.well || rand() < .12) { P.cyl('stone', .7, .75, .7, -w / 4, 0, d / 6, 14); P.box('water', .9, .02, .9, -w / 4, .62, d / 6); P.box('wood', .1, 1.6, .1, -w / 4 - .7, .6, d / 6); P.box('wood', .1, 1.6, .1, -w / 4 + .7, .6, d / 6); P.box('wood', 1.6, .1, .1, -w / 4, 2.15, d / 6); P.circle(-w / 4, d / 6, .85, 1.2); }
     if (opt.open) return P;
     P.col(w, d, 0, 0, hw + .2);
@@ -68,7 +68,7 @@
   }
 
   /* ---------- trees, props: instancing ---------- */
-  function buildTrees(scene, trees, C) {
+  function buildTrees(scene, trees, C, engine) {
     const kinds = {
       mulberry: {crown: [2.3, 2.0, 2.3], y: 3.6, h: 2.6, col: [.24, .45, .3]},
       apricot: {crown: [1.7, 1.5, 1.7], y: 2.8, h: 2, col: [.25, .42, .34]},
@@ -77,16 +77,20 @@
     };
     const trunkM = new T.MeshStandardMaterial({color: new T.Color(0x6e5238).convertSRGBToLinear(), roughness: .9});
     const crownM = new T.MeshStandardMaterial({color: 0xffffff, roughness: .85, flatShading: true});
-    const trunkG = new T.CylinderGeometry(.14, .24, 1, 6).translate(0, .5, 0), crownG = new T.IcosahedronGeometry(1, 1);
+    const trunkG = new T.CylinderGeometry(.14, .24, 1, 6).translate(0, .5, 0), crownG = new T.IcosahedronGeometry(1, 1), crownFar = new T.IcosahedronGeometry(1, 0);
     const e = new T.Euler(), q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
     trees.forEach(t => {
       const k = kinds[t.k] || kinds.apricot, s = t.s;
       t.r1 = rand() * 6; t.tilt = [R(-.1, .1), rand() * 6, R(-.1, .1)]; t.cs = [k.crown[0] * s * R(.85, 1.15), k.crown[1] * s * R(.9, 1.15), k.crown[2] * s * R(.85, 1.15)];
       t.hsl = [k.col[0] + R(-.02, .03), k.col[1] + R(-.06, .06), k.col[2] + R(-.05, .05)];
-      C.circle(t.x, t.z, .3 * s, 6);
+      C.circle(t.x, t.z, .3 * s, 6 + (t.y || 0));
     });
-    K.scatter(scene, trunkG, trunkM, trees, (t, m) => { const k = kinds[t.k] || kinds.apricot, s = t.s; q.setFromEuler(e.set(0, t.r1, 0)); m.compose(v.set(t.x, 0, t.z), q, sc.set(s * 1.1, k.h * s * (t.k === 'poplar' ? 1.6 : 1), s * 1.1)); return false; }, {height: 12, maxScale: 1});
-    K.scatter(scene, crownG, crownM, trees, (t, m, c) => { const k = kinds[t.k] || kinds.apricot, s = t.s; q.setFromEuler(e.set(...t.tilt)); m.compose(v.set(t.x, k.y * s * (t.k === 'poplar' ? 1.25 : 1), t.z), q, sc.set(...t.cs)); c.setHSL(...t.hsl); }, {height: 14, maxScale: 6});
+    const trunk = (t, m) => { const k = kinds[t.k] || kinds.apricot, s = t.s; q.setFromEuler(e.set(0, t.r1, 0)); m.compose(v.set(t.x, t.y || 0, t.z), q, sc.set(s * 1.1, k.h * s * (t.k === 'poplar' ? 1.6 : 1), s * 1.1)); return false; };
+    const crown = (t, m, c) => { const k = kinds[t.k] || kinds.apricot, s = t.s; q.setFromEuler(e.set(...t.tilt)); m.compose(v.set(t.x, (t.y || 0) + k.y * s * (t.k === 'poplar' ? 1.25 : 1), t.z), q, sc.set(...t.cs)); c.setHSL(...t.hsl); };
+    /* LOD: detailed crowns near the viewer, 20-triangle crowns farther out (4× fewer triangles) */
+    engine.cull(K.scatter(scene, trunkG, trunkM, trees, trunk, {height: 12, maxScale: 1, cell: 90}), 520, .7);
+    engine.cull(K.scatter(scene, crownG, crownM, trees, crown, {height: 14, maxScale: 6, cell: 90}), 300, .7);
+    engine.cull(K.scatter(scene, crownFar, crownM, trees, crown, {height: 14, maxScale: 6, cell: 90}), 1300, .75, 300);
   }
   const PROP_GEO = () => {
     const pot = new T.LatheGeometry([[.0, 0], [.16, .02], [.24, .14], [.26, .3], [.2, .44], [.1, .5], [.12, .56], [.0, .56]].map(p => new T.Vector2(p[0], p[1])), 12);
@@ -105,15 +109,16 @@
       grave2: new T.BoxGeometry(.9, .45, 2).translate(0, .22, 0)
     };
   };
-  function buildProps(scene, props) {
-    const G = PROP_GEO(), by = {};
+  function buildProps(scene, props, extra) {
+    const G = Object.assign(PROP_GEO(), extra || {}), by = {};
     props.forEach(p => (by[p.type] = by[p.type] || []).push(p));
-    const mat = new T.MeshStandardMaterial({color: 0xffffff, roughness: .8});
+    const mat = new T.MeshStandardMaterial({color: 0xffffff, roughness: .8}), out = [];
     const m = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(), up = new T.Vector3(0, 1, 0);
     for (const [type, list] of Object.entries(by)) {
       if (!G[type]) continue;
-      K.scatter(scene, G[type], mat, list, (p, mm, cc) => { q.setFromAxisAngle(up, p.ry || 0); mm.compose(new T.Vector3(p.x, p.y, p.z), q, new T.Vector3(p.s, p.s, p.s)); cc.set(p.color); }, {height: 4, maxScale: 2, cast: type !== 'grave' && type !== 'grave2'});
+      out.push(...K.scatter(scene, G[type], mat, list, (p, mm, cc) => { q.setFromAxisAngle(up, p.ry || 0); mm.compose(new T.Vector3(p.x, p.y, p.z), q, new T.Vector3(p.s, p.s, p.s)); cc.set(p.color); }, {height: 4, maxScale: 2, cast: type !== 'grave' && type !== 'grave2'}));
     }
+    return out;
   }
 
   /* ---------- street graph for walkers ---------- */
@@ -139,8 +144,13 @@
     return nodes;
   }
 
+  /* shared with other cities (Otrar builds its quarters with the same house, trees, props and street graph) */
+  S.cityKit = {house, buildTrees, buildProps, streetGraph, PROP_GEO};
+
   S.buildTurkestan = function (engine) {
-    const scene = engine.scene, M = S.turkestanMaterials(), B = new K.Batcher(96), C = new K.Colliders(10);
+    const scene = engine.scene, M = S.turkestanMaterials(), C = new K.Colliders(10);
+    /* flat ground layers are merged into big chunks: ~600 tiny meshes became a few dozen draw calls */
+    const FLAT = 420, B = new K.Batcher(96, {street: FLAT, grass: FLAT, fieldGreen: FLAT, fieldGold: FLAT, fieldMelon: FLAT, water: FLAT});
     const ctx = {B, C, M, PROPS: [], SPOTS: {}, EMIT: [], TREES: [], lights: [], map: {blocks: [], fields: [], water: [], roads: []}};
     const AR = A();
 
@@ -250,7 +260,7 @@
     /* grass tufts on lawns, pastures and field edges */
     {
       const tufts = [], lawns = [[-95, -30, 20, 95], [30, 95, 20, 95], [-95, -30, -85, 10], [30, 95, -85, -70]];
-      const spread = (r, n) => { for (let i = 0; i < n; i++) { const x = R(r[0] + .5, r[1] - .5), z = R(r[2] + .5, r[3] - .5); if (!C.solidAt(x, .3, z, .3)) tufts.push({x, z, s: R(.4, .8), ry: rand() * 6, h: R(.2, .28)}); } };
+      const dens = engine.low ? .45 : 1, spread = (r, n) => { n = Math.round(n * dens); for (let i = 0; i < n; i++) { const x = R(r[0] + .5, r[1] - .5), z = R(r[2] + .5, r[3] - .5); if (!C.solidAt(x, .3, z, .3)) tufts.push({x, z, s: R(.4, .8), ry: rand() * 6, h: R(.2, .28)}); } };
       lawns.forEach(r => spread(r, (r[1] - r[0]) * (r[3] - r[2]) / 7));
       ctx.map.fields.forEach(f => { if (f[4] === 'grass' || f[4] === 'fieldGreen') spread(f, Math.min(260, (f[1] - f[0]) * (f[3] - f[2]) / (f[4] === 'grass' ? 14 : 30))); });
       const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d');
@@ -259,10 +269,13 @@
       const tm = new T.MeshStandardMaterial({map: tex, alphaTest: .45, side: T.DoubleSide, roughness: 1});
       const a = new T.PlaneGeometry(1.1, .55); a.translate(0, .27, 0); const b = a.clone(); b.rotateY(Math.PI / 2); const tg = K.merge([a, b]);
       const q = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3(), up = new T.Vector3(0, 1, 0);
-      K.scatter(scene, tg, tm, tufts, (t, m, col) => { q.setFromAxisAngle(up, t.ry); m.compose(v.set(t.x, 0, t.z), q, sc.set(t.s, t.s * t.h / .27, t.s)); col.setHSL(.2 + rand() * .05, .3, .55 + rand() * .2); }, {cell: 90, height: 1, maxScale: 2, cast: false});
+      engine.cull(K.scatter(scene, tg, tm, tufts, (t, m, col) => { q.setFromAxisAngle(up, t.ry); m.compose(v.set(t.x, 0, t.z), q, sc.set(t.s, t.s * t.h / .27, t.s)); col.setHSL(.2 + rand() * .05, .3, .55 + rand() * .2); }, {cell: 60, height: 1, maxScale: 2, cast: false}), 140, .65);
     }
-    buildTrees(scene, ctx.TREES, C);
-    buildProps(scene, ctx.PROPS);
+    buildTrees(scene, ctx.TREES, C, engine);
+    engine.cull(buildProps(scene, ctx.PROPS), 360, .7);
+    /* small details of merged buildings fade into the haze long before the fog ends */
+    const DETAIL = {shadow: 650, door: 520, wood: 650, woodDark: 650, carpet: 380, awningRed: 520, awningBlue: 520, awningOchre: 520, canvas: 520, reed: 650, bronze: 650, iron: 300, ember: 380, cloth: 520, windowGlow: 520};
+    meshes.forEach(m => engine.cull(m, DETAIL[m.userData.key] || 2400, .75));
     ctx.lights.forEach(l => { const p = new T.PointLight(l.color, l.intensity, l.dist, 1.6); p.position.set(l.x, l.y, l.z); scene.add(p); });
 
     /* ---- walkers' graph and map layers ---- */
