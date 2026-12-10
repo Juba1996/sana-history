@@ -66,7 +66,10 @@
       <p class="survey-note">${pick('Сауалнама жалғасып жатыр, нәтижелер жаңартылады.', 'Опрос продолжается, результаты будут обновляться.', 'The survey is ongoing; results will be updated.')}</p>
       ${SURVEY_URL ? `<a class="btn" href="${esc(SURVEY_URL)}" target="_blank" rel="noopener noreferrer">${ic('external')} ${pick('Сауалнамаға қатысу', 'Пройти опрос', 'Take the survey')}</a>` : ''}</section>`;
     const team = TEAM.length ? `<section class="about-block about-team" data-i18n-skip><h2>${pick('Команда', 'Команда', 'Team')}</h2><div class="team-grid">${TEAM.map(m => `<article>${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<span class="team-initial" aria-hidden="true">${esc(m.name[0] || '')}</span>`}<h3>${esc(m.name)}</h3><p>${esc(p(m.role))}</p>${m.link ? `<a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">${ic('external')}</a>` : ''}</article>`).join('')}</div></section>` : '';
-    return audience + survey + team;
+    const plans = `<section class="about-block about-plans" data-i18n-skip><div class="about-plans-link"><div><h2>${pick('Жоба қалай өмір сүреді?', 'Как живёт проект?', 'How is the project funded?')}</h2>
+      <p>${pick('Оқушыларға — әрқашан тегін. Мектептер, отбасылар мен мұражайларға арналған ақылы жоспарлар жобаның дамуын қамтамасыз етеді.', 'Для учеников — бесплатно навсегда. Развитие проекта обеспечивают платные планы для школ, семей и музеев.', 'Free for students, forever. Paid plans for schools, families and museums fund its growth.')}</p></div>
+      <a class="btn" href="#pricing">${ic('award')} ${pick('Тарифтерді көру', 'Смотреть тарифы', 'See the plans')}</a></div></section>`;
+    return audience + survey + plans + team;
   }
   window.SANA_ABOUT = {mission, sections};
 })();

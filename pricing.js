@@ -1,0 +1,73 @@
+'use strict';
+
+/* «Тарифтер» — how SANA History is funded. Students use everything free; paid plans are for families, schools and museums.
+   Nothing is locked: paid plans are announced (pilot / coming soon), applications go to a Google Form. */
+(() => {
+  const P = window.TARIH_PLAY;
+  if (!P) return;
+  const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
+  const p = arr => pick(...arr);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  /* Google Form for school / museum applications; the buttons stay hidden while it is empty. */
+  const LEAD_FORM_URL = '';
+
+  const PLANS = [
+    {id: 'student', icon: 'diamond', featured: true,
+      name: ['Оқушы', 'Ученик', 'Student'], who: ['Мектеп оқушылары', 'Школьники', 'School students'],
+      price: ['0 ₸', '0 ₸', '0 ₸'], per: ['әрқашан', 'навсегда', 'forever'],
+      badge: ['Қазір қолжетімді', 'Доступно сейчас', 'Available now'],
+      items: [['Барлық сабақтар, карталар, уақыт сызығы', 'Все уроки, карты и лента времени', 'All lessons, maps and the timeline'],
+        ['Ойындар, викториналар, комикстер', 'Игры, викторины, комиксы', 'Games, quizzes and comics'],
+        ['Бейнероликтер үш тілде', 'Видео на трёх языках', 'Videos in three languages'],
+        ['3D қалалар: Түркістан, Отырар, Сауран', '3D-города: Туркестан, Отрар, Сауран', '3D cities: Turkestan, Otrar, Sauran'],
+        ['Тұлғамен ЖИ-сұхбат (өз Gemini кілтіңмен)', 'ИИ-интервью с личностью (со своим ключом Gemini)', 'AI interviews with historical figures (with your own Gemini key)'],
+        ['Google арқылы кіру: прогресс кез келген құрылғыда', 'Вход через Google: прогресс на любом устройстве', 'Sign in with Google: progress on any device']]},
+    {id: 'plus', icon: 'spark',
+      name: ['Плюс', 'Плюс', 'Plus'], who: ['Оқушы немесе отбасы', 'Ученик или семья', 'A student or a family'],
+      price: ['990 ₸', '990 ₸', '990 ₸'], per: ['айына', 'в месяц', 'per month'],
+      badge: ['Жақында', 'Скоро', 'Coming soon'],
+      items: [['Тегін жоспардағының бәрі', 'Всё из бесплатного плана', 'Everything in the free plan'],
+        ['ЖИ-сұхбат өз кілтісіз', 'ИИ-интервью без своего ключа', 'AI interviews without your own key'],
+        ['ҰБТ тренажёры қателерді талдаумен', 'Тренажёр ЕНТ с разбором ошибок', 'UNT practice with explanations of mistakes'],
+        ['Аяқталған деңгейлерге сертификат', 'Сертификаты за пройденные уровни', 'Certificates for completed levels'],
+        ['Жаңа 3D қалаларға ерте қолжетімділік', 'Ранний доступ к новым 3D-городам', 'Early access to new 3D cities']]},
+    {id: 'school', icon: 'people', lead: true,
+      name: ['Мектеп', 'Школа', 'School'], who: ['Мектептер мен тарих мұғалімдері', 'Школы и учителя истории', 'Schools and history teachers'],
+      price: ['1 000 ₸', '1 000 ₸', '1 000 ₸'], per: ['оқушыға / жылына', 'за ученика в год', 'per student a year'],
+      badge: ['Пилот — тегін', 'Пилот — бесплатно', 'Pilot — free'],
+      items: [['Сыныптағы оқушылардың бәріне Плюс', 'Плюс для всех учеников класса', 'Plus for every student in the class'],
+        ['Мұғалім кабинеті: сыныптар мен тапсырмалар', 'Кабинет учителя: классы и задания', 'Teacher dashboard: classes and assignments'],
+        ['Әр оқушы мен сынып бойынша есептер', 'Отчёты по каждому ученику и классу', 'Reports for each student and class'],
+        ['Сабаққа дайын материалдар мен жоспарлар', 'Готовые материалы и планы к урокам', 'Ready-made lesson materials and plans']]},
+    {id: 'museum', icon: 'architecture', lead: true,
+      name: ['Мұражай және туризм', 'Музей и туризм', 'Museums & tourism'], who: ['Мұражайлар, қорықтар, туроператорлар', 'Музеи, заповедники, туроператоры', 'Museums, heritage sites, tour operators'],
+      price: ['Келісім бойынша', 'По договорённости', 'By agreement'], per: ['', '', ''],
+      badge: ['Серіктестік', 'Партнёрство', 'Partnership'],
+      items: [['Сіздің брендіңіздегі 3D экскурсиялар', '3D-экскурсии под вашим брендом', '3D tours under your brand'],
+        ['Нысандардағы QR-гидтер', 'QR-гиды на объектах', 'QR guides on site'],
+        ['Қазақ, орыс, ағылшын тілдері', 'Казахский, русский, английский', 'Kazakh, Russian and English'],
+        ['Жаңа нысандардың реконструкциясы', 'Реконструкция новых объектов', 'Reconstructions of new sites']]}
+  ];
+
+  function render(_, ctx) {
+    const {ic, crumbs} = ctx, main = document.getElementById('main');
+    const title = pick('Тарифтер', 'Тарифы', 'Plans');
+    const apply = plan => plan.lead && LEAD_FORM_URL
+      ? `<a class="btn plan-cta" href="${esc(LEAD_FORM_URL)}" target="_blank" rel="noopener noreferrer">${ic('external')} ${pick('Өтінім қалдыру', 'Оставить заявку', 'Apply')}</a>` : '';
+    main.innerHTML = `<div class="shell inner pricing-page" data-i18n-skip>${crumbs([[pick('Жоба және дереккөздер', 'О проекте', 'About'), '#about'], [title]])}
+      <div class="eyebrow">${ic('award')} SANA History</div><h1 class="page-title">${title}</h1>
+      <p class="pricing-lead"><strong>${pick('Оқушыларға — әрқашан тегін.', 'Для учеников — бесплатно навсегда.', 'Free for students, forever.')}</strong>
+        ${pick('Жобаны мектептер, отбасылар мен серіктестер қолдайды: олар оқушылардың тегін қолжетімділігін сақтауға көмектеседі.', 'Проект поддерживают школы, семьи и партнёры — так доступ для учеников остаётся бесплатным.', 'Schools, families and partners support the project, which keeps it free for students.')}</p>
+      <div class="plan-grid">${PLANS.map(plan => `<article class="plan${plan.featured ? ' plan-featured' : ''}">
+        <span class="plan-badge">${esc(p(plan.badge))}</span>
+        <div class="plan-head"><span class="plan-icon">${ic(plan.icon)}</span><div><h2>${esc(p(plan.name))}</h2><small>${esc(p(plan.who))}</small></div></div>
+        <div class="plan-price${p(plan.per) ? '' : ' plan-price-text'}"><strong>${esc(p(plan.price))}</strong>${p(plan.per) ? `<span>${esc(p(plan.per))}</span>` : ''}</div>
+        <ul>${plan.items.map(item => `<li>${esc(p(item))}</li>`).join('')}</ul>${apply(plan)}</article>`).join('')}</div>
+      <section class="pricing-more"><h2>${pick('Тағы қаржыландыру көздері', 'Другие источники финансирования', 'Other funding')}</h2>
+        <p>${pick('Білім беру гранттары мен мемлекеттік бағдарламалар, тарих пен мәдениетті қолдайтын компаниялардың демеушілігі.', 'Образовательные гранты и государственные программы, спонсорство компаний, которые поддерживают историю и культуру.', 'Education grants and public programmes, and sponsorship from companies that support history and culture.')}</p></section>
+      <p class="pricing-note">${pick('Ақылы жоспарлар әлі іске қосылған жоқ, бағалар пилот кезінде нақтыланады. Қазір сайттағының бәрі тегін.', 'Платные планы ещё не запущены, цены уточняются во время пилота. Сейчас всё на сайте бесплатно.', 'Paid plans have not launched yet; prices will be set during the pilot. Everything on the site is free today.')}</p></div>`;
+    return {title};
+  }
+  P.register('pricing', {nav: 'pricing', render});
+  window.SANA_PRICING = {PLANS, LEAD_FORM_URL};
+})();
