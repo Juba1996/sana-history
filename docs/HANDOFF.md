@@ -1,0 +1,40 @@
+# SANA History — notes for picking the work back up
+
+Read this first in a new session. The project is a hackathon entry; the defense is on 12 December 2026.
+
+## Where things live
+- Site: https://sana-history.ironman010112212.workers.dev/ (Cloudflare Workers, built from Git).
+- Cloudflare builds the **`feature/multilingual-learning`** branch (`npm run build`, then
+  `npx wrangler deploy --env site`). Keep `main`, `claude/defense-prep` and
+  `feature/multilingual-learning` identical: push one commit to all three.
+- Check a deploy: `gh api repos/Juba1996/sana-history/commits/<sha>/check-runs`
+  ("Workers Builds: sana-history" and "verify" must succeed).
+- Before pushing: `npm test` (runs the build). If a locale catalogue changed, run
+  `node locales/inventory.mjs` to refresh `locales/coverage.json`.
+  `tests/preservation.test.mjs` guards the original files: new behaviour goes into new files.
+
+## What is on the site
+- Three languages (kk/ru/en): `i18n.js`, `locales/`. Extra rows: `locales/worlds.js`.
+- Lessons, maps, AI interview with the user's own Gemini key (stored only in the browser, never synced).
+- 3D cities including Sauran; comics kept in the browser (IndexedDB).
+- Videos (`videos.js`, `assets/video/`): Tomiris, Kerey & Zhanibek, Kenesary, with ru/en copies
+  that switch with the language. How they were made: `tools/video-translate/`.
+- About page extras (`about-extra.js`): target audience, survey results (35 students, December 2026,
+  link to the Google Form), "how the project lives", and `TEAM` (**still empty: waiting for names and roles**,
+  format `{name, role:[kk,ru,en], photo?, link?}`).
+- Plans page `#pricing` (`pricing.js`): Student free; Plus 990 ₸/month (soon);
+  School 1 000 ₸ per student per year (pilot free); Museum & tourism by agreement.
+  Requests go to a Google Form (`LEAD_FORM_URL`). Paid plans are not switched on.
+- Google sign-in and progress sync: `auth.js`, `auth-callback.html`, `server/accounts.mjs`
+  (KV binding `ACCOUNTS`, var `GOOGLE_CLIENT_ID` in `wrangler.jsonc` env `site`). Setup notes in
+  `docs/CLOUDFLARE.md`. Works on the live site.
+
+## Open items before the defense
+1. Fill `TEAM` once names and roles arrive.
+2. Slide on market and business model (numbers from official statistics) and a 3–4 minute talk.
+3. Collect a few pilot requests through the form.
+4. On the demo laptop: add the Gemini key, sign in with Google, keep a recorded demo video as backup.
+
+## Self-assessment against the jury criteria (10 December)
+Problem & solution 5, Business model & market 3, Product 5, Track & social impact 5,
+Team & presentation 2–3. About 20/25; the team list and the market slide are the biggest gains.

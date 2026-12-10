@@ -10,3 +10,4 @@ dist/
 !.env.example
 server/history-data.mjs
 *.log
+tools/video-translate/out/
