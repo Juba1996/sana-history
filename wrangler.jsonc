@@ -19,6 +19,7 @@
   "env": {
     "site": {
       "name": "sana-history",
+      "vars": { "GOOGLE_CLIENT_ID": "895165170242-esijoi1mb366jqdes0083o39nli4n1nu.apps.googleusercontent.com" },
       "r2_buckets": [],
       "ratelimits": [
         { "name": "AI_RATE_LIMITER", "namespace_id": "720201", "simple": { "limit": 12, "period": 60 } },
