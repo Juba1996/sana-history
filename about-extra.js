@@ -17,28 +17,29 @@
     {name: 'Сакіш Әлихан', role: ['Техникалық жетекші, бас әзірлеуші', 'Технический лидер, ведущий разработчик', 'Technical Lead & Lead Developer']}
   ];
 
-  /* Survey of school students, 35 answers, December 2026. */
-  const SURVEY = {total: 35, dates: ['2026 жылғы желтоқсан', 'декабрь 2026', 'December 2026'],
-    grades: ['7–11 сынып оқушылары: 9–10 сынып — 18, 11 сынып — 14, 7–8 сынып — 3', 'ученики 7–11 классов: 9–10 класс — 18, 11 класс — 14, 7–8 класс — 3', 'students in grades 7–11: grades 9–10 — 18, grade 11 — 14, grades 7–8 — 3'],
+  /* Survey of school students, 54 answers, 10–11 December 2026. Asks are counted from the closed answers:
+     visual and game = preferred format (q9), videos, figures and maps = wanted functions (q8), dates = difficulties (q4). */
+  const SURVEY = {total: 54, dates: ['2026 жылғы желтоқсан', 'декабрь 2026', 'December 2026'],
+    grades: ['5–11 сынып оқушылары: 9–10 сынып — 26, 11 сынып — 22, 7–8 сынып — 5, 5–6 сынып — 1', 'ученики 5–11 классов: 9–10 класс — 26, 11 класс — 22, 7–8 класс — 5, 5–6 класс — 1', 'students in grades 5–11: grades 9–10 — 26, grade 11 — 22, grades 7–8 — 5, grades 5–6 — 1'],
     stats: [
-      [30, ['Қазақстан тарихын интерактивті форматта оқығысы келеді', 'хотят изучать историю Казахстана в интерактивном формате', 'want to learn Kazakhstan’s history in an interactive format']],
-      [33, ['интерактивті платформа тарихты жақсырақ түсінуге көмектеседі деп санайды', 'считают, что интерактивная платформа поможет лучше понять историю', 'believe an interactive platform would help them understand history better']],
-      [29, ['мұндай платформаны аптасына кемінде бір рет қолданар еді', 'пользовались бы такой платформой хотя бы раз в неделю', 'would use such a platform at least once a week']],
-      [24, ['басты қиындық — ақпараттың көптігі мен даталарды жаттау', 'главная трудность — большой объём информации и запоминание дат', 'say the main difficulty is the sheer amount of information and memorising dates']]
+      [44, ['Қазақстан тарихын интерактивті форматта оқығысы келеді', 'хотят изучать историю Казахстана в интерактивном формате', 'want to learn Kazakhstan’s history in an interactive format']],
+      [50, ['интерактивті платформа тарихты жақсырақ түсінуге көмектеседі деп санайды', 'считают, что интерактивная платформа поможет лучше понять историю', 'believe an interactive platform would help them understand history better']],
+      [47, ['мұндай платформаны аптасына кемінде бір рет қолданар еді', 'пользовались бы такой платформой хотя бы раз в неделю', 'would use such a platform at least once a week']],
+      [33, ['басты қиындық — ақпараттың көптігі мен даталарды жаттау', 'главная трудность — большой объём информации и запоминание дат', 'say the main difficulty is the sheer amount of information and memorising dates']]
     ],
     /* what students asked for → where SANA History answers it */
     asks: [
-      [['Көбірек көрнекі материал (12 оқушы)', 'Больше визуальных материалов (12 учеников)', 'More visual materials (12 students)'],
+      [['Көбірек көрнекі материал (13 оқушы)', 'Больше визуальных материалов (13 учеников)', 'More visual materials (13 students)'],
         ['Әр сабақта иллюстрация, 141 тарихи карта, Отырар, Түркістан және Сауранның 3D әлемдері', 'Иллюстрации в каждом уроке, 141 историческая карта, 3D-миры Отрара, Туркестана и Саурана', 'Illustrations in every lesson, 141 historical maps, 3D worlds of Otrar, Turkestan and Sauran'], '#worlds'],
       [['Тарихи бейнелер мен анимация (7)', 'Исторические видео и анимации (7)', 'Historical videos and animations (7)'],
         ['Тарихи оқиғалар туралы қысқа бейнероликтер', 'Короткие видеоролики об исторических событиях', 'Short videos about historical events'], '#videos'],
-      [['Ойын түріндегі сабақ (6)', 'Обучение в игровом формате (6)', 'Learning through games (6)'],
+      [['Ойын түріндегі сабақ (14)', 'Обучение в игровом формате (14)', 'Learning through games (14)'],
         ['Квест «Жібек жолы саяхаты», тарихи сайыс, дәуірлер шахматы, деңгейлер мен ұпайлар', 'Квест «Путешествие по Шёлковому пути», исторические дуэли, шахматы эпох, уровни и очки', 'The “Silk Road journey” quest, history duels, chess of the eras, levels and points'], '#games'],
-      [['Тарихи тұлғалар туралы мәлімет (8)', 'Информация об исторических личностях (8)', 'Information about historical figures (8)'],
+      [['Тарихи тұлғалар туралы мәлімет (9)', 'Информация об исторических личностях (9)', 'Information about historical figures (9)'],
         ['100 тұлғаның атласы және ЖИ арқылы тұлғамен сұхбат', 'Атлас 100 личностей и диалог с исторической личностью через ИИ', 'An atlas of 100 figures and AI conversations with historical figures'], '#ask'],
-      [['Даталарды жаттау қиын (11)', 'Трудно запоминать даты (11)', 'Dates are hard to remember (11)'],
+      [['Даталарды жаттау қиын (17)', 'Трудно запоминать даты (17)', 'Dates are hard to remember (17)'],
         ['Уақыт таспасы және оқиғаларды ретке қоятын тапсырмалар: дата оқиғамен және тұлғамен бірге есте қалады', 'Лента времени и задания на порядок событий: дата запоминается вместе с событием и личностью', 'A timeline and sequencing tasks: a date is remembered together with its event and people'], '#timeline'],
-      [['Интерактивті карталар (6)', 'Интерактивные карты (6)', 'Interactive maps (6)'],
+      [['Интерактивті карталар (9)', 'Интерактивные карты (9)', 'Interactive maps (9)'],
         ['Тарихи карталар мұрағаты және «Дала бекіністері» ойыны', 'Архив исторических карт и игра «Степные крепости»', 'The historical map archive and the “Steppe fortresses” game'], '#maps']
     ]};
 

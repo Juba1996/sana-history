@@ -19,7 +19,7 @@ Read this first in a new session. The project is a hackathon entry; the defense 
 - 3D cities including Sauran; comics kept in the browser (IndexedDB).
 - Videos (`videos.js`, `assets/video/`): Tomiris, Kerey & Zhanibek, Kenesary, with ru/en copies
   that switch with the language. How they were made: `tools/video-translate/`.
-- About page extras (`about-extra.js`): target audience, survey results (35 students, December 2026,
+- About page extras (`about-extra.js`): target audience, survey results (54 students, 10–11 December 2026,
   link to the Google Form), "how the project lives", and `TEAM`: Шәкен Санжар (founder, captain, lead speaker),
   Мейрамбек Зере (creative strategist, co-speaker), Қайрлы Жубаныш (academic mentor), Тулемисова Айдана
   (co-founder, creative strategist), Сакіш Әлихан (technical lead, lead developer).
