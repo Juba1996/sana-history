@@ -170,6 +170,27 @@ window.SANA_ENT_DATA = (() => {
       ['4 маусым — Мемлекеттік рәміздер күні. Қазіргі әнұран «Менің Қазақстаным» 2006 жылы бекітілді.', '4 июня — День государственных символов. Нынешний гимн «Менің Қазақстаным» утверждён в 2006 году.', '4 June is State Symbols Day. The current anthem, “Menin Qazaqstanym”, was adopted in 2006.'])
   ];
 
+  /* Stable ids: era-N in order within each era. Add new questions at the end of their era so ids never shift. */
+  const seen = {};
+  QUESTIONS.forEach(q => { seen[q.era] = (seen[q.era] || 0) + 1; q.id = `${q.era}-${seen[q.era]}`; });
+  /* Where to read more: a lesson or a person in the atlas. */
+  const LINKS = {
+    'ancient-1': '#lesson/stone-botai', 'ancient-2': '#lesson/saka-issyk', 'ancient-3': '#lesson/tamgaly-landscape', 'ancient-4': '#person/mode',
+    'medieval-1': '#person/bumyn', 'medieval-2': '#lesson/zhetysu-khaganates', 'medieval-3': '#person/farabi', 'medieval-4': '#person/balasaguni',
+    'medieval-5': '#person/kashkari', 'medieval-6': '#lesson/mongol-ulus', 'medieval-7': '#lesson/yasawi', 'medieval-8': '#lesson/dulati-chronicle',
+    'khanate-1': '#lesson/khanate', 'khanate-2': '#lesson/khanate', 'khanate-3': '#person/kasym', 'khanate-4': '#lesson/steppe-law',
+    'khanate-5': '#person/zhangir', 'khanate-6': '#lesson/dzungar-diplomacy', 'khanate-7': '#person/abilkhair', 'khanate-8': '#lesson/dzungar-diplomacy',
+    'khanate-9': '#person/abilkhair', 'khanate-10': '#person/abylai',
+    'colonial-1': '#person/syrym', 'colonial-2': '#lesson/imperial-charters', 'colonial-3': '#lesson/imperial-charters', 'colonial-4': '#person/isatay',
+    'colonial-5': '#person/kenesary', 'colonial-6': '#person/abai', 'colonial-7': '#person/shokan', 'colonial-8': '#person/altynsarin',
+    'colonial-9': '#lesson/revolt-1916', 'colonial-10': '#person/akhmet', 'colonial-11': '#person/mirzhakyp',
+    'soviet-1': '#person/alikhan', 'soviet-3': '#lesson/famine-repression', 'soviet-4': '#person/manshuk', 'soviet-5': '#person/bigeldinov',
+    'soviet-6': '#lesson/virgin-lands', 'soviet-7': '#lesson/baikonur-orbits', 'soviet-8': '#lesson/jeltoqsan', 'soviet-9': '#person/olzhas',
+    'independent-1': '#lesson/independence', 'independent-2': '#lesson/national-currency', 'independent-3': '#lesson/independence',
+    'independent-4': '#lesson/capital-relocation', 'independent-6': '#lesson/independence'
+  };
+  QUESTIONS.forEach(q => { if (LINKS[q.id]) q.link = LINKS[q.id]; });
+
   /* Dates: [id, year (negative = BC), era, [kk, ru, en]] */
   const D = (id, y, era, e) => ({id, y, era, e});
   const DATES = [

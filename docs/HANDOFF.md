@@ -26,6 +26,16 @@ Read this first in a new session. The project is a hackathon entry; the defense 
   compulsory History of Kazakhstan block with a review of mistakes and results by period, and a trainer
   for 55 key dates. 48 questions written by the team (not official НЦТ tasks). Results in localStorage
   `sana-ent-results` / `sana-ent-dates`, synced with Google sign-in.
+- Mistake reviews: in the UNT test each mistake shows the correct answer, why, related dates, all options
+  compared, a link to the lesson or person and an AI explanation (`explain.js`, the student's own Gemini key);
+  «redo the mistakes» and a mistakes notebook (`sana-ent-mistakes`). End-of-lesson tasks and level tests get a
+  review on each wrong answer and a list of mistakes on the finish screen (`lesson-review.js`, hooked from
+  `app.js`; `journey.js` is untouched).
+- Teacher and student mode (`class.js`, `server/classes.mjs`, tests in `tests/classes.test.mjs`): a teacher signs
+  in with Google, creates a class and gets a 6-character code (`#class`, `#class/CODE`); students join on the UNT
+  page with the code and a name, no account needed. Mock-test results go to the teacher: per-student results,
+  the class by period, the questions most often answered wrongly. KV keys `class:`, `teacher:`, `member:`.
+- Videos page ends with a «more on the way» card.
 - Plans page `#pricing` (`pricing.js`): Student free (UNT mode included); Plus 990 ₸/month (soon);
   UNT tutoring centre 500 ₸ per student a month (pilot free); School 1 000 ₸ per student per year
   (pilot free); Museum & tourism by agreement.

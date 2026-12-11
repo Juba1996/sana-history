@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {handleClasses, cleanResult} from '../server/classes.mjs';
+
+const origin = 'https://sana-history.example';
+const clientId = '1234-test.apps.googleusercontent.com';
+class MemoryKV {
+  map = new Map();
+  async get(k, type) { const v = this.map.get(k); return v === undefined ? null : type === 'json' ? JSON.parse(v) : v; }
+  async put(k, v) { this.map.set(k, v); }
+  async delete(k) { this.map.delete(k); }
+  async list({prefix = '', limit = 1000} = {}) { const keys = [...this.map.keys()].filter(k => k.startsWith(prefix)).sort().slice(0, limit).map(name => ({name})); return {keys, list_complete: true}; }
+}
+const env = () => { const e = {GOOGLE_CLIENT_ID: clientId, ACCOUNTS: new MemoryKV()}; return e; };
+const session = async (e, sub = 't-1', name = 'Айгүл Серікқызы') => { const id = (sub === 't-1' ? 'a' : 'b').repeat(64); await e.ACCOUNTS.put('session:' + id, JSON.stringify({sub, name, email: 'teacher@example.com'})); return `sana_session=${id}`; };
+const req = (path, method = 'GET', body, headers = {}) => new Request(origin + path, {method, headers: {...(method !== 'GET' ? {origin, 'content-type': 'application/json'} : {}), ...headers}, ...(body !== undefined ? {body: JSON.stringify(body)} : {})});
+const result = {score: 15, total: 20, sec: 610, eras: {khanate: [4, 5], soviet: [3, 4]}, wrong: ['khanate-3', 'soviet-2']};
+
+test('only signed-in teachers create classes; codes are short and unambiguous', async () => {
+  const e = env();
+  assert.equal(await handleClasses(req('/api/other'), e), null);
+  assert.equal((await handleClasses(req('/api/class'), {})).status, 503);
+  assert.equal((await handleClasses(req('/api/class', 'POST', {name: '11 А'}), e)).status, 401);
+  const cookie = await session(e);
+  assert.equal((await handleClasses(req('/api/class', 'POST', {name: '11 А'}, {cookie, origin: 'https://evil.example'}), e)).status, 403);
+  assert.equal((await handleClasses(req('/api/class', 'POST', {name: '   '}, {cookie}), e)).status, 400);
+  const r = await handleClasses(req('/api/class', 'POST', {name: '<b>11 А</b> тарих'}, {cookie}), e);
+  assert.equal(r.status, 201);
+  const {code, name} = await r.json();
+  assert.match(code, /^[A-HJ-NP-Z2-9]{6}$/);
+  assert.equal(name, 'b11 А/b тарих');
+  const list = await (await handleClasses(req('/api/class', 'GET', undefined, {cookie}), e)).json();
+  assert.deepEqual(list.classes.map(c => c.code), [code]);
+});
+
+test('students join with a code and a name, send results only with their own token', async () => {
+  const e = env();
+  const cookie = await session(e);
+  const {code} = await (await handleClasses(req('/api/class', 'POST', {name: '11 Б'}, {cookie}), e)).json();
+  assert.equal((await handleClasses(req('/api/class/ZZZZZZ/join', 'POST', {name: 'Әли'}), e)).status, 404);
+  const joined = await handleClasses(req(`/api/class/${code.toLowerCase()}/join`, 'POST', {name: '  Әли   Н. '}), e);
+  assert.equal(joined.status, 201);
+  const {studentId, token, class: cls} = await joined.json();
+  assert.equal(cls.teacher, 'Айгүл');
+  assert.equal(JSON.stringify([...e.ACCOUNTS.map.values()]).includes(token), false, 'the raw token is not stored');
+  assert.equal((await handleClasses(req(`/api/class/${code}/result`, 'POST', {studentId, token: 'f'.repeat(64), result}), e)).status, 403);
+  assert.equal((await handleClasses(req(`/api/class/${code}/result`, 'POST', {studentId, token, result: {...result, score: 21}}), e)).status, 400);
+  assert.equal((await handleClasses(req(`/api/class/${code}/result`, 'POST', {studentId, token, result}), e)).status, 200);
+  const me = await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json();
+  assert.equal(me.name, 'Әли Н.');
+  const view = await (await handleClasses(req(`/api/class/${code}`, 'GET', undefined, {cookie}), e)).json();
+  assert.equal(view.students.length, 1);
+  assert.equal(view.students[0].results[0].score, 15);
+  assert.deepEqual(view.students[0].results[0].wrong, ['khanate-3', 'soviet-2']);
+  assert.equal('token' in view.students[0], false);
+});
+
+test('a class is visible and editable only by its teacher', async () => {
+  const e = env();
+  const cookie = await session(e), other = await session(e, 't-2', 'Basqa');
+  const {code} = await (await handleClasses(req('/api/class', 'POST', {name: '10 В'}, {cookie}), e)).json();
+  const {studentId, token} = await (await handleClasses(req(`/api/class/${code}/join`, 'POST', {name: 'Дана'}), e)).json();
+  assert.equal((await handleClasses(req(`/api/class/${code}`), e)).status, 401);
+  assert.equal((await handleClasses(req(`/api/class/${code}`, 'GET', undefined, {cookie: other}), e)).status, 404);
+  assert.equal((await handleClasses(req(`/api/class/${code}/student/${studentId}`, 'DELETE', undefined, {cookie: other}), e)).status, 404);
+  assert.equal((await handleClasses(req(`/api/class/${code}/student/${studentId}`, 'DELETE', undefined, {cookie}), e)).status, 200);
+  assert.equal((await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).status, 403);
+  assert.equal((await handleClasses(req(`/api/class/${code}`, 'DELETE', undefined, {cookie}), e)).status, 200);
+  assert.equal((await handleClasses(req(`/api/class/${code}/join`, 'POST', {name: 'X'}), e)).status, 404);
+  assert.deepEqual((await (await handleClasses(req('/api/class', 'GET', undefined, {cookie}), e)).json()).classes, []);
+});
+
+test('results are validated and trimmed', () => {
+  assert.equal(cleanResult(null), null);
+  assert.equal(cleanResult({...result, eras: {mars: [1, 2]}}), null);
+  assert.equal(cleanResult({...result, eras: {soviet: [5, 4]}}), null);
+  assert.deepEqual(cleanResult({...result, wrong: ['x', 'khanate-1', '<script>']}).wrong, ['khanate-1']);
+});

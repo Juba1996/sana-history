@@ -22,16 +22,16 @@ const CERTS = 'https://www.googleapis.com/oauth2/v3/certs';
 export const KEY_PATTERN = /^(sana|tarih)-[\w.:-]{1,120}$/;
 const PRIVATE_KEYS = /^sana-(gemini-key|sync-|auth-)/;
 
-const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
+export const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra}
 });
-const fail = (code, status) => json({error: code}, status);
-const enabled = env => Boolean(typeof env.GOOGLE_CLIENT_ID === 'string' && /^[\w.-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID) && env.ACCOUNTS?.get);
-const sameOrigin = request => request.headers.get('origin') === new URL(request.url).origin;
+export const fail = (code, status) => json({error: code}, status);
+export const enabled = env => Boolean(typeof env.GOOGLE_CLIENT_ID === 'string' && /^[\w.-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID) && env.ACCOUNTS?.get);
+export const sameOrigin = request => request.headers.get('origin') === new URL(request.url).origin;
 const b64url = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4)), c => c.charCodeAt(0));
-const hex = bytes => [...bytes].map(v => v.toString(16).padStart(2, '0')).join('');
+export const hex = bytes => [...bytes].map(v => v.toString(16).padStart(2, '0')).join('');
 
-async function readJson(request, limit) {
+export async function readJson(request, limit) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json') && !request.headers.get('content-type')?.toLowerCase().startsWith('text/plain')) throw Object.assign(new Error('invalid_content_type'), {status: 415});
   if (Number(request.headers.get('content-length')) > limit) throw Object.assign(new Error('request_too_large'), {status: 413});
   const reader = request.body?.getReader();
@@ -91,7 +91,7 @@ function sessionId(request) {
   const value = (request.headers.get('cookie') || '').split(';').map(s => s.trim()).find(s => s.startsWith(COOKIE + '='))?.slice(COOKIE.length + 1) || '';
   return /^[a-f0-9]{64}$/.test(value) ? value : null;
 }
-async function currentUser(request, env) {
+export async function currentUser(request, env) {
   const id = sessionId(request);
   if (!id) return null;
   const session = await env.ACCOUNTS.get('session:' + id, 'json');

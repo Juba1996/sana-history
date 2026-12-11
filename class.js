@@ -1,0 +1,180 @@
+'use strict';
+
+/* Teacher and student mode.
+   Student: joins a class with the teacher's code and a name (no account needed); UNT mock-test results are sent
+   to the teacher. The membership token stays in this browser only (the sana-auth- prefix is never synced).
+   Teacher: signs in with Google, creates classes and sees each student's results, the class's weak periods and
+   the questions the class gets wrong most often. Route: #class (list) and #class/CODE (one class). */
+(() => {
+  const P = window.TARIH_PLAY;
+  if (!P) return;
+  const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
+  const p = arr => pick(...arr);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const KEY = 'sana-auth-class', PENDING = 'sana-auth-class-pending';
+  const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
+  const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const member = () => read(KEY, null);
+  const api = async (path, method = 'GET', body) => {
+    const r = await fetch('/api/class' + path, {method, credentials: 'same-origin', headers: body ? {'content-type': 'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
+    let data = null; try { data = await r.json(); } catch {}
+    return {status: r.status, ok: r.ok, data: data || {}};
+  };
+  const rerender = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+  const fmtDate = t => new Date(t).toLocaleDateString({kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB'}[window.SANA_I18N?.lang] || 'ru-RU', {day: 'numeric', month: 'short'});
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+  /* ---------- student ---------- */
+  async function flush() {
+    const m = member(), queue = read(PENDING, []);
+    if (!m || !queue.length) return;
+    const rest = [];
+    for (const result of queue) {
+      try {
+        const r = await api(`/${m.code}/result`, 'POST', {studentId: m.studentId, token: m.token, result});
+        if (r.status === 403) { write(KEY, null); write(PENDING, null); return; }
+        if (!r.ok && r.status !== 400) rest.push(result);
+      } catch { rest.push(result); }
+    }
+    write(PENDING, rest.length ? rest.slice(-20) : null);
+  }
+  function submit(result) {
+    if (!member()) return;
+    write(PENDING, [...read(PENDING, []), result]);
+    flush();
+  }
+  function panel(ic) {
+    const m = member();
+    if (m) return `<section class="cls-panel cls-joined" data-i18n-skip><div><h2>${ic('people')} ${pick('Сен сыныптасың', 'Ты в классе', 'You are in a class')}: «${esc(m.className)}»</h2>
+      <p>${pick(`Мұғалім: ${esc(m.teacher || '—')}. Оқушы аты: ${esc(m.name)}. Сынақ тесттерінің нәтижелері мұғалімге жіберіледі.`, `Учитель: ${esc(m.teacher || '—')}. Твоё имя: ${esc(m.name)}. Результаты пробных тестов отправляются учителю.`, `Teacher: ${esc(m.teacher || '—')}. Your name: ${esc(m.name)}. Your mock-test results are sent to the teacher.`)}</p></div>
+      <button type="button" class="outline-btn" data-class-act="leave">${pick('Сыныптан шығу', 'Выйти из класса', 'Leave the class')}</button></section>`;
+    return `<section class="cls-panel" data-i18n-skip>
+      <div class="cls-role"><h2>${ic('people')} ${pick('Мен оқушымын', 'Я ученик', "I'm a student")}</h2>
+        <p>${pick('Мұғалім берген кодты енгіз — сынақ тесттерінің нәтижелері оған көрінеді.', 'Введи код от учителя — он увидит результаты твоих пробных тестов.', 'Enter the code from your teacher so they can see your mock-test results.')}</p>
+        <form class="cls-join"><input name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="${pick('Код', 'Код', 'Code')}" aria-label="${pick('Сынып коды', 'Код класса', 'Class code')}" required>
+          <input name="student" maxlength="40" autocomplete="off" placeholder="${pick('Атың және тегіңнің бірінші әрпі', 'Имя и первая буква фамилии', 'First name and last initial')}" aria-label="${pick('Атың', 'Твоё имя', 'Your name')}" required>
+          <button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join')}</button></form><p class="cls-msg" role="status"></p></div>
+      <div class="cls-role"><h2>${ic('award')} ${pick('Мен мұғаліммін', 'Я учитель', "I'm a teacher")}</h2>
+        <p>${pick('Сынып құрып, кодты оқушыларға бер. Әр оқушының нәтижесін, сыныптың әлсіз тақырыптарын және жиі қате жіберілетін сұрақтарды көресің.', 'Создай класс и раздай код ученикам. Увидишь результаты каждого ученика, слабые темы класса и вопросы, в которых чаще всего ошибаются.', 'Create a class and give the code to students. You will see each student’s results, the class’s weak topics and the questions most often answered wrongly.')}</p>
+        <a class="btn" href="#class">${pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard')}</a></div></section>`;
+  }
+  document.addEventListener('submit', async e => {
+    const form = e.target.closest?.('.cls-join');
+    if (!form) return;
+    e.preventDefault();
+    const msg = form.parentElement.querySelector('.cls-msg'), code = form.elements.namedItem('code').value.trim().toUpperCase(), name = form.elements.namedItem('student').value.trim();
+    if (!/^[A-Z0-9]{6}$/.test(code)) { msg.textContent = pick('Код 6 таңбадан тұрады.', 'Код состоит из 6 символов.', 'The code has 6 characters.'); return; }
+    form.querySelector('button').disabled = true; msg.textContent = '…';
+    try {
+      const r = await api(`/${code}/join`, 'POST', {name});
+      if (r.ok) { write(KEY, {code, studentId: r.data.studentId, token: r.data.token, name, className: r.data.class.name, teacher: r.data.class.teacher}); rerender(); return; }
+      msg.textContent = r.status === 404 ? pick('Мұндай сынып табылмады. Кодты тексер.', 'Класс не найден. Проверь код.', 'Class not found. Check the code.')
+        : r.status === 409 ? pick('Сынып толы.', 'Класс заполнен.', 'The class is full.')
+        : r.status === 503 ? pick('Сыныптар жарияланған сайтта жұмыс істейді.', 'Классы работают на опубликованном сайте.', 'Classes work on the published site.')
+        : pick('Қате шықты. Кейінірек қайталап көр.', 'Что-то пошло не так. Попробуй позже.', 'Something went wrong. Try again later.');
+    } catch { msg.textContent = pick('Интернет байланысын тексер.', 'Проверь подключение к интернету.', 'Check your internet connection.'); }
+    form.querySelector('button').disabled = false;
+  });
+  document.addEventListener('click', async e => {
+    const btn = e.target.closest?.('[data-class-act]');
+    if (!btn) return;
+    const act = btn.dataset.classAct;
+    if (act === 'leave') {
+      const m = member();
+      if (!m || !confirm(pick('Сыныптан шығасың ба? Мұғалім жаңа нәтижелеріңді көрмейді.', 'Выйти из класса? Учитель перестанет видеть новые результаты.', 'Leave the class? Your teacher will stop seeing new results.'))) return;
+      try { await api(`/${m.code}/leave`, 'POST', {studentId: m.studentId, token: m.token}); } catch {}
+      write(KEY, null); write(PENDING, null); rerender();
+    }
+    if (act === 'signin') window.SANA_AUTH?.signIn();
+    if (act === 'remove') {
+      if (!confirm(pick(`«${btn.dataset.name}» оқушысын сыныптан шығару керек пе?`, `Удалить ученика «${btn.dataset.name}» из класса?`, `Remove “${btn.dataset.name}” from the class?`))) return;
+      await api(`/${btn.dataset.code}/student/${btn.dataset.id}`, 'DELETE'); rerender();
+    }
+    if (act === 'delete-class') {
+      if (!confirm(pick('Сыныпты және оның барлық нәтижелерін өшіру керек пе?', 'Удалить класс и все его результаты?', 'Delete the class and all its results?'))) return;
+      await api(`/${btn.dataset.code}`, 'DELETE'); location.hash = '#class';
+    }
+    if (act === 'copy') { try { await navigator.clipboard.writeText(btn.dataset.code); btn.textContent = pick('Көшірілді', 'Скопировано', 'Copied'); } catch {} }
+    if (act === 'refresh') rerender();
+  });
+
+  /* ---------- teacher ---------- */
+  function stats(students) {
+    const D = window.SANA_ENT_DATA, byId = new Map((D?.QUESTIONS || []).map(q => [q.id, q]));
+    const eras = {}, missed = {};
+    let tests = 0, points = 0, total = 0, last = 0;
+    for (const s of students) for (const r of s.results) {
+      tests++; points += r.score; total += r.total; last = Math.max(last, r.t);
+      for (const [era, [ok, n]] of Object.entries(r.eras || {})) { eras[era] ||= [0, 0]; eras[era][0] += ok; eras[era][1] += n; }
+      for (const id of r.wrong || []) if (byId.has(id)) missed[id] = (missed[id] || 0) + 1;
+    }
+    const top = Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({q: byId.get(id), n}));
+    return {tests, avg: pct(points, total), last, eras, top};
+  }
+
+  function classView(data, ic) {
+    const {class: c, students} = data, s = stats(students), D = window.SANA_ENT_DATA;
+    const studentRow = st => {
+      const rs = st.results, scores = rs.map(r => pct(r.score, r.total));
+      const own = {}; rs.forEach(r => Object.entries(r.eras || {}).forEach(([era, [ok, n]]) => { own[era] ||= [0, 0]; own[era][0] += ok; own[era][1] += n; }));
+      const weak = Object.entries(own).filter(([, [, n]]) => n >= 2).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
+      const lastR = rs.at(-1);
+      return `<tr><th scope="row">${esc(st.name)}<small>${pick('қосылды', 'с', 'joined')} ${fmtDate(st.joined)}</small></th><td>${rs.length}</td>
+        <td>${lastR ? `<b>${lastR.score}/${lastR.total}</b><small>${fmtDate(lastR.t)}</small>` : '—'}</td>
+        <td>${rs.length ? Math.max(...rs.map(r => r.score)) + '/' + rs[0].total : '—'}</td>
+        <td>${rs.length ? `<span class="cls-spark">${scores.slice(-6).map(v => `<i style="height:${Math.max(8, v)}%" title="${v}%"></i>`).join('')}</span>` : '—'}</td>
+        <td>${weak && D ? esc(p(D.ERAS[weak[0]])) + ` <small>${pct(...weak[1])}%</small>` : '—'}</td>
+        <td><button type="button" class="cls-x" data-class-act="remove" data-code="${c.code}" data-id="${st.id}" data-name="${esc(st.name)}" aria-label="${pick('Шығару', 'Удалить', 'Remove')}">×</button></td></tr>`;
+    };
+    return `<section class="cls-code-card"><div><span class="eyebrow">${pick('Сынып коды', 'Код класса', 'Class code')}</span><strong>${c.code}</strong>
+        <p>${pick('Оқушылар: «ҰБТ» бөлімі → «Мен оқушымын» → осы код және аты.', 'Ученикам: раздел «ЕНТ» → «Я ученик» → этот код и имя.', 'Students: the UNT page → “I’m a student” → this code and their name.')}</p></div>
+        <div class="cls-code-actions"><button type="button" class="outline-btn" data-class-act="copy" data-code="${c.code}">${pick('Кодты көшіру', 'Скопировать код', 'Copy code')}</button><button type="button" class="outline-btn" data-class-act="refresh">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div></section>
+      <div class="cls-tiles"><div><strong>${students.length}</strong><span>${pick('оқушы', 'учеников', 'students')}</span></div><div><strong>${s.tests}</strong><span>${pick('тест тапсырылды', 'тестов пройдено', 'tests taken')}</span></div>
+        <div><strong>${s.tests ? s.avg + '%' : '—'}</strong><span>${pick('орташа нәтиже', 'средний результат', 'average score')}</span></div><div><strong>${s.last ? fmtDate(s.last) : '—'}</strong><span>${pick('соңғы белсенділік', 'последняя активность', 'last activity')}</span></div></div>
+      ${s.tests && D ? `<div class="cls-grid"><section class="cls-box"><h2>${pick('Кезеңдер бойынша сынып', 'Класс по периодам', 'The class by period')}</h2>
+          ${Object.keys(D.ERAS).filter(e => s.eras[e]).map(e => { const v = pct(...s.eras[e]); return `<div class="ent-era-row"><span>${esc(p(D.ERAS[e]))}</span><span class="ent-bar"><i class="${v < 50 ? 'low' : ''}" style="width:${v}%"></i></span><b>${v}%</b></div>`; }).join('')}</section>
+        <section class="cls-box"><h2>${pick('Жиі қате жіберілетін сұрақтар', 'Чаще всего ошибаются', 'Most often answered wrongly')}</h2>
+          ${s.top.length ? `<ol class="cls-missed">${s.top.map(({q, n}) => `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`).join('')}</ol>` : `<p>${pick('Әзірге қате жоқ.', 'Пока ошибок нет.', 'No mistakes yet.')}</p>`}
+          <p class="cls-tip">${pick('Осы сұрақтарды сабақта бірге талдауға болады.', 'Эти вопросы стоит разобрать вместе на занятии.', 'Go through these questions together in class.')}</p></section></div>` : ''}
+      <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
+        ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
+          <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>
+      <p class="cls-danger"><button type="button" class="outline-btn" data-class-act="delete-class" data-code="${c.code}">${pick('Сыныпты өшіру', 'Удалить класс', 'Delete the class')}</button></p>`;
+  }
+
+  async function load(id, ic, out) {
+    const signin = `<div class="cls-box cls-signin"><h2>${pick('Google арқылы кіріңіз', 'Войдите через Google', 'Sign in with Google')}</h2>
+      <p>${pick('Мұғалім кабинеті Google аккаунтымен ашылады. Оқушыларға аккаунт керек емес — олар тек код енгізеді.', 'Кабинет учителя открывается через Google-аккаунт. Ученикам аккаунт не нужен — они вводят только код.', 'The teacher dashboard uses a Google account. Students need no account: they only enter the code.')}</p>
+      <button type="button" class="btn" data-class-act="signin">${pick('Google арқылы кіру', 'Войти через Google', 'Sign in with Google')}</button></div>`;
+    const down = `<div class="cls-box"><p>${pick('Мұғалім кабинеті жарияланған сайтта жұмыс істейді.', 'Кабинет учителя работает на опубликованном сайте.', 'The teacher dashboard works on the published site.')}</p></div>`;
+    let r;
+    try { r = await api(id ? '/' + id : ''); } catch { out.innerHTML = down; return; }
+    if (r.status === 401) { out.innerHTML = signin; return; }
+    if (r.status === 503 || r.status === 404 && !id) { out.innerHTML = down; return; }
+    if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
+    if (id) { out.innerHTML = classView(r.data, ic); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
+    out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
+      ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
+      <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form></section>`;
+    out.querySelector('.cls-new').onsubmit = async e => {
+      e.preventDefault();
+      const made = await api('', 'POST', {name: e.target.elements.namedItem('title').value});
+      if (made.ok) location.hash = '#class/' + made.data.code;
+      else alert(made.status === 409 ? pick('Сынып саны шегіне жетті.', 'Достигнут лимит классов.', 'Class limit reached.') : pick('Сынып құрылмады.', 'Не удалось создать класс.', 'Could not create the class.'));
+    };
+  }
+
+  function render(id, ctx) {
+    const {ic, crumbs} = ctx, main = document.getElementById('main');
+    const title = pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard');
+    const code = /^[A-Za-z0-9]{6}$/.test(id || '') ? id.toUpperCase() : '';
+    main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${crumbs(code ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title, '#class'], [code]] : [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title]])}
+      <div class="eyebrow">${ic('people')} ${pick('Мұғалім режимі', 'Режим учителя', 'Teacher mode')}</div><h1 class="page-title">${code || title}</h1>
+      <div class="cls-out"><p class="cls-loading">${pick('Жүктелуде…', 'Загрузка…', 'Loading…')}</p></div></div>`;
+    load(code, ic, main.querySelector('.cls-out'));
+    return {title};
+  }
+  P.register('class', {nav: 'ent', render});
+  window.SANA_CLASS = {submit, panel, joined: () => Boolean(member()), flush};
+  setTimeout(flush, 3000);
+})();

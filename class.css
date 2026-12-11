@@ -1,0 +1,36 @@
+.cls-panel{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.cls-role,.cls-joined{padding:20px 22px;border:1px solid #394b4c;border-radius:12px;background:#0f1d22;display:flex;flex-direction:column;gap:10px}
+.cls-role h2,.cls-joined h2{display:flex;gap:9px;align-items:center;font-size:1.2rem;margin:0}.cls-role h2 .i,.cls-joined h2 .i{width:20px;height:20px;color:var(--gold)}
+.cls-role p,.cls-joined p{margin:0;color:#d4d8d6;line-height:1.55}.cls-role>.btn{align-self:flex-start;margin-top:auto}
+.cls-joined{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;border-color:#3f6e4d;background:linear-gradient(120deg,#17301f,#0f1d22 70%)}
+.cls-joined>div{display:grid;gap:6px;max-width:720px}
+.cls-join,.cls-new{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.cls-join .btn,.cls-new .btn{margin-top:0}
+.cls-join input,.cls-new input{flex:1;min-width:150px;min-height:42px;padding:9px 12px;border-radius:7px;border:1px solid #435158;background:#15232a;color:var(--ink);font:inherit}
+.cls-join input[name="code"]{flex:0 0 130px;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+.cls-msg{min-height:1.2em;color:#eaa585!important;font-size:.9rem}
+.cls-page{max-width:1100px}.cls-loading{color:var(--muted)}
+.cls-box{margin-top:20px;padding:20px 22px;border:1px solid #394b4c;border-radius:12px;background:#0f1d22}
+.cls-box h2{font-size:1.2rem;margin:0 0 12px}.cls-box p{color:#d4d8d6;line-height:1.55}
+.cls-signin{max-width:620px}.cls-signin .btn{margin-top:6px}
+.cls-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.cls-card{display:grid;gap:4px;padding:14px 16px;border-radius:10px;border:1px solid #394b4c;background:#122228;color:var(--ink)}.cls-card:hover{border-color:#a2865a}
+.cls-card b{font-size:1.08rem}.cls-card span{color:var(--muted)}.cls-card code{color:var(--gold);letter-spacing:.1em;font-weight:700}.cls-card small{color:var(--dim)}
+.cls-empty{color:var(--muted)}
+.cls-code-card{margin-top:10px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 24px;border:1px solid #685b40;border-radius:14px;background:linear-gradient(120deg,#22261f,#0f1d22 70%)}
+.cls-code-card strong{display:block;font:600 3rem/1.1 var(--serif);letter-spacing:.14em;color:var(--gold);margin:4px 0}
+.cls-code-card p{margin:0;color:#d4d8d6}.cls-code-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cls-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.cls-tiles div{padding:14px 16px;border-radius:12px;border:1px solid #394b4c;background:#122228;display:grid;gap:2px}
+.cls-tiles strong{font:600 1.9rem/1.1 var(--serif);color:var(--ink)}.cls-tiles span{color:var(--muted);font-size:.88rem}
+.cls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 18px}
+.cls-missed{margin:0;padding-left:22px;display:grid;gap:10px}.cls-missed li{line-height:1.45}.cls-missed b{display:block;font-weight:600}
+.cls-missed span{display:block;color:#9fe0b6;font-size:.9rem}.cls-missed small{color:#eaa585}
+.cls-tip{color:var(--dim)!important;font-size:.88rem;margin:12px 0 0}
+.cls-table-wrap{overflow-x:auto}
+.cls-table{width:100%;border-collapse:collapse;font-size:.93rem}
+.cls-table th,.cls-table td{padding:10px 10px;border-bottom:1px solid #2b3a40;text-align:left;vertical-align:middle}
+.cls-table thead th{color:var(--muted);font-weight:600;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
+.cls-table tbody th{font-weight:600}.cls-table small{display:block;color:var(--dim);font-weight:400;font-size:.78rem}
+.cls-spark{display:inline-flex;align-items:flex-end;gap:3px;height:28px}.cls-spark i{display:block;width:7px;border-radius:2px;background:linear-gradient(180deg,#efc982,#a2865a)}
+.cls-x{width:30px;height:30px;border-radius:7px;border:1px solid #435158;background:#15232a;color:var(--muted);font-size:1.1rem;cursor:pointer}.cls-x:hover{border-color:#b0603f;color:#f2c1a9}
+.cls-danger{margin-top:20px}.cls-danger .outline-btn{border-color:#7a4532;color:#f2c1a9}

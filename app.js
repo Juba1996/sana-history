@@ -273,7 +273,7 @@
       const parts=[['Шапан','Ұзын шапанды киімнің сыртынан киген. Атқа мінгенде шапанның етегі желбіреп кетпес үшін белін буған.'],['Белдік','Белдікпен киімнің белін буған. Оған жолға қажет ұсақ-түйекті де іліп алған.'],['Етік','Ұзын қонышты етік салт аттының балтырын жауып тұрған. Далада етікті көбіне былғарыдан тіккен.']];
       const tabs=el('wardrobe-tabs');parts.forEach(([name,desc],i)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));el('garment').textContent=desc;};tabs.append(b);if(i===0)b.click();});
     }
-    journey.lessonQuiz(el('quiz'),l,c,context(),award,materials[meta[c.id][2]]);
+    journey.lessonQuiz(el('quiz'),l,c,context(),award,materials[meta[c.id][2]]);window.SANA_LESSON_REVIEW?.attach(el('quiz'),[['main',l],[l.activity?'activity':'practice',l.activity||l.practice]].map(([which,q])=>({which,q,lesson:l})));
   }
   const stops=[
     ['Чанъань','Керуен жолының шығысындағы астана','Чанъань Хань және Таң әулеттерінің астанасы болған. Жібек секілді бағалы тауар бірнеше саудагердің қолынан өтіп, алыс аймақтарға жеткен.'],
@@ -305,7 +305,7 @@
       if(rememberTrack && state.lastTrack!==track.id){state.lastTrack=track.id;save();}
       const unit=track.units.find(u=>u.id===stage)||track.units[course.currentIndex(track,state)];
       header('path');title=unit.name;
-      if(view==='checkpoint')journey.checkpoint(track,unit,context());
+      if(view==='checkpoint'){journey.checkpoint(track,unit,context());window.SANA_LESSON_REVIEW?.attach(el('exam-quiz'),unit.lessons.map((l,i)=>{const which=l.activity?'activity':i%2===0?'practice':'main';return {which,q:which==='main'?l:l[which],lesson:l};}),{exam:true});}
       else journey.pathPage(track,unit,context());
     }
     else if(view==='people'){header('people');title=window.TARIH_ATLAS.atlasPage(id,context());}

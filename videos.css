@@ -11,3 +11,7 @@
 .video-card-text{display:grid;gap:4px;padding:12px 14px}.video-card-text small{color:var(--gold)}.video-card-text b{font-size:1.05rem}
 .videos-note{color:var(--muted);font-size:.9rem;margin-top:22px}
 @media(max-width:820px){.video-player{grid-template-columns:1fr}}
+.video-soon{border-style:dashed;border-color:#685b40;background:linear-gradient(140deg,#22261f,#13252d)}
+.video-soon .video-thumb{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#142228 0 14px,#17272e 14px 28px)}
+.video-soon-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;border:1px solid #685b40;background:#2d2c24;color:var(--gold)}.video-soon-mark .i{width:24px;height:24px}
+.video-soon small{color:var(--gold)}.video-soon .video-card-text>span{color:var(--muted);font-size:.85rem;line-height:1.45}
