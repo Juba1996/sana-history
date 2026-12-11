@@ -20,8 +20,9 @@ Read this first in a new session. The project is a hackathon entry; the defense 
 - Videos (`videos.js`, `assets/video/`): Tomiris, Kerey & Zhanibek, Kenesary, with ru/en copies
   that switch with the language. How they were made: `tools/video-translate/`.
 - About page extras (`about-extra.js`): target audience, survey results (35 students, December 2026,
-  link to the Google Form), "how the project lives", and `TEAM` (**still empty: waiting for names and roles**,
-  format `{name, role:[kk,ru,en], photo?, link?}`).
+  link to the Google Form), "how the project lives", and `TEAM`: Шәкен Санжар (founder, captain, lead speaker),
+  Мейрамбек Зере (creative strategist, co-speaker), Қайрлы Жубаныш (academic mentor), Тулемисова Айдана
+  (co-founder, creative strategist), Сакіш Әлихан (technical lead, lead developer).
 - UNT mode `#ent` (`ent.js`, `ent-data.js`, `ent.css`, nav item «ҰБТ»): a 20-question mock test of the
   compulsory History of Kazakhstan block with a review of mistakes and results by period, and a trainer
   for 55 key dates. 48 questions written by the team (not official НЦТ tasks). Results in localStorage
@@ -48,7 +49,6 @@ Read this first in a new session. The project is a hackathon entry; the defense 
   `docs/CLOUDFLARE.md`. Works on the live site.
 
 ## Open items before the defense
-1. Fill `TEAM` once names and roles arrive.
 2. Slide on market and business model (numbers from official statistics) and a 3–4 minute talk.
 3. Collect a few pilot requests through the form.
 4. On the demo laptop: add the Gemini key, sign in with Google, keep a recorded demo video as backup.

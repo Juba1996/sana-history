@@ -9,7 +9,13 @@
   /* Link to the Google Form. Leave empty to hide the button. */
   const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdgBRwnw42Zv8nOrh5GBfzjNDZXptz-QU0fM2xBeFStlpFzuw/viewform';
   /* Team members: {name, role: [kk, ru, en], photo?: 'assets/…', link?: 'https://…'}. Leave empty to hide the block. */
-  const TEAM = [];
+  const TEAM = [
+    {name: 'Шәкен Санжар', role: ['Негізін қалаушы, команда капитаны, негізгі спикер', 'Основатель, капитан команды, главный спикер', 'Founder, Team Captain & Lead Speaker']},
+    {name: 'Мейрамбек Зере', role: ['Креативті стратег, қосалқы спикер', 'Креативный стратег, со-спикер', 'Creative Strategist & Co-Speaker']},
+    {name: 'Қайрлы Жубаныш', role: ['Академиялық тәлімгер', 'Академический наставник', 'Academic Mentor']},
+    {name: 'Тулемисова Айдана', role: ['Тең негізін қалаушы, креативті стратег', 'Сооснователь, креативный стратег', 'Co-Founder & Creative Strategist']},
+    {name: 'Сакіш Әлихан', role: ['Техникалық жетекші, бас әзірлеуші', 'Технический лидер, ведущий разработчик', 'Technical Lead & Lead Developer']}
+  ];
 
   /* Survey of school students, 35 answers, December 2026. */
   const SURVEY = {total: 35, dates: ['2026 жылғы желтоқсан', 'декабрь 2026', 'December 2026'],
