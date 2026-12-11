@@ -104,21 +104,35 @@
     function scoreboard(scores) {
       return '<div class="ar-scoreboard">'+scores.map((score,i)=>'<div class="ar-player ar-team-'+i+'"><span class="ar-avatar" aria-hidden="true">'+emblem(i)+'</span><span>'+who(i)+'</span><strong aria-label="'+esc(pick('Ұпай','Очки','Score'))+'">'+score+'</strong></div>').join('')+'</div>';
     }
-    function finish(scores) {
-      const high=Math.max(...scores), winners=scores.map((s,i)=>s===high?who(i):null).filter(Boolean);
-      const title=winners.length>1?pick('Тең ойын','Ничья','Draw'):winners[0]===who(0)?pick('Сен жеңдің!','Вы победили!','You won!'):pick('Жеңімпаз','Победитель','Winner')+' · '+winners[0];
-      return '<div class="ar-finish"><div class="ar-symbol">'+ic('award')+'</div><h2>'+esc(title)+'</h2>'+scoreboard(scores)+'<button class="ar-primary" data-again>'+pick('Тағы ойнау','Сыграть ещё','Play again')+'</button></div>';
+    function finish(scores,board=true) {
+      const high=Math.max(...scores), winners=scores.map((s,i)=>s===high?i:null).filter(i=>i!==null);
+      const title=winners.length>1?pick('Тең ойын','Ничья','Draw'):winners[0]===0?pick('Сен жеңдің!','Вы победили!','You won!'):pick('Жеңімпаз: ','Победитель: ','Winner: ')+who(winners[0]);
+      const mark=winners.length===1?'<span class="ar-avatar ar-team-'+winners[0]+'" aria-hidden="true">'+emblem(winners[0])+'</span>':'<div class="ar-symbol">'+ic('award')+'</div>';
+      return '<div class="ar-finish">'+mark+'<h2>'+esc(title)+'</h2>'+(board?scoreboard(scores):'')+'<button class="ar-primary" data-again>'+pick('Тағы ойнау','Сыграть ещё','Play again')+'</button></div>';
     }
     function again(){bind('[data-again]',()=>{state=null;save(mode,null);draw();});}
+    /* Knots stitched for each answer: yes / no once a round is reviewed, mark while answering. */
+    const knots=(list,side,label)=>'<span class="ar-knots ar-team-'+side+'" aria-label="'+esc(label)+'">'+list.map(k=>'<i class="'+k+'"></i>').join('')+'</span>';
+    function duel(scores,rounds,complete){
+      const rows=[0,1,2,3].map(k=>{
+        const r=rounds[k], done=r&&complete.includes(r), now=r&&!done;
+        const state3=side=>[0,1,2].map(i=>done?(r[side][i]===question(r.ids[i]).correct?'yes':'no'):now&&(side==='player'?i<r.player.length:i<(state.phase==='opponent'?state.botShown:0))?'mark':'');
+        const said=side=>done?(state3(side).filter(x=>x==='yes').length+' / 3'):'';
+        const name=r?nameOf(r.topic):pick('Әлі таңдалмаған','Ещё не выбран','Not chosen yet');
+        return '<li class="'+(done?'done':now?'now':'')+'" title="'+esc(name)+'">'+knots(state3('player'),0,who(0)+' '+said('player'))+'<b>'+(k+1)+'</b><em>'+esc(r?name:'')+'</em>'+knots(state3('bot'),1,who(1)+' '+said('bot'))+'</li>';
+      }).join('');
+      const side=i=>'<div class="ar-duel-side ar-team-'+i+'"><span class="ar-avatar" aria-hidden="true">'+emblem(i)+'</span><span>'+esc(who(i))+'</span><strong>'+scores[i]+'</strong></div>';
+      return '<div class="ar-duel" aria-label="'+esc(pick('Ұпайлар','Счёт','Score'))+'">'+side(0)+'<ol class="ar-duel-rounds">'+rows+'</ol>'+side(1)+'</div>';
+    }
     function battle() {
       const rounds=state.rounds,last=rounds.at(-1);
       const reviewed=['review','end'].includes(state.phase)?rounds:rounds.slice(0,-1);
       const complete=['pick','bot-pick'].includes(state.phase)?rounds:reviewed;
       const scores=['player','bot'].map(side=>complete.reduce((sum,r)=>sum+rules.score(r,side,question),0));
-      const banner=scoreboard(scores);
+      const banner=duel(scores,rounds,complete);
       const available=topics.filter(t=>!rounds.some(r=>r.topic===t.id));
       const openRound=topic=>{rounds.push(rules.beginRound(topic,question,state.level));state.phase='ask';state.botShown=0;repaint();};
-      if(state.phase==='end'){chrome(finish(scores));again();return;}
+      if(state.phase==='end'){chrome(banner+finish(scores,false));again();return;}
       if(['pick','bot-pick'].includes(state.phase)){
         const bot=state.phase==='bot-pick';
         chrome(banner+'<div class="ar-round"><span>'+roundWord()+' '+(rounds.length+1)+' / 4</span><h2>'+ (bot?pick('Бүркіт тақырып таңдап жатыр…','Беркут выбирает тему…','Golden Eagle is choosing a topic…'):pick('Тақырып таңда','Выберите тему','Choose a topic'))+'</h2></div>'+
@@ -130,14 +144,14 @@
       const heading='<div class="ar-round"><span>'+roundWord()+' '+rounds.length+' / 4</span><h2>'+esc(nameOf(last.topic))+'</h2></div>';
       if(state.phase==='ask'){
         const n=last.player.length, item=card(last.ids[n],answer=>{last.player.push(answer);if(last.player.length===3)state.phase='opponent';repaint();});
-        chrome(banner+heading+'<div class="ar-track" aria-label="'+pick('Сұрақ','Вопрос','Question')+' '+(n+1)+' / 3">'+[0,1,2].map(i=>'<i class="'+(i<=n?'lit':'')+'"></i>').join('')+'<span>'+(n+1)+' / 3</span></div>'+item.html);item.mount();return;
+        chrome(banner+heading+'<div class="ar-track"><span>'+pick('Сұрақ '+(n+1)+' / 3','Вопрос '+(n+1)+' из 3','Question '+(n+1)+' of 3')+'</span></div>'+item.html);item.mount();return;
       }
       if(state.phase==='opponent'){
-        chrome(banner+heading+'<section class="ar-reveal" role="status"><span class="ar-symbol">'+ic('award')+'</span><h2>'+pick('Бүркіт сол үш сұраққа жауап беруде','Беркут отвечает на те же три вопроса','Golden Eagle is answering the same three questions')+'</h2><p>'+state.botShown+' / 3</p></section>');
+        chrome(banner+heading+'<section class="ar-reveal" role="status"><span class="ar-avatar ar-team-1" aria-hidden="true">'+emblem(1)+'</span><h2>'+pick('Бүркіт сол үш сұраққа жауап беруде','Беркут отвечает на те же три вопроса','Golden Eagle is answering the same three questions')+'</h2>'+knots([0,1,2].map(i=>i<state.botShown?'mark':''),1,state.botShown+' / 3')+'</section>');
         if(!confirmReset)delay(()=>{if(state.botShown<3)state.botShown++;else state.phase='review';repaint();},520);return;
       }
       const review=last.ids.map((id,i)=>{const q=question(id);return '<article class="ar-review"><h3>'+esc(q.text)+'</h3><div class="ar-picks">'+
-        ['player','bot'].map((side,j)=>'<span class="'+(last[side][i]===q.correct?'yes':'no')+'">'+esc(who(j))+' · '+esc(q.options[last[side][i]])+'</span>').join('')+'</div><p><strong>'+pick('Дұрыс жауап','Верный ответ','Correct answer')+' · </strong>'+esc(q.options[q.correct])+'</p><p>'+esc(q.explanation)+'</p>'+sourceLink(id)+'</article>';}).join('');
+        ['player','bot'].map((side,j)=>{const ok=last[side][i]===q.correct;return '<div class="ar-pick ar-team-'+j+(ok?' yes':' no')+'"><span class="ar-log-mark" aria-hidden="true">'+emblem(j)+'</span><span><small>'+esc(who(j))+(ok?pick(' — дұрыс',' — верно',' — correct'):pick(' — қате',' — ошибка',' — wrong'))+'</small>'+esc(q.options[last[side][i]])+'</span></div>';}).join('')+'</div><p class="ar-answer"><strong>'+pick('Дұрыс жауап: ','Верный ответ: ','Correct answer: ')+'</strong>'+esc(q.options[q.correct])+'</p><p>'+esc(q.explanation)+'</p>'+sourceLink(id)+'</article>';}).join('');
       chrome(banner+heading+'<div class="ar-reviews">'+review+'</div><button class="ar-primary" data-next>'+ (rounds.length===4?pick('Қорытынды','Итоги','Results'):pick('Келесі раунд','Следующий раунд','Next round'))+'</button>');
       bind('[data-next]',()=>{state.phase=rounds.length===4?'end':rounds.length%2===1?'bot-pick':'pick';repaint();});
     }
