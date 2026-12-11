@@ -19,8 +19,11 @@
     const id = document.body.dataset.city || 'turkestan', data = S.cityData[id];
     const build = (S.cityBuilders || {})[id] || S.buildTurkestan;
     let engine, city, life, player, audio, ui;
-    await next(() => { engine = new S.Engine($('#c'), Object.assign({sunDir: [.5, .36, .79], fogNear: 260, fogFar: 1800, exposure: .95}, data.look || {})); engine.resize(); bar(.15); });
-    await next(() => { city = build(engine); bar(.7); });
+    /* the year shown: ?era= in the address (core/eras.js) */
+    const era = S.pickEra ? S.pickEra(id) : null;
+    if (era && era.label) data.era = era.label;
+    await next(() => { engine = new S.Engine($('#c'), Object.assign({sunDir: [.5, .36, .79], fogNear: 260, fogFar: 1800, exposure: .95}, data.look || {}, (era && era.look) || {})); engine.resize(); bar(.15); });
+    await next(() => { city = build(engine); if (S.applyEra) S.applyEra(city, engine, data); bar(.7); });
     await next(() => {
       const st = data.start;
       /* the Kazandyk hall has a ceiling: flying and the 3rd-person camera stop below it */
@@ -29,6 +32,7 @@
       player = new S.Player(engine, city.colliders, {start: [st.x, 0, st.z], yaw: st.yaw, bounds: data.bounds, ceilingAt});
       player.avatar = S.makeAvatar(engine.scene);
       player.teleport(st.x, st.z, st.yaw);
+      const at = S.eraAt && S.eraAt(); if (at) player.teleport(at[0], at[1], at[2]);
       if (S.placeTalkers) S.placeTalkers(data, city.ctx.SPOTS, city.colliders);
       life = new S.Life(engine, city.colliders, city.graph, city.ctx.SPOTS, city.ctx.EMIT);
       life.player = player.pos;
@@ -41,6 +45,7 @@
     await next(() => {
       audio = new S.Ambience();
       ui = new S.UI({engine, player, data, audio, life, layers: city.ctx.map});
+      if (S.eraUI) { ui.era = S.eraUI(ui); if (ui.era) ui.era.lang(); }
       const crowd = data.crowd || [[0, 205, 1, 70], [70, 285, .55, 45], [-160, 156, .45, 60], [62, -52, .3, 30]];
       let indoor = false; const base = engine.renderer.toneMappingExposure;
       life.onHammer = p => audio.clink(.22 * Math.max(0, 1 - Math.hypot(p.x - player.pos.x, p.z - player.pos.z) / 40));

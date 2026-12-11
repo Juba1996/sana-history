@@ -191,6 +191,7 @@
     }
     CK.buildTrees(scene, ctx.TREES, C, engine);
     const stoneG = new T.DodecahedronGeometry(.32, 0).scale(1, .8, 1).translate(0, .25, 0);
+    if (S.eraProps) ctx.PROPS = S.eraProps(ctx.PROPS);
     engine.cull(CK.buildProps(scene, ctx.PROPS, {stone: stoneG}), 360, .7);
     const DETAIL = {shadow: 650, door: 520, wood: 650, woodDark: 650, carpet: 380, awningRed: 520, awningBlue: 520, awningOchre: 520, canvas: 520, reed: 650, bronze: 650, iron: 300, ember: 380, cloth: 520, windowGlow: 520, terracotta: 700, books: 120, lampGlow: 200, banner: 900};
     meshes.forEach(m => engine.cull(m, DETAIL[m.userData.key] || 2400, .75));

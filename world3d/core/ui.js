@@ -130,6 +130,7 @@
       $('#pCity').textContent = this.L(d.name);
       this.state.zone = null; this.progress();
       if (this.talk) this.talk.lang();
+      if (this.era) this.era.lang();
       if (this.state.panel) this.fillPanel(this.state.panel);
       if (this.state.map) this.drawMapList();
       document.title = this.L(d.name) + ' 3D · SANA History';

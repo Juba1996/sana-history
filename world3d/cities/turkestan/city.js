@@ -272,6 +272,7 @@
       engine.cull(K.scatter(scene, tg, tm, tufts, (t, m, col) => { q.setFromAxisAngle(up, t.ry); m.compose(v.set(t.x, 0, t.z), q, sc.set(t.s, t.s * t.h / .27, t.s)); col.setHSL(.2 + rand() * .05, .3, .55 + rand() * .2); }, {cell: 60, height: 1, maxScale: 2, cast: false}), 140, .65);
     }
     buildTrees(scene, ctx.TREES, C, engine);
+    if (S.eraProps) ctx.PROPS = S.eraProps(ctx.PROPS);
     engine.cull(buildProps(scene, ctx.PROPS), 360, .7);
     /* small details of merged buildings fade into the haze long before the fog ends */
     const DETAIL = {shadow: 650, door: 520, wood: 650, woodDark: 650, carpet: 380, awningRed: 520, awningBlue: 520, awningOchre: 520, canvas: 520, reed: 650, bronze: 650, iron: 300, ember: 380, cloth: 520, windowGlow: 520};

@@ -281,7 +281,8 @@
 
   /* ---------- placement (before the Life crowd is built) ---------- */
   S.placeTalkers = function (data, spots, C) {
-    const defs = S.talkData[data.id] || [], used = new Set(), out = [];
+    /* residents speak about their own year: only in the city's main one */
+    const defs = S.era && !S.era.def ? [] : S.talkData[data.id] || [], used = new Set(), out = [];
     const taken = (x, z) => out.some(t => Math.hypot(t.x - x, t.z - z) < 2);
     for (const def of defs) {
       const poi = data.pois.find(p => p.id === def.poi); if (!poi) continue;

@@ -111,7 +111,7 @@
       for (const s of spots.farmer || []) add('work', 'worker', s.x, s.z, s.ry, {work: 'hoe'});
       for (const s of spots.pilgrim || []) add('stand', pick(['town', 'nomad', 'woman']), s.x, s.z, s.ry);
       /* walkers on the street graph */
-      if (graph.length) for (let i = 0, n = spots.walkers || 90; i < n; i++) {
+      if (graph.length) for (let i = 0, n = spots.walkers != null ? spots.walkers : 90; i < n; i++) {
         const a = Math.floor(rand() * graph.length), n = graph[a].n; if (!n.length) continue;
         add('walk', pick(['town', 'town', 'nomad', 'woman', 'worker', 'merchant']), graph[a].x, graph[a].z, 0, {a, b: pick(n), prev: -1, t: rand(), lat: R(-1.6, 1.6), speed: R(1.05, 1.45)});
       }
