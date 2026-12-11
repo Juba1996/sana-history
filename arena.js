@@ -33,6 +33,19 @@
     ['Сығанақ','Сыгнак','Sygnak'],['Отырар','Отрар','Otrar'],['Тараз','Тараз','Taraz'],['Іле','Иле','Ili'],
     ['Түркістан','Туркестан','Turkistan'],['Сайрам','Сайрам','Sairam'],['Талғар','Талгар','Talgar']
   ];
+  /* What each region looks like, stitched into its cell: mountains, lakes and seas, rivers, steppe, sands. */
+  const TERRAIN = ['peaks','steppe','peaks','river','steppe','peaks','river','river','water','peaks','water','water','sands','river','river','river','sands','peaks','peaks'];
+  const LAND = {
+    peaks:'M16 86 30 70 37 76 50 61 61 74 67 69 84 86M45 66l5 3 4-3',
+    water:'M20 72q5-4 10 0t10 0 10 0 10 0 10 0 10 0M26 81q5-4 10 0t10 0 10 0 10 0 10 0',
+    river:'M12 86C26 72 40 90 54 77S76 70 90 62M18 90C32 78 44 94 58 82',
+    steppe:'M22 84l3-9 3 9M37 79l3-9 3 9M53 84l3-9 3 9M68 79l3-9 3 9M18 88h66',
+    sands:'M12 86q13-12 26 0q13-12 26 0q9-8 20-3M30 75q9-8 18 0'
+  };
+  const adjacentTo = (a,b) => { const A=rules.cells[a],B=rules.cells[b],q=B.q-A.q,r=B.r-A.r; return Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===1; };
+  const hexArt = (owner,i,camp) => '<svg class="ar-hex" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="ar-hex-fill" points="50,0 100,25 100,75 50,100 0,75 0,25"/>'+
+    '<path class="ar-hex-land" d="'+LAND[TERRAIN[i]]+'"/>'+(owner>=0&&!camp?'<g transform="translate(29 16) scale(1.75)"><g class="ar-hex-mark"><path d="'+EMBLEMS[owner]+'"/></g></g>':'')+
+    '<polygon class="ar-hex-stitch" points="50,7 93.5,28.5 93.5,71.5 50,93 6.5,71.5 6.5,28.5"/></svg>';
   const memory = {};
   // Navigation and language changes retain the game. Different tabs can play independently.
   function save(mode,state) {
@@ -162,15 +175,44 @@
       const move=state.phase==='bots'?state.moves?.at(-1):null;
       return move?.won?move.target:null;
     }
+    function failedCell(){
+      if(state.phase==='judgement'&&!state.won)return state.target;
+      const move=state.phase==='bots'?state.moves?.at(-1):null;
+      return move&&move.target!==null&&!move.won?move.target:null;
+    }
+    /* Campaign arrows: from a neighbouring land of the side that rides out, across the border into the target. */
+    function marches(){
+      const list=[];
+      if(['ask','judgement'].includes(state.phase)&&state.target!==null&&state.target!==undefined)list.push({side:0,target:state.target,won:state.phase==='judgement'?state.won:null});
+      if(state.phase==='bots')for(const m of state.moves||[])if(m.target!==null)list.push({side:m.side,target:m.target,won:m.won});
+      return list.map(m=>{
+        const from=rules.cells.find(c=>c.id!==m.target&&state.owners[c.id]===m.side&&adjacentTo(c.id,m.target)); if(!from)return '';
+        const to=rules.cells[m.target], ax=from.x*1.34, ay=from.y, bx=to.x*1.34, by=to.y, dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+        const sx=ax+dx*.3, sy=ay+dy*.3, ex=ax+dx*.64, ey=ay+dy*.64, cx=(sx+ex)/2-uy*1.8, cy=(sy+ey)/2+ux*1.8;
+        const head=[[ex+ux*2.6,ey+uy*2.6],[ex-uy*1.8,ey+ux*1.8],[ex+uy*1.8,ey-ux*1.8]].map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ');
+        const line='M'+sx.toFixed(2)+' '+sy.toFixed(2)+'Q'+cx.toFixed(2)+' '+cy.toFixed(2)+' '+ex.toFixed(2)+' '+ey.toFixed(2);
+        const cls='ar-march ar-team-'+m.side+(m.won===null?' going':m.won?' won':' lost');
+        const cross=m.won===false?'<path class="ar-march-x" d="M'+(ex+ux*1.5-2).toFixed(2)+' '+(ey+uy*1.5-2).toFixed(2)+'l4 4m0-4l-4 4"/>':'';
+        return '<g class="'+cls+'"><path class="ar-march-under" d="'+line+'"/><path class="ar-march-line" d="'+line+'"/>'+(m.won===false?cross:'<polygon class="ar-march-head" points="'+head+'"/>')+'</g>';
+      }).join('');
+    }
     function board(){
-      const legal=rules.targets(state.owners,0), fresh=freshCell();
+      const legal=rules.targets(state.owners,0), fresh=freshCell(), failed=failedCell();
       return '<div class="ar-board" role="group" aria-label="'+pick('Ойын картасы','Игровая карта','Game map')+'">'+rules.cells.map(cell=>{
         const i=cell.id, owner=state.owners[i], camp=rules.camps.includes(i),tower=rules.towers.includes(i), active=state.phase==='select'&&legal.includes(i);
         const label=region(i)+'. '+kindOf(i)+'. '+(owner<0?pick('Бос','Свободна','Neutral'):who(owner));
-        const cls='ar-cell ar-owner-'+(owner+1)+(camp?' ar-camp':'')+(tower?' ar-tower':'')+(active?' ar-open':'')+(state.target===i&&['ask','judgement'].includes(state.phase)?' ar-selected':'')+(fresh===i?' ar-fresh':'');
+        const cls='ar-cell ar-owner-'+(owner+1)+(camp?' ar-camp':'')+(tower?' ar-tower':'')+(active?' ar-open':'')+(state.target===i&&['ask','judgement'].includes(state.phase)?' ar-selected':'')+(fresh===i?' ar-fresh':'')+(failed===i?' ar-held':'');
         return '<button type="button" style="--x:'+cell.x+'%;--y:'+cell.y+'%" data-cell="'+i+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" class="'+cls+'" '+(active?'':'disabled')+'>'+
-          '<svg class="ar-hex" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="ar-hex-fill" points="50,0 100,25 100,75 50,100 0,75 0,25"/><polygon class="ar-hex-stitch" points="50,7 93.5,28.5 93.5,71.5 50,93 6.5,71.5 6.5,28.5"/></svg>'+
-          (camp?svg(YURT,'ar-glyph'):tower?svg(TOWER,'ar-glyph'):'')+'<span class="ar-cell-name">'+esc(region(i))+'</span></button>';}).join('')+'</div>';
+          hexArt(owner,i,camp)+
+          (camp?svg(YURT,'ar-glyph'):tower?svg(TOWER,'ar-glyph'):'')+'<span class="ar-cell-name">'+esc(region(i))+'</span></button>';}).join('')+
+        '<svg class="ar-deco" viewBox="0 0 134 100" aria-hidden="true"><text class="ar-deco-title" x="5" y="8">'+pick(['ҰЛЫ','ДАЛА'],['ВЕЛИКАЯ','СТЕПЬ'],['THE GREAT','STEPPE']).map((w,k)=>'<tspan x="5" dy="'+(k?3.6:0)+'">'+esc(w)+'</tspan>').join('')+'</text>'+
+        '<g class="ar-rose" transform="translate(122 13) scale(.55)"><circle r="7.5"/><path d="M0-10 2-2 10 0 2 2 0 10-2 2-10 0-2-2z"/><path class="ar-rose-n" d="M0-10 2-2H-2z"/><text y="-11.6">'+esc(pick('С','С','N'))+'</text></g>'+
+        '<path class="ar-horns" d="M7 95c0-4 3-5.5 5.5-3.5s0 4-2 2.8M21 95c0-4-3-5.5-5.5-3.5s0 4 2 2.8M14 95v-4M113 95c0-4 3-5.5 5.5-3.5s0 4-2 2.8M127 95c0-4-3-5.5-5.5-3.5s0 4 2 2.8M120 95v-4"/></svg>'+
+        '<svg class="ar-routes" viewBox="0 0 134 100" aria-hidden="true">'+marches()+'</svg></div>';
+    }
+    function placeCard(i,line,extra=''){
+      const owner=state.owners[i], tower=rules.towers.includes(i);
+      return '<div class="ar-place ar-owner-'+(owner+1)+extra+'"><span class="ar-place-tile">'+hexArt(owner,i,false)+(tower?svg(TOWER,'ar-glyph'):'')+'</span><span class="ar-place-text"><strong>'+esc(region(i))+'</strong><span>'+esc(line)+'</span></span></div>';
     }
     function drawId(){if(!state.deck.length)state.deck=rules.shuffled(allIds);return state.deck.pop();}
     function territory(){
@@ -178,7 +220,10 @@
       if(state.phase==='end'){chrome(finish(scores)+board());again();return;}
       const legend='<div class="ar-legend"><span>'+svg(TOWER,'ar-glyph')+pick('Мұнаралы қала — 2 ұпай','Город с башней — 2 очка','Walled town — 2 points')+'</span><span>'+svg(YURT,'ar-glyph')+pick('Орда — алынбайды','Ставка — не захватить','Camp — cannot be taken')+'</span></div>';
       const turns='<div class="ar-turns"><span>'+pick('Жүріс '+state.round+' / 8','Ход '+state.round+' из 8','Turn '+state.round+' of 8')+'</span><span class="ar-turn-track" aria-hidden="true">'+Array.from({length:8},(_,k)=>'<i class="'+(k<state.round-1?'done':k===state.round-1?'now':'')+'"></i>').join('')+'</span></div>';
-      const visual='<div class="ar-map-panel">'+turns+board()+legend+'</div>';
+      const counts=[0,1,2].map(i=>state.owners.filter(o=>o===i).length), free=state.owners.filter(o=>o<0).length;
+      const share='<div class="ar-share" role="img" aria-label="'+esc(pick('Жер үлесі','Доля земель','Share of the land')+': '+[0,1,2].map(i=>who(i)+' '+counts[i]).join(', ')+', '+pick('бос','свободно','free')+' '+free)+'">'+
+        [0,1,2].map(i=>'<i class="ar-owner-'+(i+1)+'" style="flex:'+counts[i]+'"><b>'+counts[i]+'</b></i>').join('')+'<i class="ar-owner-0" style="flex:'+free+'"></i></div>';
+      const visual='<div class="ar-map-panel">'+turns+board()+share+legend+'</div>';
       let action='',mount=()=>{};
       if(state.phase==='select'){
         action='<h2>'+pick('Қай жерге аттанамыз?','Куда двинемся?','Where do we ride?')+'</h2><p>'+pick('Өз жерлеріңе көрші өңірлердің бірін таңда: олардың жиегі жыпылықтайды. Сұраққа дұрыс жауап берсең, өңір сенікі.','Выберите область рядом с вашими землями — у таких мигает кайма. Ответите верно на вопрос — область ваша.','Pick a district next to your lands; their borders shimmer. Answer the question correctly and it is yours.')+'</p>';
@@ -186,10 +231,10 @@
         mount=()=>{bind('[data-cell]:not(:disabled)',el=>{if(confirmReset)return;state.target=Number(el.dataset.cell);state.id=drawId();state.phase='ask';repaint();});bind('[data-pass]',()=>startBots());};
       } else if(state.phase==='ask'){
         const item=card(state.id,answer=>{state.answer=answer;state.won=rules.capture(state.owners,0,state.target,answer===question(state.id).correct);state.phase='judgement';repaint();});
-        action='<div class="ar-place ar-owner-'+(state.owners[state.target]+1)+'"><strong>'+esc(region(state.target))+'</strong><span>'+esc(kindOf(state.target))+'</span></div>'+item.html;mount=item.mount;
+        action=placeCard(state.target,kindOf(state.target))+item.html;mount=item.mount;
       } else if(state.phase==='judgement'){
         const q=question(state.id);
-        action='<div class="ar-place ar-owner-'+(state.owners[state.target]+1)+'"><strong>'+esc(region(state.target))+'</strong><span>'+esc(state.won?pick('Енді сенікі','Теперь у вас','Now yours'):pick('Алу мүмкін болмады','Захватить не удалось','Not taken'))+'</span></div><h2>'+(state.won?pick('Дұрыс жауап','Верно','Correct'):pick('Дұрыс жауап мынау','Верный ответ','The correct answer'))+'</h2><p><b>'+esc(q.options[q.correct])+'</b></p><p>'+esc(q.explanation)+'</p>'+sourceLink(state.id)+'<button class="ar-primary" data-bots>'+pick('Боттар жүрісі','Ход ботов','Bots’ turn')+'</button>';
+        action=placeCard(state.target,state.won?pick('Енді сенікі','Теперь у вас','Now yours'):pick('Алу мүмкін болмады','Захватить не удалось','Not taken'),state.won?' won':' lost')+'<h2>'+(state.won?pick('Дұрыс жауап','Верно','Correct'):pick('Дұрыс жауап мынау','Верный ответ','The correct answer'))+'</h2><p><b>'+esc(q.options[q.correct])+'</b></p><p>'+esc(q.explanation)+'</p>'+sourceLink(state.id)+'<button class="ar-primary" data-bots>'+pick('Боттар жүрісі','Ход ботов','Bots’ turn')+'</button>';
         mount=()=>bind('[data-bots]',startBots);
       } else {
         action='<h2>'+pick('Қарсыластар жүрісі','Ходы соперников','Rivals’ moves')+'</h2><div class="ar-logs" role="status">'+state.moves.map(move=>{const mark='<span class="ar-log-mark ar-team-'+move.side+'">'+emblem(move.side)+'</span>';if(move.id===null)return '<p class="ar-log">'+mark+esc(pick(who(move.side)+' жүріс жасай алмады',who(move.side)+' пропускает ход',who(move.side)+' has no move'))+'</p>';
