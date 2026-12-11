@@ -14,3 +14,7 @@
 @media(max-width:900px){.sana-language-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.sana-language select{max-width:7rem}.sana-translation-note{margin-inline:0}}
 @media(max-width:560px){#mast .mast-inner{gap:0 .65rem}#mast .brand img{width:30px;height:30px}#mast .brand-text{font-size:25px;letter-spacing:-1.1px}#mast .brand{gap:.5rem}#mast .user-name,#mast .user>.i{display:none}#mast .user{padding:0}#mast .user-emblem{width:30px;height:30px}#mast .nav a{font-size:.875rem;padding:.55rem .7rem}#mast .nav a .i{display:block;width:15px;height:15px}.sana-language select{max-width:6.5rem;font-size:.875rem}}
 @media(max-width:350px){#mast .brand img{display:none}#mast .brand-text{font-size:23px}}
+/* phones: the collection tab row scrolls sideways instead of widening the page */
+@media (max-width:640px){.rw-tabs{overflow-x:auto;scrollbar-width:none;gap:1.2rem;-webkit-overflow-scrolling:touch}.rw-tabs::-webkit-scrollbar{display:none}.rw-tabs button{flex:none;white-space:nowrap;font-size:.95rem}}
+/* the skip link only appears for keyboard focus, not after a tap re-renders a page */
+.skip:focus:not(:focus-visible){top:-60px}
