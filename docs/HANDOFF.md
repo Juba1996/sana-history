@@ -25,7 +25,8 @@ Read this first in a new session. The project is a hackathon entry; the defense 
   (co-founder, creative strategist), Сакіш Әлихан (technical lead, lead developer).
 - UNT mode `#ent` (`ent.js`, `ent-data.js`, `ent.css`, nav item «ҰБТ»): a 20-question mock test of the
   compulsory History of Kazakhstan block with a review of mistakes and results by period, and a trainer
-  for 55 key dates. 48 questions written by the team (not official НЦТ tasks). Results in localStorage
+  for 55 key dates. 157 questions written by the team (not official НЦТ tasks): 48 original ones plus 109 added on 11 December 2026,
+  which the academic mentor should still check (list: docs/ent-bank-review.md). Results in localStorage
   `sana-ent-results` / `sana-ent-dates`, synced with Google sign-in.
 - Mistake reviews: in the UNT test each mistake shows the correct answer, why, related dates, all options
   compared, a link to the lesson or person and an AI explanation (`explain.js`, the student's own Gemini key);
