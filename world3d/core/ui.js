@@ -57,7 +57,9 @@
       this.explored = new Uint8Array(this.gw * this.gh);
       if (this.store.explored) try { const b = atob(this.store.explored); for (let i = 0; i < Math.min(b.length, this.explored.length); i++) this.explored[i] = b.charCodeAt(i); } catch (e) {}
       this.labels = []; this.v = new T.Vector3(); this.saveT = 0; this.exploreT = 0;
-      this.wire(); this.buildLabels(); this.applyLang();
+      this.wire(); this.buildLabels();
+      this.talk = S.talkUI && this.life ? S.talkUI(this) : null;
+      this.applyLang();
     }
     /* a city may override any string (map title, completion text …) in data.strings[key] = {kk, ru, en} */
     t(k) { const o = this.data.strings && this.data.strings[k]; if (o) return this.L(o); return STR[this.lang][k] ?? STR.kk[k]; }
@@ -127,6 +129,7 @@
       const lg = this.t('legend'); $('#legend').innerHTML = `<span><i class="dot fact"></i>${esc(lg[0])}</span><span><i class="dot mixed"></i>${esc(lg[1])}</span><span><i class="dot recon"></i>${esc(lg[2])}</span><span><i class="dot" style="background:#e6b767"></i>${esc(lg[3])}</span>`;
       $('#pCity').textContent = this.L(d.name);
       this.state.zone = null; this.progress();
+      if (this.talk) this.talk.lang();
       if (this.state.panel) this.fillPanel(this.state.panel);
       if (this.state.map) this.drawMapList();
       document.title = this.L(d.name) + ' 3D · SANA History';
@@ -145,7 +148,7 @@
     interact() {
       if (!this.state.started) return;
       if (this.state.panel) { this.closePanel(); return; }
-      if (this.state.near) this.openPanel(this.state.near);
+      if (this.state.near) this.state.near.talk ? this.talk.open(this.state.near) : this.openPanel(this.state.near);
     }
 
     /* ---------------- info panel ---------------- */
@@ -160,6 +163,7 @@
       this.progress();
     }
     fillPanel(poi) {
+      if (poi.talk) return this.talk.fill(poi);
       const quiz = poi.q && this.L(poi.q), answered = (this.store.quiz || {})[poi.id];
       const img = poi.img ? `<figure class="p-fig"><img src="../assets/${poi.img[0]}.webp" alt=""><figcaption>${esc(this.L(poi.img[1]))}</figcaption></figure>` : '';
       const facts = this.L(poi.facts) || [], events = this.L(poi.events) || [];
@@ -190,6 +194,7 @@
     closePanel() {
       if (!this.state.panel) return;
       const p = $('#panel'); p.classList.remove('on'); setTimeout(() => { if (!this.state.panel) p.hidden = true; }, 220);
+      if (this.state.panel.talk) this.talk.close(this.state.panel);
       this.state.panel = null;
       if (this.learned().length === this.data.pois.length && !this.store.doneShown) { this.store.doneShown = true; this.save(); $('#done').hidden = false; return; }
       this.player.enabled = true; this.player.lock();
@@ -216,11 +221,14 @@
         const score = dist / reach - facing * .35;
         if (score < bd) { bd = score; best = poi; }
       }
+      /* a resident in front of the player is closer than any building: talking comes first */
+      const who = this.talk && this.talk.nearest(); if (who) best = who;
       if (this.state.panel || this.state.map) best = null;
       if (best !== this.state.near) {
         this.state.near = best;
         const pr = $('#prompt');
-        if (best) { $('#promptName').textContent = this.L(best.title); pr.classList.toggle('done', this.learned().includes(best.id)); pr.hidden = false; }
+        if (best && best.talk) { this.talk.prompt(best); pr.hidden = false; }
+        else if (best) { if (this.talk) this.talk.unprompt(); $('#promptName').textContent = this.L(best.title); pr.classList.toggle('done', this.learned().includes(best.id)); pr.hidden = false; }
         else pr.hidden = true;
         $('#tAct').hidden = !best;
       }
@@ -233,7 +241,7 @@
       this.saveT -= dt; if (this.saveT <= 0) { this.saveT = 6; this.save(); }
       /* target arrival */
       this.guide();
-      this.compass(); this.drawLabels(); this.drawMini();
+      this.compass(); this.drawLabels(); this.drawMini(); if (this.talk) this.talk.draw();
       if (this.state.map) this.drawMap();
     }
     /* the next unlearned place, nearest first: shown on the compass, the map and as a golden beacon */

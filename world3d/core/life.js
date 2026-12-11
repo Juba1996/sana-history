@@ -98,14 +98,14 @@
       const scene = engine.scene;
       this.G = personGeos();
       /* ---- spawn people ---- */
-      const add = (role, look, x, z, ry, extra = {}) => { const L = LOOKS[look]; const hat = pick(L.hat); this.people.push(Object.assign({role, style: look, x, z, ry, y: 0, hat, robe: pick(L.robe), hatCol: pick(L.hatCol), skin: pick(SKIN), ph: rand() * 6, sp: 0, swing: 0, armL: 0, armR: 0, dress: look === 'woman', beard: look !== 'woman' && rand() < .5, spear: look === 'guard'}, extra)); };
+      const add = (role, look, x, z, ry, extra = {}) => { const L = LOOKS[look]; const hat = pick(L.hat); this.people.push(Object.assign({role, style: look, x, z, ry, y: colliders.terrainAt(x, z), hat, robe: pick(L.robe), hatCol: pick(L.hatCol), skin: pick(SKIN), ph: rand() * 6, sp: 0, swing: 0, armL: 0, armR: 0, dress: look === 'woman', beard: look !== 'woman' && rand() < .5, spear: look === 'guard'}, extra)); };
       for (const s of spots.merchant || []) add('stand', rand() < .8 ? 'merchant' : 'town', s.x, s.z, s.ry, {gesture: true});
       for (const s of spots.guard || []) add('guard', 'guard', s.x, s.z, s.ry, {home: [s.x, s.z]});
       for (const s of spots.trader || []) add('stand', pick(['merchant', 'nomad']), s.x, s.z, s.ry, {gesture: true});
       for (const s of spots.sitter || []) add('sit', pick(['town', 'merchant', 'nomad']), s.x, s.z, s.ry);
       for (const s of spots.smith || []) add('work', 'worker', s.x, s.z, s.ry, {work: 'smith'});
-      for (const s of spots.potter || []) add('work', 'worker', s.x, s.z, s.ry, {work: 'potter', y: -.35});
-      for (const s of spots.weaver || []) add('work', 'woman', s.x, s.z, s.ry, {work: 'weaver', y: -.45});
+      for (const s of spots.potter || []) add('work', 'worker', s.x, s.z, s.ry, {work: 'potter'});
+      for (const s of spots.weaver || []) add('work', 'woman', s.x, s.z, s.ry, {work: 'weaver'});
       for (const s of spots.resident || []) add('stand', 'woman', s.x, s.z, s.ry, {gesture: rand() < .5});
       for (const s of spots.herder || []) add('stand', 'nomad', s.x, s.z, s.ry, {spear: true, noTip: true});
       for (const s of spots.farmer || []) add('work', 'worker', s.x, s.z, s.ry, {work: 'hoe'});
@@ -126,6 +126,14 @@
         this.caravan = {path: spots.caravanPath, s: 0, len: 0, wait: 0, n: 5};
         let L = 0; for (let i = 1; i < spots.caravanPath.length; i++) L += Math.hypot(spots.caravanPath[i][0] - spots.caravanPath[i - 1][0], spots.caravanPath[i][1] - spots.caravanPath[i - 1][1]); this.caravan.len = L;
         add('caravan', 'nomad', 0, 0, 0, {lead: true});
+      }
+      /* townspeople you can talk to (data in core/talk.js): an existing figure standing at the matched spot
+         takes the role, otherwise a new one is placed on free ground near the place */
+      for (const t of spots.talkers || []) {
+        let p = t.match ? this.people.find(q => !q.talk && q.x === t.x && q.z === t.z) : null;
+        if (!p) { add(t.def.role || 'stand', t.def.look || 'town', t.x, t.z, t.ry, {work: t.def.work}); p = this.people[this.people.length - 1]; }
+        if (t.def.look && p.style !== t.def.look && t.def.look !== 'guard') { const L = LOOKS[t.def.look]; Object.assign(p, {style: t.def.look, hat: pick(L.hat), robe: pick(L.robe), hatCol: pick(L.hatCol), dress: t.def.look === 'woman', beard: t.def.look !== 'woman' && rand() < .6}); }
+        Object.assign(p, {talk: t.def, ry0: p.ry, gesture: p.role === 'stand' ? false : p.gesture});
       }
       this.buildPeople(scene);
       this.buildAnimals(scene, spots);
@@ -220,6 +228,12 @@
         } else if (p.role === 'caravan') {
           const c = this.caravan; const pos = this.alongPath(c.path, c.s + 4.5); p.x = pos[0]; p.z = pos[1]; p.ry = pos[2]; p.sp = c.wait > 0 ? 0 : 1;
         }
+        /* a talker turns to face the player who comes close, and back to work when left alone */
+        if (p.talk && this.player) {
+          const dx = this.player.x - p.x, dz = this.player.z - p.z, d = Math.hypot(dx, dz);
+          p.facing = p.talking || d < 3.6; if (p.facing) p.look = 0;
+          let tr = (p.facing ? Math.atan2(dx, dz) : p.ry0) - p.ry; tr = Math.atan2(Math.sin(tr), Math.cos(tr)); p.ry += tr * Math.min(1, dt * 4);
+        }
         p.y = this.C.groundAt(p.x, p.z, p.y + .3, .6) + (p.role === 'sit' ? -.5 : 0) + (p.baseY || 0);
       }
       /* caravan progression */
@@ -251,6 +265,7 @@
         const bob = walk ? Math.abs(Math.sin(ph)) * .04 : Math.sin(t * 1.2 + p.ph) * .006;
         let sway = 0, armL = 0, armR = 0, lean = 0, scaleY = 1;
         if (walk) { armL = Math.sin(ph) * .45; armR = -armL; sway = Math.sin(ph) * .03; }
+        else if (p.facing && p.role !== 'sit') { if (p.talking) { const g = Math.max(0, Math.sin(t * 1.6 + p.ph)); armR = -.35 - g * .9; armL = -.15 - g * .25; } }
         else if (p.role === 'work') {
           if (p.work === 'smith') { const k = (t * 1.7 + p.ph) % 1; armR = -2.4 + Math.pow(Math.max(0, Math.sin(k * Math.PI)), .5) * 1.9; armL = -.6; lean = .12; if (k > .92 && k < .96 && this.onHammer && Math.hypot(p.x - this.e.focus.x, p.z - this.e.focus.z) < 40) { this.emit.burst = .35; this.onHammer(p); } }
           else if (p.work === 'potter') { armL = armR = -1.0 + Math.sin(t * 3 + p.ph) * .06; lean = .3; }
@@ -260,7 +275,8 @@
           if (p.gesture) { const g = Math.max(0, Math.sin(t * .7 + p.ph)); armR = -g * 1.3; armL = -g * .3; }
           if (p.role === 'sit') { armL = armR = -.5; scaleY = .72; }
         } else if (p.role === 'guard') { armR = -.25; }
-        if (p.spear) armR = -.35;
+        if (p.spear && !p.talking) armR = -.35;
+        if (p.facing && p.role === 'sit' && p.talking) armR = -.6 - Math.max(0, Math.sin(t * 1.6 + p.ph)) * .7;
         _q.setFromEuler(_e.set(lean, p.ry + (p.look || 0), sway, 'YXZ'));
         _b.compose(_v.set(p.x, p.y + bob, p.z), _q, _s.set(1, scaleY, 1));
         (p.dress ? this.dress : this.robe).setMatrixAt(p.sBody, _b);

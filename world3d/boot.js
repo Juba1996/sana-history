@@ -29,6 +29,7 @@
       player = new S.Player(engine, city.colliders, {start: [st.x, 0, st.z], yaw: st.yaw, bounds: data.bounds, ceilingAt});
       player.avatar = S.makeAvatar(engine.scene);
       player.teleport(st.x, st.z, st.yaw);
+      if (S.placeTalkers) S.placeTalkers(data, city.ctx.SPOTS, city.colliders);
       life = new S.Life(engine, city.colliders, city.graph, city.ctx.SPOTS, city.ctx.EMIT);
       life.player = player.pos;
       player.dynamic = (q, r) => life.pushPlayer(q, r);

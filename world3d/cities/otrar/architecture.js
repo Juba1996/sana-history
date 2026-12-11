@@ -250,7 +250,7 @@
         P.box('adobe', 4, 3.8, 3.4, s * 11.6, 0, z); C.box(s > 0 ? 8.6 : -13.6, s > 0 ? 13.6 : -8.6, z - 1.75, z + 1.75, H + 3.8);
         P.geo('shadow', box(.05, 2.4, 2.4), s * 9.55, 1.2, z); P.box('wood', .9, .7, 2.8, s * 9.1, 0, z);
         const [type, cols] = pick(GOODS); P.prop(type, s * 9.1, .7, z - .7, .7, R(0, 3), pick(cols)); P.prop(type, s * 9.1, .7, z + .7, .7, R(0, 3), pick(cols));
-        if (rand() < .7) P.spot('merchant', s * 10.1, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+        if (rand() < .7) P.spot('merchant', s * 8.05, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
       }
       if (s > 0) { P.box('roof', 4.2, .25, 75.4 - 66, s * 11.6, 3.8, (65.8 + 75.4) / 2); P.box('roof', 4.2, .25, 141.6 - 84.6, s * 11.6, 3.8, (84.6 + 141.6) / 2); }
       else P.box('roof', 4.2, .25, 74, s * 11.6, 3.8, 104);

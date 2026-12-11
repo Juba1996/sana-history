@@ -271,7 +271,7 @@
         P.box('wood', .9, .7, 2.8, s * 9.1, 0, z);
         const [type, cols] = pick(GOODS);
         P.prop(type, s * 9.1, .7, z - .7, .7, R(0, 3), pick(cols)); P.prop(type, s * 9.1, .7, z + .7, .7, R(0, 3), pick(cols));
-        if (rand() < .7) P.spot('merchant', s * 10.1, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+        if (rand() < .7) P.spot('merchant', s * 8.05, z, s > 0 ? -Math.PI / 2 : Math.PI / 2);
       }
       for (const [a, b] of [[161.8, 186.5], [193.5, 217.5], [224.5, 248.2]]) P.box('roof', 4.2, .25, b - a, s * 11.6, 3.8, (a + b) / 2);
     }
