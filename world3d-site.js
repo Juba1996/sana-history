@@ -20,25 +20,15 @@
      (most of them refuse to be embedded). The list was collected by the team. */
   const MUSEUM_GROUPS = [
     {title: 'Қазақстан музейлері', icon: 'architecture', items: [
-      ['Қожа Ахмет Ясауи кесенесі', 'Түркістан', 'https://qazaqstan3d.kz/ru/place/view?id=169', 'world3d/turkestan.html'],
-      ['Қазақстан Республикасының Орталық мемлекеттік музейі', 'Алматы', 'http://www.csmrk.kz/index.php/mnu-exposition/mnu-virtual-obzor'],
+      ['Қожа Ахмет Ясауи кесенесі', 'Түркістан', 'https://qazaqstan3d.kz/sviatye-mesta/mavzolei-xodzi-axmeta-iassaui', 'world3d/turkestan.html'],
       ['Тұңғыш Президент кітапханасы', 'Астана', 'https://elbasylibrary.gov.kz/3dtour/1/index.html?tour_language=mySecondLang'],
       ['«АЛЖИР» мемориалдық-музей кешені', 'Ақмол ауылы, Астана маңы', 'https://museum-alzhir.kz/vtour/tour.html'],
       ['ҚАРЛАГ: саяси қуғын-сүргін құрбандарын еске алу музейі', 'Долинка, Қарағанды облысы', 'https://3d-maps.kz/kz_place_204-muzey-pamyati-zhertv-politicheskikh-repressiy-p-dolinka'],
       ['Абай музейі, Жидебай', 'Абай облысы', 'https://my.treedis.com/tour/abai'],
       ['Ахмет Байтұрсынұлы мен Міржақып Дулатұлы музейі', 'Қазақстан', 'https://3d-maps.kz/ru_place_395-muzey-imeni-akhmeta-baytursynova-i-mirzhakypa-dulatova'],
-      ['Жамбыл Жабаев музейі', 'Алматы облысы', 'https://mir3d.kz/muzej-zhambyla/'],
-      ['Алматы қаласының музейі', 'Алматы', 'https://almatymuseum.kz/3d-almaty/'],
-      ['Ықылас атындағы халық музыкалық аспаптар музейі', 'Алматы', 'https://almatymuseum.kz/3d-yhlasa/'],
-      ['Дәстүрлі музыканың мультимедиялық орталығы', 'Алматы', 'https://almatymuseum.kz/3d-multi/'],
-      ['Райымбек батыр музейі', 'Алматы', 'https://almatymuseum.kz/3d-rayimbek/'],
-      ['Д. Қонаев музейі', 'Алматы', 'https://almatymuseum.kz/3d-kunaeva/'],
-      ['С. Мұқановтың әдеби-мемориалдық музейі', 'Алматы', 'https://almatymuseum.kz/3d-mukanov/'],
-      ['Ғ. Мүсіреповтің әдеби-мемориалдық музейі', 'Алматы', 'https://almatymuseum.kz/3d-musirepov/'],
-      ['Н. Тілендиевтің мемориалдық пәтері', 'Алматы', 'https://almatymuseum.kz/3d-tlendieva/']
+      ['Жамбыл Жабаев музейі', 'Алматы облысы', 'https://mir3d.kz/2023/05/25/muzej-zhambyla/']
     ]},
     {title: 'Қазақстан қалалары мен өңірлері — 360°', icon: 'map', items: [
-      ['Орал 360°', 'Батыс Қазақстан облысы', 'https://uralsk360.com/'],
       ['Жетісу 360°', 'Жетісу облысы', 'https://jetisy360.kz/'],
       ['Семей: театрлар мен мәдени орындар', 'Абай облысы', 'http://3dsemey.kz/catalog/teatry?lang=kz'],
       ['Маңғыстаудың мәдени орындары', 'Маңғыстау облысы', 'https://mangystau.inmap.kz/kz/panorams']
