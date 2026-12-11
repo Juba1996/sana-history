@@ -98,7 +98,7 @@
       const scene = engine.scene;
       this.G = personGeos();
       /* ---- spawn people ---- */
-      const add = (role, look, x, z, ry, extra = {}) => { const L = LOOKS[look]; const hat = pick(L.hat); this.people.push(Object.assign({role, look, x, z, ry, y: 0, hat, robe: pick(L.robe), hatCol: pick(L.hatCol), skin: pick(SKIN), ph: rand() * 6, sp: 0, swing: 0, armL: 0, armR: 0, dress: look === 'woman', beard: look !== 'woman' && rand() < .5, spear: look === 'guard'}, extra)); };
+      const add = (role, look, x, z, ry, extra = {}) => { const L = LOOKS[look]; const hat = pick(L.hat); this.people.push(Object.assign({role, style: look, x, z, ry, y: 0, hat, robe: pick(L.robe), hatCol: pick(L.hatCol), skin: pick(SKIN), ph: rand() * 6, sp: 0, swing: 0, armL: 0, armR: 0, dress: look === 'woman', beard: look !== 'woman' && rand() < .5, spear: look === 'guard'}, extra)); };
       for (const s of spots.merchant || []) add('stand', rand() < .8 ? 'merchant' : 'town', s.x, s.z, s.ry, {gesture: true});
       for (const s of spots.guard || []) add('guard', 'guard', s.x, s.z, s.ry, {home: [s.x, s.z]});
       for (const s of spots.trader || []) add('stand', pick(['merchant', 'nomad']), s.x, s.z, s.ry, {gesture: true});
