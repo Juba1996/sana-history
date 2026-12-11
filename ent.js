@@ -1,0 +1,179 @@
+'use strict';
+
+/* «ҰБТ» — practice for the compulsory «History of Kazakhstan» block of the UNT (ЕНТ):
+   a 20-question mock test with a review of mistakes and per-period results, and a dates trainer.
+   Results stay in localStorage (sana-ent-*), so a signed-in student's progress syncs like the rest. */
+(() => {
+  const P = window.TARIH_PLAY, DATA = window.SANA_ENT_DATA;
+  if (!P || !DATA) return;
+  const {ERAS, QUESTIONS, DATES} = DATA;
+  const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
+  const p = arr => pick(...arr);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const RESULTS_KEY = 'sana-ent-results', DATES_KEY = 'sana-ent-dates';
+  const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+  /* 20 questions, like the History of Kazakhstan block; spread across the periods. */
+  const TEST_SIZE = 20, PLAN = {ancient: 2, medieval: 3, khanate: 5, colonial: 4, soviet: 4, independent: 2};
+  const ROUND = 10, LEARNED = 2;
+  let test = null, drill = null, timer = 0;
+
+  function newTest() {
+    const picked = Object.entries(PLAN).flatMap(([era, n]) => shuffle(QUESTIONS.map((q, i) => i).filter(i => QUESTIONS[i].era === era)).slice(0, n));
+    return {items: shuffle(picked).slice(0, TEST_SIZE).map(qi => ({qi, order: shuffle([0, 1, 2, 3])})), i: 0, answers: [], start: Date.now(), done: false, sec: 0};
+  }
+  const fmtYear = y => y < 0 ? pick(`б.з.б. ${-y} ж.`, `${-y} г. до н. э.`, `${-y} BC`) : String(y);
+  const fmtTime = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  function yearOptions(d) {
+    let pool = shuffle([...new Set(DATES.filter(x => x.era === d.era && x.y !== d.y).map(x => x.y))]);
+    if (d.y < 0) pool = [d.y - 38, d.y + 46, d.y - 91];
+    if (pool.length < 3) pool = pool.concat([...new Set(DATES.map(x => x.y))].filter(y => y !== d.y && !pool.includes(y)).sort((a, b) => Math.abs(a - d.y) - Math.abs(b - d.y)));
+    return shuffle([d.y, ...pool.slice(0, 3)]);
+  }
+  function newDrill() {
+    const mastery = load(DATES_KEY, {});
+    const order = shuffle(DATES.map((d, i) => i)).sort((a, b) => (mastery[DATES[a].id] || 0) - (mastery[DATES[b].id] || 0));
+    return {cards: order.slice(0, ROUND).map(di => ({di, options: yearOptions(DATES[di])})), i: 0, picked: [], done: false};
+  }
+  const learnedCount = () => { const m = load(DATES_KEY, {}); return DATES.filter(d => (m[d.id] || 0) >= LEARNED).length; };
+
+  function finishTest() {
+    test.done = true; test.sec = Math.round((Date.now() - test.start) / 1000);
+    const eras = {};
+    test.items.forEach((item, k) => { const era = QUESTIONS[item.qi].era; eras[era] ||= [0, 0]; eras[era][1]++; if (test.answers[k] === 0) eras[era][0]++; });
+    const score = test.answers.filter(a => a === 0).length;
+    const results = load(RESULTS_KEY, []);
+    results.push({t: Date.now(), score, total: test.items.length, sec: test.sec, eras});
+    save(RESULTS_KEY, results.slice(-30));
+  }
+
+  /* ---------- views ---------- */
+  function home(ic) {
+    const results = load(RESULTS_KEY, []), last = results.at(-1), best = results.reduce((m, r) => Math.max(m, r.score), 0);
+    const totals = {};
+    results.forEach(r => Object.entries(r.eras || {}).forEach(([era, [ok, n]]) => { totals[era] ||= [0, 0]; totals[era][0] += ok; totals[era][1] += n; }));
+    const weak = Object.entries(totals).filter(([, [, n]]) => n >= 3).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
+    const learned = learnedCount(), form = window.SANA_PRICING?.LEAD_FORM_URL;
+    return `<p class="ent-lead">${pick('«Қазақстан тарихы» — ҰБТ-дағы міндетті пән: 120 тапсырманың 20-сы. Сынақ тест тапсырып, қателеріңді талда және маңызды даталарды жатта.', '«История Казахстана» — обязательный предмет ЕНТ: 20 заданий из 120. Пройди пробный тест, разбери ошибки и выучи ключевые даты.', 'History of Kazakhstan is a compulsory UNT subject: 20 of the 120 tasks. Take a mock test, review your mistakes and learn the key dates.')}</p>
+      <div class="ent-modes">
+        <a class="ent-mode" href="#ent/test" data-act="new-test"><span class="ent-mode-icon">${ic('scroll')}</span><h2>${pick('Сынақ тест', 'Пробный тест', 'Mock test')}</h2>
+          <p>${pick(`${TEST_SIZE} сұрақ, бір дұрыс жауап. Соңында — қателерді талдау және кезеңдер бойынша нәтиже.`, `${TEST_SIZE} вопросов, один верный ответ. В конце — разбор ошибок и результат по периодам.`, `${TEST_SIZE} questions, one correct answer each. At the end: a review of mistakes and results by period.`)}</p>
+          <span class="ent-mode-stat">${last ? pick(`Соңғы нәтиже: ${last.score}/${last.total} · үздік: ${best}`, `Последний результат: ${last.score}/${last.total} · лучший: ${best}`, `Last score: ${last.score}/${last.total} · best: ${best}`) : pick('Әлі тапсырылған жоқ', 'Ещё не пройден', 'Not taken yet')}</span>
+          <span class="btn">${pick('Тестті бастау', 'Начать тест', 'Start the test')}</span></a>
+        <a class="ent-mode" href="#ent/dates" data-act="new-drill"><span class="ent-mode-icon">${ic('history')}</span><h2>${pick('Даталар тренажёры', 'Тренажёр дат', 'Dates trainer')}</h2>
+          <p>${pick(`Оқиға — жыл: ${DATES.length} негізгі дата. Әр раундта ${ROUND} карточка, алдымен әлі жатталмағандары.`, `Событие — год: ${DATES.length} ключевых дат. В раунде ${ROUND} карточек, сначала те, что ещё не выучены.`, `Event to year: ${DATES.length} key dates. ${ROUND} cards a round, the ones you haven't learned first.`)}</p>
+          <span class="ent-mode-stat">${pick(`Жатталды: ${learned} / ${DATES.length}`, `Выучено: ${learned} из ${DATES.length}`, `Learned: ${learned} of ${DATES.length}`)}</span>
+          <span class="ent-bar"><i style="width:${Math.round(learned / DATES.length * 100)}%"></i></span>
+          <span class="btn">${pick('Жаттығуды бастау', 'Начать тренировку', 'Start training')}</span></a>
+      </div>
+      ${results.length ? `<section class="ent-progress"><h2>${pick('Менің прогресім', 'Мой прогресс', 'My progress')}</h2>
+        <div class="ent-chart" role="img" aria-label="${esc(pick('Соңғы тесттердің нәтижелері', 'Результаты последних тестов', 'Recent test scores'))}">${results.slice(-10).map(r => `<span title="${r.score}/${r.total}"><i style="height:${Math.max(4, Math.round(r.score / r.total * 100))}%"></i><b>${r.score}</b></span>`).join('')}</div>
+        ${weak ? `<p>${pick('Көбірек қайталау керек:', 'Стоит повторить:', 'Worth revising:')} <strong>${esc(p(ERAS[weak[0]]))}</strong> (${Math.round(weak[1][0] / weak[1][1] * 100)}%)</p>` : ''}</section>` : ''}
+      <section class="ent-centers"><div><h2>${pick('ҰБТ-ға дайындайтын оқу орталықтарына', 'Для учебных центров подготовки к ЕНТ', 'For UNT tutoring centres')}</h2>
+        <p>${pick('Бұл режимді топпен қолдануға болады: оқушылар үйде жаттығады, ал сабақта қателерді бірге талдайсыз. Пилот — тегін.', 'Режим можно использовать с группой: ученики тренируются дома, а на занятии вы вместе разбираете ошибки. Пилот — бесплатно.', 'Use it with a group: students practise at home and you go through the mistakes together in class. The pilot is free.')}</p></div>
+        <div class="ent-centers-actions"><a class="outline-btn" href="#pricing">${pick('Тарифтер', 'Тарифы', 'Plans')}</a>${form ? `<a class="btn" href="${esc(form)}" target="_blank" rel="noopener noreferrer">${pick('Пилотқа өтінім', 'Заявка на пилот', 'Apply for a pilot')}</a>` : ''}</div></section>
+      <p class="ent-note">${pick('Сұрақтарды SANA History командасы мектеп бағдарламасы бойынша құрастырды. Бұл — ресми ҰТО тапсырмалары емес.', 'Вопросы составлены командой SANA History по школьной программе. Это не официальные задания НЦТ.', 'The questions were written by the SANA History team from the school curriculum. They are not official National Testing Centre tasks.')}</p>`;
+  }
+
+  function testView(ic) {
+    if (test.done) return testResults(ic);
+    const item = test.items[test.i], q = QUESTIONS[item.qi], chosen = test.answers[test.i], last = test.i === test.items.length - 1;
+    const answered = test.answers.filter(a => a !== undefined).length;
+    return `<div class="ent-test-head"><span>${pick(`Сұрақ ${test.i + 1} / ${test.items.length}`, `Вопрос ${test.i + 1} из ${test.items.length}`, `Question ${test.i + 1} of ${test.items.length}`)}</span>
+        <span class="ent-era">${esc(p(ERAS[q.era]))}</span><span class="ent-timer" id="ent-timer">${fmtTime(Math.round((Date.now() - test.start) / 1000))}</span></div>
+      <div class="ent-dots">${test.items.map((_, k) => `<button type="button" data-act="goto" data-k="${k}" class="${k === test.i ? 'current' : ''}${test.answers[k] !== undefined ? ' done' : ''}" aria-label="${k + 1}">${k + 1}</button>`).join('')}</div>
+      <fieldset class="ent-question"><legend>${esc(p(q.q))}</legend>
+        ${item.order.map((ai, k) => `<button type="button" class="ent-option${chosen === ai ? ' chosen' : ''}" data-act="answer" data-a="${ai}" aria-pressed="${chosen === ai}"><b>${LETTERS[k]}</b><span>${esc(p(q.a[ai]))}</span></button>`).join('')}</fieldset>
+      <div class="ent-nav">
+        <button type="button" class="outline-btn" data-act="prev" ${test.i ? '' : 'disabled'}>${pick('Артқа', 'Назад', 'Back')}</button>
+        ${last ? '' : `<button type="button" class="outline-btn" data-act="next">${pick('Келесі', 'Далее', 'Next')}</button>`}
+        <button type="button" class="btn" data-act="finish" ${answered ? '' : 'disabled'}>${pick(`Аяқтау (${answered}/${test.items.length})`, `Завершить (${answered}/${test.items.length})`, `Finish (${answered}/${test.items.length})`)}</button></div>`;
+  }
+
+  function testResults(ic) {
+    const score = test.answers.filter(a => a === 0).length, total = test.items.length;
+    const eras = {};
+    test.items.forEach((item, k) => { const era = QUESTIONS[item.qi].era; eras[era] ||= [0, 0]; eras[era][1]++; if (test.answers[k] === 0) eras[era][0]++; });
+    const wrong = test.items.map((item, k) => ({item, k})).filter(({k}) => test.answers[k] !== 0);
+    return `<section class="ent-score"><div class="ent-score-num"><strong>${score}</strong><span>/ ${total}</span></div>
+        <div><h2>${score >= 17 ? pick('Тамаша нәтиже!', 'Отличный результат!', 'Excellent!') : score >= 12 ? pick('Жақсы, бірақ қайталайтын тақырыптар бар', 'Хорошо, но есть что повторить', 'Good, with a few topics to revise') : pick('Қайталауды бастайық', 'Давай повторим', 'Time to revise')}</h2>
+        <p>${pick(`Уақыт: ${fmtTime(test.sec)}`, `Время: ${fmtTime(test.sec)}`, `Time: ${fmtTime(test.sec)}`)}</p></div></section>
+      <section class="ent-eras"><h2>${pick('Кезеңдер бойынша', 'По периодам', 'By period')}</h2>
+        ${Object.keys(ERAS).filter(era => eras[era]).map(era => { const [ok, n] = eras[era]; return `<div class="ent-era-row"><span>${esc(p(ERAS[era]))}</span><span class="ent-bar"><i class="${ok / n < .5 ? 'low' : ''}" style="width:${Math.round(ok / n * 100)}%"></i></span><b>${ok}/${n}</b></div>`; }).join('')}</section>
+      ${wrong.length ? `<section class="ent-review"><h2>${pick('Қателерді талдау', 'Разбор ошибок', 'Review of mistakes')}</h2>
+        ${wrong.map(({item, k}) => { const q = QUESTIONS[item.qi], a = test.answers[k]; return `<article><h3>${k + 1}. ${esc(p(q.q))}</h3>
+          ${a === undefined ? `<p class="ent-yours">${pick('Жауап берілмеді', 'Нет ответа', 'Not answered')}</p>` : `<p class="ent-yours">${pick('Сенің жауабың:', 'Твой ответ:', 'Your answer:')} ${esc(p(q.a[a]))}</p>`}
+          <p class="ent-right">${pick('Дұрыс жауап:', 'Верный ответ:', 'Correct answer:')} ${esc(p(q.a[0]))}</p><p class="ent-why">${esc(p(q.x))}</p></article>`; }).join('')}</section>`
+        : `<p class="ent-perfect">${pick('Бірде-бір қате жоқ!', 'Ни одной ошибки!', 'Not a single mistake!')}</p>`}
+      <div class="ent-nav"><button type="button" class="btn" data-act="new-test">${pick('Жаңа тест', 'Новый тест', 'New test')}</button><a class="outline-btn" href="#ent/dates" data-act="new-drill">${pick('Даталар тренажёры', 'Тренажёр дат', 'Dates trainer')}</a><a class="outline-btn" href="#ent">${pick('ҰБТ бетіне', 'К разделу ЕНТ', 'Back to UNT')}</a></div>`;
+  }
+
+  function drillView() {
+    if (drill.done) {
+      const ok = drill.picked.filter((y, k) => y === DATES[drill.cards[k].di].y).length, learned = learnedCount();
+      return `<section class="ent-score"><div class="ent-score-num"><strong>${ok}</strong><span>/ ${drill.cards.length}</span></div>
+          <div><h2>${pick('Раунд аяқталды', 'Раунд завершён', 'Round complete')}</h2><p>${pick(`Жатталды: ${learned} / ${DATES.length}`, `Выучено: ${learned} из ${DATES.length}`, `Learned: ${learned} of ${DATES.length}`)}</p>
+          <span class="ent-bar"><i style="width:${Math.round(learned / DATES.length * 100)}%"></i></span></div></section>
+        <ul class="ent-date-list">${drill.cards.map((c, k) => { const d = DATES[c.di], right = drill.picked[k] === d.y; return `<li class="${right ? 'ok' : 'bad'}"><b>${fmtYear(d.y)}</b> ${esc(p(d.e))}</li>`; }).join('')}</ul>
+        <div class="ent-nav"><button type="button" class="btn" data-act="new-drill">${pick('Келесі раунд', 'Следующий раунд', 'Next round')}</button><a class="outline-btn" href="#ent/test" data-act="new-test">${pick('Сынақ тест', 'Пробный тест', 'Mock test')}</a><a class="outline-btn" href="#ent">${pick('ҰБТ бетіне', 'К разделу ЕНТ', 'Back to UNT')}</a></div>`;
+    }
+    const card = drill.cards[drill.i], d = DATES[card.di], chosen = drill.picked[drill.i], shown = chosen !== undefined;
+    return `<div class="ent-test-head"><span>${pick(`Карточка ${drill.i + 1} / ${drill.cards.length}`, `Карточка ${drill.i + 1} из ${drill.cards.length}`, `Card ${drill.i + 1} of ${drill.cards.length}`)}</span><span class="ent-era">${esc(p(ERAS[d.era]))}</span></div>
+      <fieldset class="ent-question ent-card"><legend>${esc(p(d.e))}</legend><p class="ent-ask">${pick('Бұл қай жылы болды?', 'В каком году это произошло?', 'In which year did this happen?')}</p>
+        <div class="ent-years">${card.options.map(y => `<button type="button" class="ent-option${shown && y === d.y ? ' right' : ''}${shown && y === chosen && y !== d.y ? ' wrong' : ''}" data-act="year" data-y="${y}" ${shown ? 'disabled' : ''}>${fmtYear(y)}</button>`).join('')}</div>
+        ${shown ? `<p class="ent-feedback ${chosen === d.y ? 'ok' : 'bad'}" role="status">${chosen === d.y ? pick('Дұрыс!', 'Верно!', 'Correct!') : pick(`Дұрыс жауап: ${fmtYear(d.y)}`, `Верный ответ: ${fmtYear(d.y)}`, `Correct answer: ${fmtYear(d.y)}`)}</p>` : ''}</fieldset>
+      <div class="ent-nav">${shown ? `<button type="button" class="btn" data-act="drill-next">${drill.i === drill.cards.length - 1 ? pick('Нәтиже', 'Результат', 'Results') : pick('Келесі', 'Далее', 'Next')}</button>` : ''}</div>`;
+  }
+
+  /* ---------- page ---------- */
+  let ctxRef = null, view = '';
+  function paint() {
+    const {ic, crumbs} = ctxRef, main = document.getElementById('main');
+    const title = pick('ҰБТ: Қазақстан тарихы', 'ЕНТ: История Казахстана', 'UNT: History of Kazakhstan');
+    const sub = view === 'test' ? pick('Сынақ тест', 'Пробный тест', 'Mock test') : view === 'dates' ? pick('Даталар тренажёры', 'Тренажёр дат', 'Dates trainer') : '';
+    const body = view === 'test' ? testView(ic) : view === 'dates' ? drillView() : home(ic);
+    main.innerHTML = `<div class="shell inner ent-page ent-${view || 'home'}" data-i18n-skip>${crumbs(sub ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [sub]] : [[pick('Жаттығу', 'Практика', 'Practice'), '#practice'], [pick('ҰБТ', 'ЕНТ', 'UNT')]])}
+      <div class="eyebrow">${ic('award')} ${pick('ҰБТ · міндетті пән', 'ЕНТ · обязательный предмет', 'UNT · compulsory subject')}</div>
+      <h1 class="page-title">${sub ? esc(sub) : title}</h1>${body}</div>`;
+    main.querySelector('.ent-page').addEventListener('click', onClick);
+    clearInterval(timer);
+    if (view === 'test' && !test.done) timer = setInterval(() => { const el = document.getElementById('ent-timer'); if (!el) return clearInterval(timer); el.textContent = fmtTime(Math.round((Date.now() - test.start) / 1000)); }, 1000);
+    return title;
+  }
+  function go(hash) { if (location.hash === hash) paint(); else location.hash = hash; }
+  function onClick(e) {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.dataset.act;
+    if (act === 'new-test') { e.preventDefault(); test = newTest(); go('#ent/test'); return; }
+    if (act === 'new-drill') { e.preventDefault(); drill = newDrill(); go('#ent/dates'); return; }
+    if (act === 'answer') { test.answers[test.i] = +el.dataset.a; if (test.i < test.items.length - 1) test.i++; }
+    else if (act === 'goto') test.i = +el.dataset.k;
+    else if (act === 'prev') test.i = Math.max(0, test.i - 1);
+    else if (act === 'next') test.i = Math.min(test.items.length - 1, test.i + 1);
+    else if (act === 'finish') {
+      const left = test.items.length - test.answers.filter(a => a !== undefined).length;
+      if (left && !confirm(pick(`${left} сұраққа жауап берілмеді. Тестті аяқтау керек пе?`, `Без ответа осталось вопросов: ${left}. Завершить тест?`, `${left} questions are unanswered. Finish the test?`))) return;
+      finishTest(); scrollTo(0, 0);
+    } else if (act === 'year') {
+      const y = +el.dataset.y, d = DATES[drill.cards[drill.i].di], m = load(DATES_KEY, {});
+      drill.picked[drill.i] = y; m[d.id] = y === d.y ? Math.min(3, (m[d.id] || 0) + 1) : 0; save(DATES_KEY, m);
+    } else if (act === 'drill-next') { if (drill.i < drill.cards.length - 1) drill.i++; else drill.done = true; }
+    else return;
+    paint();
+    main().querySelector('.ent-option.chosen, .ent-option:not([disabled]), [data-act="drill-next"]')?.focus({preventScroll: true});
+  }
+  const main = () => document.getElementById('main');
+
+  function render(id, ctx) {
+    ctxRef = ctx; view = id === 'test' || id === 'dates' ? id : '';
+    if (view === 'test' && !test) test = newTest();
+    if (view === 'dates' && !drill) drill = newDrill();
+    return {title: paint(), dispose: () => clearInterval(timer)};
+  }
+  P.register('ent', {nav: 'ent', render});
+  window.SANA_ENT = {newTest, newDrill, TEST_SIZE};
+})();

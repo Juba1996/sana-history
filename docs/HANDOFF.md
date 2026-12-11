@@ -22,8 +22,16 @@ Read this first in a new session. The project is a hackathon entry; the defense 
 - About page extras (`about-extra.js`): target audience, survey results (35 students, December 2026,
   link to the Google Form), "how the project lives", and `TEAM` (**still empty: waiting for names and roles**,
   format `{name, role:[kk,ru,en], photo?, link?}`).
-- Plans page `#pricing` (`pricing.js`): Student free; Plus 990 ₸/month (soon);
-  School 1 000 ₸ per student per year (pilot free); Museum & tourism by agreement.
+- UNT mode `#ent` (`ent.js`, `ent-data.js`, `ent.css`, nav item «ҰБТ»): a 20-question mock test of the
+  compulsory History of Kazakhstan block with a review of mistakes and results by period, and a trainer
+  for 55 key dates. 48 questions written by the team (not official НЦТ tasks). Results in localStorage
+  `sana-ent-results` / `sana-ent-dates`, synced with Google sign-in.
+- Plans page `#pricing` (`pricing.js`): Student free (UNT mode included); Plus 990 ₸/month (soon);
+  UNT tutoring centre 500 ₸ per student a month (pilot free); School 1 000 ₸ per student per year
+  (pilot free); Museum & tourism by agreement.
+- Business model: UNT tutoring centres are the first paying segment (History of Kazakhstan is compulsory
+  for 210k+ applicants a year; centres decide fast; results measurable). Negotiations with one centre
+  are under way; the goal is a letter of intent and a one-month free pilot with before/after scores.
   Requests go to a Google Form (`LEAD_FORM_URL`). Paid plans are not switched on.
 - Google sign-in and progress sync: `auth.js`, `auth-callback.html`, `server/accounts.mjs`
   (KV binding `ACCOUNTS`, var `GOOGLE_CLIENT_ID` in `wrangler.jsonc` env `site`). Setup notes in

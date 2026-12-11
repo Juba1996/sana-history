@@ -16,3 +16,5 @@
 .pricing-note{color:var(--dim);font-size:.88rem;margin-top:16px}
 .about-plans-link{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .plan-price-text strong{font-size:1.45rem;line-height:1.25}
+.plan-try{align-self:flex-start}.plan .plan-cta+.plan-try{margin-top:-4px}
+.pricing-unt{border-color:#685b40;background:linear-gradient(120deg,#22261f,#0f1d22 70%)}
