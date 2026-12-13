@@ -94,6 +94,7 @@
     if (dirty) await push();
     try { await fetch('/api/auth/session', {method: 'DELETE', cache: 'no-store'}); } catch {}
     state.user = null; rawRemove.call(store, META); setSync('idle');
+    dispatchEvent(new CustomEvent('sana:authchange'));
   }
 
   const SYNC_TEXT = {
@@ -126,6 +127,6 @@
     mount();
     if (state.user) firstSync();
   }
-  window.SANA_AUTH = {mount, signIn, signOut, get user() { return state.user; }};
-  start();
+  const ready = start();
+  window.SANA_AUTH = {mount, signIn, signOut, ready, get user() { return state.user; }, get enabled() { return state.enabled; }};
 })();

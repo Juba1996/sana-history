@@ -95,17 +95,63 @@
       }
     }
   }
+  const tr=(kk,ru,en)=>window.SANA_I18N?.pick(kk,ru,en)||kk;
+  /* Main menu in groups: what belongs together sits under one button, so the top row stays short. */
+  const navGroups=()=>[
+    {id:'home',icon:'compass',label:tr('Басты бет','Главная','Home'),href:'#home',match:['home','about']},
+    {id:'learn',icon:'book',label:tr('Оқу','Учёба','Learn'),match:['path','practice','ent'],items:[
+      ['#path/'+preferredTrack().id,'map',tr('Оқу жолы','Путь обучения','Learning path'),tr('Деңгейлер, сабақтар және сынақтар','Уровни, уроки и проверки','Levels, lessons and checkpoints')],
+      ['#practice','compass',tr('Жаттығу алаңы','Тренировка','Practice'),tr('ЖИ ең әлсіз дағдыңды ұсынады','ИИ подбирает самый слабый навык','AI picks your weakest skill')],
+      ['#ent','scroll',tr('ҰБТ-ға дайындық','Подготовка к ЕНТ','UNT preparation'),tr('Сынақ тест және қателер дәптері','Пробный тест и тетрадь ошибок','Mock test and mistake notebook')]]},
+    {id:'library',icon:'collection',label:tr('Кітапхана','Библиотека','Library'),match:['people','maps','videos','comics','library'],items:[
+      ['#home/catalog','history',tr('Атлас бөлімдері','Разделы атласа','Atlas sections'),tr('Тарих, салт-дәстүр, музыка, тіл…','История, традиции, музыка, язык…','History, traditions, music, language…')],
+      ['#people','people',tr('Тұлғалар','Личности','Figures'),tr('100 тұлғаның өмірбаяны','Биографии 100 личностей','Biographies of 100 figures')],
+      ['#maps','map',tr('Карталар','Карты','Maps'),tr('141 тарихи карта мен сызба','141 историческая карта и схема','141 historical maps and diagrams')],
+      ['#timeline','scroll',tr('Уақыт таспасы','Лента времени','Timeline'),tr('Оқиғалар мен тұлғалар бір шкалада','События и личности на одной шкале','Events and figures on one scale')],
+      ['#videos','spark',tr('Бейнелер','Видео','Videos'),tr('Тарих туралы бейнесабақтар','Видеоуроки по истории','History video lessons')],
+      ['#comics','book',tr('Комикстер','Комиксы','Comics'),tr('Тарих суреттер арқылы','История в картинках','History in pictures')]]},
+    {id:'games',icon:'award',label:window.SANA_GAME_HALL.title(),href:'#games',match:['games']},
+    {id:'worlds',icon:'architecture',label:tr('3D әлемдер','3D-миры','3D worlds'),href:'#worlds',match:['worlds']},
+    {id:'ask',icon:'spark',label:tr('ЖИ-сұхбат','ИИ-беседа','AI chat'),href:'#ask',match:['ask']}
+  ];
+  function closeNav(except){document.querySelectorAll('#mast .nav-group').forEach(g=>{if(g===except)return;const b=g.querySelector('.nav-btn'),m=g.querySelector('.nav-menu');if(b&&m&&!m.hidden){m.hidden=true;b.setAttribute('aria-expanded','false');}});}
+  function placeNav(group){
+    const b=group.querySelector('.nav-btn'),m=group.querySelector('.nav-menu'),r=b.getBoundingClientRect();
+    const w=Math.min(320,innerWidth-24);m.style.width=w+'px';
+    m.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';m.style.top=(r.bottom+8)+'px';
+  }
+  function openNav(group,open=true){
+    closeNav(group);closeMenu();
+    const b=group.querySelector('.nav-btn'),m=group.querySelector('.nav-menu');
+    m.hidden=!open;b.setAttribute('aria-expanded',String(open));
+    if(open)placeNav(group);
+  }
   function header(active){
-    const links=[['home','Басты бет','compass'],['path','Оқу жолы','map'],['practice','Жаттығу','compass'],['ent','ҰБТ','scroll'],['games',window.SANA_GAME_HALL.title(),'award'],['worlds','3D әлемдер','architecture'],['people','Тұлғалар','people'],['maps','Карталар','map'],['ask','Сұхбат','spark'],['comics','Комикстер','book'],['videos','Бейнелер','spark'],['collection','Жинақ','collection'],['workshop','Шеберхана','workshop']];
-    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav" aria-label="Негізгі мәзір">${links.map(([id,text,icon])=>`<a href="#${id==='path'?'path/'+preferredTrack().id:id}" ${active===id?'class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`).join('')}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#pricing">Тарифтер</a><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
-    el('user-button').onclick=()=>{const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
+    const groups=navGroups();
+    const link=(href,icon,text,cls)=>`<a href="${href}" ${cls?'class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`;
+    const navHtml=groups.map(g=>{
+      const on=g.match.includes(active);
+      if(!g.items)return `<span class="nav-group" data-nav="${g.id}">${link(g.href,g.icon,g.label,on)}</span>`;
+      return `<span class="nav-group" data-nav="${g.id}"><button type="button" class="nav-btn${on?' active':''}" aria-expanded="false" aria-controls="nav-${g.id}" ${on?'aria-current="page"':''}>${ic(g.icon)}${g.label}${ic('down')}</button><span class="nav-menu" id="nav-${g.id}" hidden>${g.items.map(([href,icon,title,note])=>`<a href="${href}" class="nav-item"><span class="nav-item-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`).join('')}</span></span>`;
+    }).join('');
+    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a><a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
+    el('user-button').onclick=()=>{closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
+    el('mast').querySelector('.user-menu-guide').onclick=()=>{closeMenu();window.SANA_ONBOARD?.tour();};
+    el('mast').querySelectorAll('.nav-group').forEach(g=>{
+      const b=g.querySelector('.nav-btn');if(!b)return;
+      b.onclick=()=>openNav(g,g.querySelector('.nav-menu').hidden);
+      g.querySelector('.nav-menu').addEventListener('click',e=>{if(e.target.closest('a'))closeNav();});
+    });
+    el('mast').querySelector('.nav').addEventListener('scroll',()=>closeNav(),{passive:true});
     updateUser();
     window.SANA_AUTH?.mount();
   }
+  window.SANA_NAV={open:id=>{const g=document.querySelector(`#mast .nav-group[data-nav="${id}"]`);if(g&&g.querySelector('.nav-menu'))openNav(g,true);},close:()=>closeNav(),place:()=>document.querySelectorAll('#mast .nav-group').forEach(g=>{const m=g.querySelector('.nav-menu');if(m&&!m.hidden)placeNav(g);})};
+  addEventListener('resize',()=>window.SANA_NAV.place());
   function closeMenu(){if(el('user-menu')&&!el('user-menu').hidden){el('user-menu').hidden=true;el('user-button').setAttribute('aria-expanded','false');}}
-  document.addEventListener('click',e=>{if(!e.target.closest('.user-wrap'))closeMenu();const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
+  document.addEventListener('click',e=>{if(!e.target.closest('.user-wrap'))closeMenu();if(!e.composedPath().some(n=>n.classList?.contains('nav-group')||n.classList?.contains('ob-tour')))closeNav();const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
   document.addEventListener('submit',e=>{const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&el('user-menu')&&!el('user-menu').hidden){closeMenu();el('user-button').focus();}});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=document.querySelector('#mast .nav-menu:not([hidden])');if(open){closeNav();open.parentElement.querySelector('.nav-btn').focus();return;}if(el('user-menu')&&!el('user-menu').hidden){closeMenu();el('user-button').focus();}});
   el('foot').innerHTML=`<div class="shell foot-inner"><a class="foot-brand" href="#home"><img src="assets/mark.svg" alt="">SANA History</a><a class="foot-project" href="#about">Жоба және дереккөздер</a><a class="foot-project" href="#pricing">Тарифтер</a><span class="foot-note">${ic('map')} Қазақстан тарихы мен мәдениетінің атласы</span></div>`;
   const slides=[
     {art:'auyl-panorama',title:'Ұлы даланың',em:'мұрасы',copy:'Киіз үйдің керегесінен қала қамалына дейін: Қазақстан тарихы мен мәдениетін сабақтар, тұлғалар және ойындар арқылы таны.',action:'Оқуды бастау',href:'#path/history'},
@@ -127,7 +173,17 @@
     const track=preferredTrack(),unit=track.units[course.currentIndex(track,state)];
     const examReady=!state.passedUnits.includes(unit.id)&&unit.lessons.every(done);
     const featureTarget=examReady?'#checkpoint/'+track.id+'/'+unit.id:lessonUrl(next);
-    el('main').innerHTML=`<div class="shell home"><section class="hero" id="hero" aria-label="Атластағы тақырыптар"></section>${journey.homeCards(context())}<div class="home-atlas with-sound with-maps"><a href="#maps" class="atlas-home-link"><span class="atlas-home-icon">${ic('map')}</span><span><strong>Тарихи карталар</strong><small>141 карта мен сызбаны дәуір бойынша қара</small></span></a><a href="#people/all" class="atlas-home-link"><span class="atlas-home-icon">${ic('people')}</span><span><strong>100 тұлға</strong><small>Томиристен бүгінгі чемпиондарға дейін</small></span></a><a href="#game" class="atlas-home-link"><span class="atlas-home-icon">${ic('collection')}</span><span><strong>Тұлғаны таны</strong><small>Тарихи бейнесі бар 70 тұлғадан 10 жұп</small></span></a><a href="#sound" class="atlas-home-link"><span class="atlas-home-icon">${ic('music')}</span><span><strong>Дала әуендері</strong><small>Аспапты немесе күйді тыңдап тап</small></span></a></div>${window.TARIH_PRACTICE.homeLink(context())}${window.TARIH_ASK.homeLink(context())}${window.TARIH_PLAY.homeBlock(context())}<section class="catalog" id="catalog" aria-labelledby="catalog-title"><div class="section-head"><div><div class="eyebrow">${ic('map')}Кітапхана</div><div class="section-title-row"><h2 id="catalog-title" tabindex="-1">Атлас бөлімдері</h2><span class="count-chip">8</span></div></div><div class="rail-control"><span class="rail-count" id="rail-count"></span><button class="round" id="rail-prev" aria-label="Алдыңғы бөлімдер">${ic('left')}</button><button class="round" id="rail-next" aria-label="Келесі бөлімдер">${ic('right')}</button></div></div><div class="category-rail" id="rail" aria-label="Бөлімдер" tabindex="0">${keys.map(id=>categoryCard(category(id))).join('')}</div></section><div class="home-lower"><article class="feature"><img alt="" loading="lazy" src="${artFor(cats.find(c=>c.lessons.includes(next)),next)}"><div><div class="eyebrow">${ic('bookmark')}${state.completed.length?'Оқу бағытың':'Алғашқы кітап'}</div><h2>${examReady?esc(unit.name):esc(next.title)}</h2><p>${examReady?'Деңгей сынағы':esc(next.period)}</p><a class="text-link" href="${featureTarget}">${examReady?'Сынақтан өту':review?'Сабақты қайталау':state.completed.length?'Оқуды жалғастыру':'Кітапты ашу'} ${ic('book')}</a></div></article><article class="diary"><div class="eyebrow">${ic('diamond')}Оқушы күнделігі</div><h2>Оқу нәтижелерің</h2><p>Аяқталған сабақтар: ${state.completed.length}/${total}</p><div class="bar"><span style="width:${100*state.completed.length/total}%"></span></div><a class="text-link" href="#collection">Менің жинағым ${ic('collection')}</a></article></div></div>`;
+    const head=(icon,eyebrow,title,extra='')=>`<div class="section-head"><div><div class="eyebrow" data-i18n-skip>${ic(icon)}${eyebrow}</div><div class="section-title-row"><h2 data-i18n-skip>${title}</h2></div></div>${extra}</div>`;
+    const homeLink=(href,icon,title,note)=>`<a href="${href}" class="atlas-home-link"><span class="atlas-home-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`;
+    const entStrip=`<a href="#ent" class="lab-strip ent-strip" data-i18n-skip><span class="lab-strip-icon">${ic('scroll')}</span><span><strong>${tr('ҰБТ-ға дайындық','Подготовка к ЕНТ','UNT preparation')}</strong><small>${tr('Дәуірлер бойынша 20 сұрақтық сынақ тест, әр қатенің түсіндірмесі және қателер дәптері.','Пробный тест из 20 вопросов по эпохам, разбор каждой ошибки и тетрадь ошибок.','A 20-question mock test across the periods, an explanation for every mistake and a mistake notebook.')}</small></span><span class="lab-strip-action">${tr('Тестті бастау','Начать тест','Start the test')} ${ic('right')}</span></a>`;
+    el('main').innerHTML=`<div class="shell home"><section class="hero" id="hero" aria-label="Атластағы тақырыптар"></section>
+      <div class="home-group home-learn">${journey.homeCards(context())}<div class="home-lower"><article class="feature"><img alt="" loading="lazy" src="${artFor(cats.find(c=>c.lessons.includes(next)),next)}"><div><div class="eyebrow">${ic('bookmark')}${state.completed.length?'Оқу бағытың':'Алғашқы кітап'}</div><h2>${examReady?esc(unit.name):esc(next.title)}</h2><p>${examReady?'Деңгей сынағы':esc(next.period)}</p><a class="text-link" href="${featureTarget}">${examReady?'Сынақтан өту':review?'Сабақты қайталау':state.completed.length?'Оқуды жалғастыру':'Кітапты ашу'} ${ic('book')}</a></div></article><article class="diary"><div class="eyebrow">${ic('diamond')}Оқушы күнделігі</div><h2>Оқу нәтижелерің</h2><p>Аяқталған сабақтар: ${state.completed.length}/${total}</p><div class="bar"><span style="width:${100*state.completed.length/total}%"></span></div><a class="text-link" href="#collection">Менің жинағым ${ic('collection')}</a></article></div></div>
+      <section class="home-group home-train" aria-labelledby="home-train-title">${head('compass',tr('Жаттығу','Тренировка','Practice'),`<span id="home-train-title">${tr('Жаттығу және ҰБТ','Тренировка и ЕНТ','Practice and the UNT')}</span>`)}${window.TARIH_PRACTICE.homeLink(context())}${entStrip}</section>
+      <section class="catalog home-group" id="catalog" aria-labelledby="catalog-title"><div class="section-head"><div><div class="eyebrow">${ic('map')}Кітапхана</div><div class="section-title-row"><h2 id="catalog-title" tabindex="-1">Атлас бөлімдері</h2><span class="count-chip">8</span></div></div><div class="rail-control"><span class="rail-count" id="rail-count"></span><button class="round" id="rail-prev" aria-label="Алдыңғы бөлімдер">${ic('left')}</button><button class="round" id="rail-next" aria-label="Келесі бөлімдер">${ic('right')}</button></div></div><div class="category-rail" id="rail" aria-label="Бөлімдер" tabindex="0">${keys.map(id=>categoryCard(category(id))).join('')}</div><div class="home-atlas home-library">${homeLink('#maps','map','Тарихи карталар','141 карта мен сызбаны дәуір бойынша қара')}${homeLink('#people/all','people','100 тұлға','Томиристен бүгінгі чемпиондарға дейін')}</div></section>
+      <section class="home-group home-play">${window.TARIH_PLAY.homeBlock(context())}<div class="home-atlas home-play-links">${homeLink('#game','collection','Тұлғаны таны','Тарихи бейнесі бар 70 тұлғадан 10 жұп')}${homeLink('#sound','music','Дала әуендері','Аспапты немесе күйді тыңдап тап')}</div></section>
+      <section class="home-group home-explore" aria-labelledby="home-explore-title">${head('architecture',tr('3D және ЖИ','3D и ИИ','3D and AI'),`<span id="home-explore-title">${tr('Тарихты көзбен көр, тұлғадан сұра','Увидь историю и спроси героя','See history, ask its figures')}</span>`)}<div class="home-explore-slot"></div>${window.TARIH_ASK.homeLink(context())}</section></div>`;
+    {const play=el('main').querySelector('.home-play'),banner=play.querySelector('.w3-banner');if(banner)el('main').querySelector('.home-explore-slot').replaceWith(banner);else el('main').querySelector('.home-explore-slot').remove();
+     const daily=play.querySelector('#pl-daily');if(daily)play.append(daily);}
     showHero();window.TARIH_PLAY.mountHome(context());
     const rail=el('rail');
     const gap=()=>rail.children[1].offsetLeft-rail.children[0].offsetLeft;
@@ -316,12 +372,13 @@
     else if(view==='ask'){header('ask');title=window.TARIH_ASK.render(id,context());dispose=window.TARIH_INTERVIEW.dispose;}
     else if(view==='maps'){header('maps');dispose=window.TARIH_MAP_LIBRARY.render(context(),id);title='Тарихи карталар';}
     else if(view==='about'){header('about');window.TARIH_PRACTICE.about(context());title='Жоба және дереккөздер';}
-    else if(view==='section'&&c){header(c.id==='people'?'people':'home');library(c,stage);title=c.name;}
+    else if(view==='section'&&c){header(c.id==='people'?'people':'library');library(c,stage);title=c.name;}
     else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header(c.id==='people'?'people':'path');lesson(c,l);title=l.title;}
     else if(view==='collection'||view==='workshop'){header(view);el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';dispose=window.renderRewards(el('rewards-root'),state,save,view,id,context());title=view==='workshop'?'Шеберхана':'Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header(['battle','territory','chess','forks'].includes(view)?'games':def.nav||'practice');const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
-    else{header('home');home();}
+    else{header(view==='home'&&id==='catalog'?'library':'home');home();}
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});
+    if(view==='home'&&id==='catalog')requestAnimationFrame(()=>el('catalog')?.scrollIntoView({block:'start',behavior:'instant'}));
   }
   window.addEventListener('hashchange',()=>{render();el('main').focus({preventScroll:true});});
   window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
