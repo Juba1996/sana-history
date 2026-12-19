@@ -476,7 +476,7 @@
   window.addEventListener('sana:coinswelcomed',()=>{state=readState();state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
   window.addEventListener('sana:authchange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
-  window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();render(false);}});
+  window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();if(location.hash.startsWith('#slides/'))updateUser();else render(false);}}); // a show keeps its slide
   render();
 })();
 

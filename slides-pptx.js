@@ -19,22 +19,24 @@
     return lib;
   }
   const jpegs = new Map();
-  /* an asset picture as a JPEG data URL, at most 1600 px wide */
-  function jpeg(src) {
-    if (!jpegs.has(src)) jpegs.set(src, new Promise((resolve, reject) => {
+  /* an asset picture as a JPEG data URL, cut from the middle to the frame's shape (width / height), at most 1600 px wide */
+  function jpeg(src, ratio) {
+    const key = src + '|' + ratio;
+    if (!jpegs.has(key)) jpegs.set(key, new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        const k = Math.min(1, 1600 / img.naturalWidth), c = document.createElement('canvas');
-        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        const sw = Math.min(iw, ih * ratio), sh = sw / ratio, out = Math.min(1600, sw), c = document.createElement('canvas');
+        c.width = Math.round(out); c.height = Math.round(out / ratio);
         const g = c.getContext('2d');
         g.fillStyle = '#0d171d'; g.fillRect(0, 0, c.width, c.height);
-        g.drawImage(img, 0, 0, c.width, c.height);
+        g.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, c.width, c.height);
         resolve({data: c.toDataURL('image/jpeg', 0.85), w: c.width, h: c.height});
       };
-      img.onerror = () => { jpegs.delete(src); reject(new Error('image ' + src)); };
+      img.onerror = () => { jpegs.delete(key); reject(new Error('image ' + src)); };
       img.src = src;
     }));
-    return jpegs.get(src);
+    return jpegs.get(key);
   }
 
   const C = {bg: '0D171D', ink: 'F7F1E5', muted: 'C9D1CF', gold: 'E6B767', panel: '302E25'};
@@ -53,8 +55,8 @@
       s.background = {color: C.bg};
       if (sl.kind === 'title') {
         if (sl.image) {
-          const pic = await jpeg(sl.image);
-          s.addImage({data: pic.data, x: 0, y: 0, w: W, h: H, sizing: {type: 'cover', w: W, h: H}, transparency: 45});
+          const pic = await jpeg(sl.image, W / H);
+          s.addImage({data: pic.data, x: 0, y: 0, w: W, h: H, transparency: 45});
         }
         s.addShape('rect', {x: 0, y: 0, w: W * 0.72, h: H, fill: {color: C.bg, transparency: 25}, line: {type: 'none'}});
         s.addText(sl.title, {x: X, y: 3.6, w: 8.2, h: 2, fontFace: SERIF, fontSize: 40, bold: true, color: C.ink, valign: 'bottom'});
@@ -70,8 +72,8 @@
         head(s, sl.title);
         const n = sl.people.length, size = 2.6, gap = 1.0, left = (W - n * size - (n - 1) * gap) / 2;
         for (const [i, p] of sl.people.entries()) {
-          const x = left + i * (size + gap), pic = await jpeg(p.image);
-          s.addImage({data: pic.data, x, y: 2.0, w: size, h: size, sizing: {type: 'cover', w: size, h: size}, rounding: true});
+          const x = left + i * (size + gap), pic = await jpeg(p.image, 1);
+          s.addImage({data: pic.data, x, y: 2.0, w: size, h: size, rounding: true});
           s.addText(p.name, {x: x - 0.5, y: 4.8, w: size + 1, h: 0.8, fontFace: SERIF, fontSize: 20, bold: true, color: C.ink, align: 'center', valign: 'top'});
         }
       } else if (sl.kind === 'terms') {

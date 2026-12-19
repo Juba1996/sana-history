@@ -74,6 +74,16 @@ test('teacher slides as a PowerPoint file', {skip: !chromium && 'playwright is n
     return {name: file.suggestedFilename(), zip: unzip(fs.readFileSync(await file.path()))};
   }
   const slideFiles = zip => [...zip.keys()].filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+  /* width and height of a JPEG, from its SOF marker */
+  function jpegSize(b) {
+    for (let i = 2; i < b.length - 9;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xc3) return {w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5)};
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+    return null;
+  }
 
   let made;
   await t.test('the library loads only on download', async () => {
@@ -100,6 +110,23 @@ test('teacher slides as a PowerPoint file', {skip: !chromium && 'playwright is n
     const media = [...made.zip.keys()].filter(n => n.startsWith('ppt/media/') && !n.endsWith('/'));
     assert.ok(media.length >= 1);
     for (const m of media) assert.match(m, /\.jpe?g$/, m);
+  });
+
+  await t.test('pictures keep their shape in the file', async () => {
+    const {zip} = made;
+    let seen = 0;
+    for (const n of slideFiles(zip)) {
+      const xml = zip.get(n).toString(), rels = zip.get(n.replace('slides/', 'slides/_rels/') + '.rels').toString();
+      for (const [pic] of xml.matchAll(/<p:pic>[\s\S]*?<\/p:pic>/g)) {
+        const id = pic.match(/r:embed="([^"]+)"/)[1], [, cx, cy] = pic.match(/<a:ext cx="(\d+)" cy="(\d+)"/);
+        const target = rels.match(new RegExp(`Id="${id}"[^>]*Target="([^"]+)"`))[1].replace('../', 'ppt/');
+        const size = jpegSize(zip.get(target)), crop = pic.match(/<a:srcRect l="(-?\d+)" t="(-?\d+)" r="(-?\d+)" b="(-?\d+)"/)?.slice(1).map(Number) || [0, 0, 0, 0];
+        const shown = (size.w * (1 - (crop[0] + crop[2]) / 100000)) / (size.h * (1 - (crop[1] + crop[3]) / 100000));
+        assert.ok(Math.abs(shown / (cx / cy) - 1) < 0.03, `${n}: picture ${shown.toFixed(2)} in a frame ${(cx / cy).toFixed(2)}`);
+        seen++;
+      }
+    }
+    assert.ok(seen >= 2, 'pictures checked: ' + seen);
   });
 
   await t.test('text fits in the file', async () => {

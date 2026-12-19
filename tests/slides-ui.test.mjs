@@ -128,6 +128,28 @@ test('teacher slides in the browser', {skip: !chromium && 'playwright is not ins
     await page.close();
   });
 
+  await t.test('the language menu on the show changes the show, not back', async () => {
+    const {page, errors} = await open('#slides/saka-issyk/kk');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.evaluate(() => window.SANA_I18N.setLang('ru'));
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => window.SANA_I18N.lang), 'ru');
+    assert.equal(await page.evaluate(() => location.hash), '#slides/saka-issyk/ru');
+    assert.match(await count(page), /^3 \//);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('progress saved in another tab keeps the slide', async () => {
+    const {page} = await open('#slides/saka-issyk/kk');
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', {key: 'tarih-atlas-v1'})));
+    await page.waitForTimeout(800);
+    assert.match(await count(page), /^5 \//);
+    await page.close();
+  });
+
   await t.test('leaving the show stops the keys', async () => {
     const {page, errors} = await open('#slides/saka-issyk/kk');
     await page.evaluate(() => { location.hash = '#home'; });

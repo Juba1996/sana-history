@@ -57,6 +57,7 @@
       <div class="slide-body">${body}</div><span class="slide-brand">SANA History</span></article>`;
   }
 
+  let left = null; // the show just closed ({ids, lang, at, t}), so a re-render or a language change goes on from the same slide
   function render() {
     const main = document.getElementById('main');
     const [, idPart = '', langPart] = location.hash.slice(1).split('/');
@@ -71,9 +72,17 @@
     const listen = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanup.push(() => target.removeEventListener(type, fn, opts)); };
 
     if (window.SANA_I18N && lang !== window.SANA_I18N.lang) {
+      if (left?.ids === ids.join(',') && left.lang === lang && Date.now() - left.t < 1000) {
+        // the site language was changed while this show was open: the show follows it, at the same slide
+        left.t = Date.now();
+        location.replace('#slides/' + ids.join(',') + '/' + window.SANA_I18N.lang);
+        return {title, dispose: () => { alive = false; }};
+      }
       setTimeout(() => { if (alive) window.SANA_I18N.setLang(lang); }, 0); // the site re-renders this page in that language
       return {title, dispose: () => { alive = false; }};
     }
+    const resume = left?.ids === ids.join(',') && Date.now() - left.t < 1000 ? left.at : 0;
+    left = null;
     const message = html => { page.innerHTML = `<div class="shell inner slides-note">${html}<p><a class="outline-btn" href="${back}">${pick('Артқа', 'Назад', 'Back')}</a></p></div>`; };
     (async () => {
       await window.SANA_AUTH?.ready;
@@ -93,7 +102,7 @@
         <div class="slides-stage" tabindex="-1"></div><p class="slides-hint">${pick('← → пернелері, басу немесе саусақпен сырғыту', 'Клавиши ← →, нажатие или свайп', 'Keys ← →, a click or a swipe')}</p><p class="slides-status" role="status"></p>`;
       const stage = page.querySelector('.slides-stage');
       const show = n => { at = Math.max(0, Math.min(slides.length - 1, n)); draw(slides[at], stage); page.querySelector('.slide-count').textContent = `${at + 1} / ${slides.length}`; };
-      show(0);
+      show(resume);
       listen(document, 'keydown', e => {
         if (e.target.closest?.('input,select,textarea')) return;
         if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(at + 1); }
@@ -110,7 +119,7 @@
       stage.focus({preventScroll: true});
       if (window.SANA_SLIDES_PPTX?.wanted(location.hash)) page.querySelector('#slides-download').click(); // opened from the teacher block to make a file
     })();
-    return {title, dispose: () => { alive = false; cleanup.forEach(f => f()); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }};
+    return {title, dispose: () => { alive = false; if (slides.length) left = {ids: ids.join(','), lang, at, t: Date.now()}; cleanup.forEach(f => f()); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }};
   }
 
   P.register('slides', {nav: 'path', render});
