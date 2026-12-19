@@ -62,7 +62,13 @@
     return {...old,atlasLearned,skillHistory:window.TARIH_TUTOR.sanitize(old.skillHistory),passedUnits,exerciseSteps,completed:[...new Set((Array.isArray(old.completed)?old.completed:[]).filter(id=>all.some(l=>l.id===id)))],mats:Object.fromEntries(Object.keys(materials).map(id=>[id,Math.max(0,Math.floor(Number(old.mats?.[id])||0))])),crafted:old.crafted||{},puzzlePlaced:Array.isArray(old.puzzlePlaced)?old.puzzlePlaced:[]};
   }
   let state=readState();
-  function save(){try{localStorage.setItem(storeKey,JSON.stringify(state));}catch{el('announce').textContent='Браузер нәтижені сақтай алмады. Осы бетті жапқанша оқуды жалғастыра аласың.';}updateUser();}
+  /* Sana-coins: a lesson or unit that becomes finished is claimed once; the server (or the guest wallet) decides how much */
+  const coinSeen={lesson:new Set(state.completed),unit:new Set(state.passedUnits)};
+  function claimCoins(){
+    for(const [reason,list] of [['lesson',state.completed],['unit',state.passedUnits]])
+      for(const id of list) if(!coinSeen[reason].has(id)){coinSeen[reason].add(id);window.SANA_COINS?.earn(reason,id);}
+  }
+  function save(){claimCoins();try{localStorage.setItem(storeKey,JSON.stringify(state));}catch{el('announce').textContent='Браузер нәтижені сақтай алмады. Осы бетті жапқанша оқуды жалғастыра аласың.';}updateUser();}
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const route = () => location.hash.slice(1).split('/');
   const img = (key) => `assets/${key}.webp`;
@@ -84,7 +90,10 @@
   const preferredTrack = () => course.tracks.find(t=>t.id===state.lastTrack) || course.tracks[0];
   const nextLesson = () => course.nextIn(preferredTrack(),state);
   function updateUser(){
-    if(el('user-level')) el('user-level').textContent=xp()+' ұпай';
+    const coins=window.SANA_COINS?.view().balance||0, lvl=window.SANA_COINS?.level(xp())||1;
+    if(el('user-level')) el('user-level').textContent=tr(`${lvl}-деңгей · ${xp()} ұпай · ${coins} Сана-коин`,`Ур. ${lvl} · ${xp()} очков · ${coins} Сана-коинов`,`Lv ${lvl} · ${xp()} pts · ${coins} Sana-coins`);
+    const note=el('coins-note');
+    if(note){note.hidden=!(coins>0&&window.SANA_AUTH?.enabled&&!window.SANA_AUTH?.user);note.textContent=tr('Кіргенде монеталарың аккаунтқа бір рет көшеді (ең көбі 500). Одан кейін басқа құрылғыдағы монеталар көшпейді.','При входе монеты переносятся в аккаунт один раз (не больше 500). Монеты с других устройств после этого не переносятся.','On sign-in your coins move to the account once (up to 500). Coins on other devices are not moved after that.');}
     if(el('user-status')) el('user-status').textContent=`Аяқталған сабақтар: ${state.completed.length}/${total}. Тәжірибе ұпайы: ${xp()}.`;
     if(el('reading-unit-count')){
       const unit=course.lessonLocation.get(route()[1])?.unit;
@@ -134,7 +143,7 @@
       if(!g.items)return `<span class="nav-group" data-nav="${g.id}">${link(g.href,g.icon,g.label,on)}</span>`;
       return `<span class="nav-group" data-nav="${g.id}"><button type="button" class="nav-btn${on?' active':''}" aria-expanded="false" aria-controls="nav-${g.id}" ${on?'aria-current="page"':''}>${ic(g.icon)}${g.label}${ic('down')}</button><span class="nav-menu" id="nav-${g.id}" hidden>${g.items.map(([href,icon,title,note])=>`<a href="${href}" class="nav-item"><span class="nav-item-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`).join('')}</span></span>`;
     }).join('');
-    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a>${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
+    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a>${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><p class="coins-note" id="coins-note" data-i18n-skip hidden></p><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
     el('user-button').onclick=()=>{closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
     el('mast').querySelector('.user-menu-guide').onclick=()=>{closeMenu();window.SANA_ONBOARD?.tour();};
     el('mast').querySelectorAll('.nav-group').forEach(g=>{
@@ -291,8 +300,10 @@
   function award(c,l){
     if(done(l))return false;
     state.completed.push(l.id);
-    for(const [key,n] of [['leather',2],['wood',1],[meta[c.id][2],1]])state.mats[key]+=n;
-    save();return true;
+    save();
+    /* the lesson's finish screen (journey.js) still names the old materials: say what is given now */
+    setTimeout(()=>{const note=document.querySelector('.completion-note');if(note)note.textContent=tr('Сыйлығың: 10 Сана-коин және 10 тәжірибе ұпайы.','Награда: 10 Сана-коинов и 10 очков опыта.','Reward: 10 Sana-coins and 10 experience points.');},0);
+    return true;
   }
   function lesson(c,l){
     l=window.SANA_I18N?.lesson(l)||l;
@@ -319,7 +330,7 @@
         <div class="bar"><span id="reading-unit-bar" style="width:${100*unit.lessons.filter(done).length/unit.lessons.length}%"></span></div>
         <a class="text-link" href="${journey.pathUrl(track,unit)}">Деңгейді көру ${ic('map')}</a></div>
         <div class="aside-block"><div class="eyebrow">${ic('box')}Сабақты аяқтағанда</div><h2>Сабақ сыйы</h2><ul class="reward-list">
-          <li>${ic('box')}Былғары ×2 · Ағаш ×1</li><li>${ic('diamond')}${materials[meta[c.id][2]]} ×1</li>
+          <li>${ic('diamond')}${tr('10 Сана-коин','10 Сана-коинов','10 Sana-coins')}</li>
           <li>${ic('spark')}Жылқыңа 10 тәжірибе ұпайы</li>${c.id==='people'?`<li>${ic('collection')}Тұлға картасы</li>`:''}</ul></div>
         <div class="aside-block"><div class="eyebrow">${ic('book')}Осы деңгейде</div><h2>Басқа кітаптар</h2>${unit.lessons.filter(other=>other.id!==l.id).map(row).join('')}</div>
       </aside></div></div>`;
@@ -388,6 +399,8 @@
   }
   window.addEventListener('hashchange',()=>{render();el('main').focus({preventScroll:true});});
   window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
+  window.addEventListener('sana:coinschange',updateUser);
+  window.addEventListener('sana:coinswelcomed',()=>{state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
   window.addEventListener('sana:authchange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
   window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();render(false);}});

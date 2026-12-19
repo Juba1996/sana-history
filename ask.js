@@ -301,9 +301,9 @@
         state.askedPeople = Array.isArray(state.askedPeople) ? state.askedPeople : [];
         if (!state.askedPeople.includes(currentPerson)) {
           state.askedPeople.push(currentPerson);
-          if (state.mats && typeof state.mats.linen === 'number') state.mats.linen += 1;
+          window.SANA_COINS?.earn('game', 'ask');
           save();
-          reward = `<div class="msg reward">${ic('box')} Жаңа тұлғамен алғашқы сұхбат үшін шеберханаға +1 кенеп қосылды.</div>`;
+          reward = `<div class="msg reward">${ic('box')} ${pick('Жаңа тұлғамен алғашқы сұхбат үшін +5 Сана-коин.', 'За первый разговор с новой личностью +5 Сана-коинов.', 'First talk with a new figure: +5 Sana-coins.')}</div>`;
         }
       }
       const entry = `<div class="msg user">${esc(question)}</div>` + botMessage(r, ctx) + reward;

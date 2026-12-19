@@ -338,8 +338,8 @@
       state.askedPeople=Array.isArray(state.askedPeople)?state.askedPeople:[];
       if (state.askedPeople.includes(person.id)) return;
       state.askedPeople.push(person.id);
-      if(state.mats) state.mats.linen=(Number(state.mats.linen)||0)+1;
-      save();bubble('reward',pick('Алғашқы сұхбатың үшін 1 бірлік кенеп алдың.','За первый диалог ты получил 1 единицу полотна.','You earned 1 unit of linen for your first conversation.'));
+      window.SANA_COINS?.earn('game','interview');
+      save();bubble('reward',pick('Алғашқы сұхбатың үшін +5 Сана-коин.','За первый диалог +5 Сана-коинов.','First conversation: +5 Sana-coins.'));
     }
     function onlineError(code) {
       const messages={

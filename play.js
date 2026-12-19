@@ -24,10 +24,11 @@
   const rng = seed => { let a = hash(String(seed)) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const shuffle = (list, rand = Math.random) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const MATS = {leather: 'Былғары', wood: 'Ағаш', silk: 'Жібек', iron: 'Темір', yew: 'Тис ағашы', steel: 'Болат', linen: 'Кенеп', supplies: 'Азық-түлік', livestock: 'Мал'};
+  /* Games used to hand out materials; they now earn Sana-coins for the game whose page is open. */
   function addMats(state, bag) {
-    state.mats = state.mats || {};
-    for (const [k, n] of Object.entries(bag)) if (MATS[k]) state.mats[k] = (Number.isSafeInteger(state.mats[k]) ? state.mats[k] : 0) + n;
-    return Object.entries(bag).filter(([k]) => MATS[k]).map(([k, n]) => `${MATS[k]} × ${n}`).join(', ');
+    const game = location.hash.slice(1).split('/')[0];
+    if (window.SANA_COIN_RULES?.GAMES.includes(game)) window.SANA_COINS?.earn('game', game);
+    return '+5 Сана-коин';
   }
   function announce(text) { const box = document.getElementById('announce'); if (box) box.textContent = text; }
 
@@ -140,10 +141,10 @@
           <p class="pl-note">Бұл — оқу ойынындағы токен моделі. Токен блокчейнде емес, осы құрылғыда сақталады. Кодтағы бақылау қосындысы оның толық көшірілгенін және өзгертілмегенін тексереді. Сиректік тұлғаға емес, токенді қалай алғаныңа байланысты: сабақтан — «Сирек», «Күн тұлғасы» сериясынан — «Бірегей», Жібек жолы квестінен — «Аңызға айналған». Ол тұлғаның тарихтағы орнына баға бермейді. Қазіргі саяси қайраткерлер ойын токендеріне қосылмайды.</p></div>
           <div class="pl-token-side"><label class="pl-field"><span>Сенің атың</span><input id="pl-name" maxlength="24" value="${esc(playerName(state))}"></label>
           <ul class="pl-counts">${RARITY.map(([n, c], i) => `<li class="pl-${c}"><b>${counts[i]}</b>${n}</li>`).join('')}</ul>
-          <div class="pl-token-actions"><button type="button" class="btn" data-mode="receive">${ic('down')} Токен қабылдау</button></div></div></section>
+          </div></section>
         ${mode === 'receive' ? receivePanel() : ''}${mode === 'send' ? sendPanel() : ''}
         <p class="pl-status" role="status">${esc(message)}</p>
-        ${list.length ? `<div class="pl-token-grid">${list.slice().reverse().map(t => tokenCard(t, ctx, `<button type="button" class="outline-btn pl-small" data-send="${esc(t.t)}">${ic('external')} Сыйға беру</button>`)).join('')}</div>`
+        ${list.length ? `<div class="pl-token-grid">${list.slice().reverse().map(t => tokenCard(t, ctx)).join('')}</div>`
           : `<div class="pl-empty">${ic('people')}<p>Әзірге токен жоқ. Тұлға бейінінде тапсырма орында, «Күн тұлғасын» тап немесе Жібек жолы квестін өт.</p><div class="pl-row"><a class="btn" href="#people/all">Тұлғалар атласы</a><a class="outline-btn" href="#quest">Квестті бастау</a></div></div>`}
       </div>`;
       bind();
@@ -250,13 +251,15 @@
       d.streak = d.last && dayDiff(d.last, today) === 1 ? d.streak + 1 : 1;
       d.best = Math.max(d.best, d.streak);
       d.last = today;
-      const got = addMats(state, {supplies: 1, silk: 1});
+      const coins = window.SANA_COINS?.earn('game', 'daily');
+      const got = '+5 Сана-коин';
       let extra = '';
       if (d.streak % 3 === 0) { mint(state, target.id, `«Күн тұлғасы» сериясы үшін`, 'streak'); extra = ` ${target.name} токенін алдың!`; }
       if (d.streak >= 7) extra += ' ' + award(state, 'streak');
       save();
       mountDaily(box, ctx);
       box.insertAdjacentHTML('beforeend', `<p class="pl-good">${ic('check')} Дұрыс! Сыйлық: ${got}.${extra}</p>`);
+      coins?.then(r => { if (r?.bonus) box.insertAdjacentHTML('beforeend', `<p class="pl-good">${ic('award')} ${d.streak} күн қатарынан! Бонус: +${r.bonus} Сана-коин.</p>`); });
     });
   }
 
