@@ -35,4 +35,22 @@
   .menu-sheet section .i{width:20px;height:20px;color:var(--gold);flex:none}
   .sheet-auth{padding-top:14px}
   .sheet-auth #auth-slot button{min-height:44px}
+
+  /* one thin top line: the logo and the avatar (the avatar opens the «Мәзір» sheet) */
+  #mast .mast-inner{min-height:56px;padding-top:0}
+  #mast .brand{min-height:44px;margin:6px 0}
+  #mast .user{min-height:44px;min-width:44px}
+
+  /* 44 points for what a finger presses */
+  .btn,.outline-btn,.quiet-btn,.hero-actions .btn,.hero-actions .quiet-btn,.interview-model .outline-btn{min-height:44px}
+  .round{width:44px;height:44px}
+  .text-link{min-height:44px}
+  .pl-chips .chip,.unit-pick,.shelf-tabs a,.track-tabs a,.deep-toggle button,.memory-close,.memory-replay,.mk-pages button,.atlas-periods button{min-height:44px}
+  #main input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=hidden]),#main select{min-height:44px}
+}
+
+/* a tablet (the two-column lesson page): the side blocks keep to their column */
+@media (min-width:651px) and (max-width:820px){
+  .lesson-aside,.aside-block{min-width:0}
+  .aside-block{overflow-wrap:anywhere}
 }

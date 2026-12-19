@@ -32,12 +32,12 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
   t.after(async () => { await browser.close(); server.close(); });
 
   const PHONE = devices['iPhone 13'];
-  async function open(hash, {store = {}, view = PHONE, classApi = () => ({status: 404, json: {}}), tour = 1} = {}) {
+  async function open(hash, {store = {}, view = PHONE, classApi = () => ({status: 404, json: {}}), tour = 1, auth = {enabled: true, clientId: 'x', user: null}} = {}) {
     const context = await browser.newContext(view.viewport && view.userAgent ? view : {viewport: view});
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/api/auth/me', r => r.fulfill({json: {enabled: true, clientId: 'x', user: null}}));
+    await page.route('**/api/auth/me', r => r.fulfill({json: auth}));
     await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
     await page.route('**/api/coins**', r => r.fulfill({status: 500, json: {error: 'unavailable'}}));
     await page.route('**/api/class**', r => { const p = new URL(r.request().url()).pathname, out = classApi(r.request().method(), p); r.fulfill({status: out.status || 200, json: out.json || {}}); });
@@ -130,6 +130,80 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     assert.equal(await page.locator('#tabbar [data-tab="home"]').innerText(), 'Главная');
     assert.equal(await visible(page, '#menu-sheet'), false);
     assert.equal(await page.evaluate(() => window.SANA_I18N.lang), 'ru');
+    assert.deepEqual(errors, []);
+    await page.done();
+  });
+
+  /* what a finger presses: buttons, arrows, answer options, filters, tabs, form fields (not inline text links or timeline dots) */
+  const TARGETS = ['.btn', '.outline-btn', '.quiet-btn', '.round', '#mast .user', '#mast .brand', '.hw-option', '.answer', '.pl-chips .chip',
+    '.unit-pick', '.shelf-tabs a', '.deep-toggle button', '.memory-close', '.memory-replay', '.mk-pages button', '.atlas-periods button', '.text-link',
+    '#main input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=hidden])', '#main select', '#tabbar a', '#tabbar button'].join(',');
+  const PAGES = ['home', 'lesson/saka-issyk', 'homework', 'shop', 'ent', 'class', 'collection', 'maps', 'path/history', 'section/history', 'people/all',
+    'game', 'practice', 'about', 'ask', 'timeline', 'videos', 'comics', 'games', 'checkpoint/history/ancient'];
+  await t.test('every page fits and its buttons are big enough', async () => {
+    const sizes = [{width: 360, height: 640}, {width: 390, height: 844}, {width: 768, height: 1024}];
+    const found = await Promise.all(sizes.map(async size => {
+      const {page, errors} = await open('#home', {view: size, auth: {enabled: false}});
+      const bad = [];
+      for (const hash of PAGES) {
+        await page.evaluate(h => { location.hash = h; }, '#' + hash);
+        await page.waitForTimeout(450);
+        if (!await fits(page)) bad.push(`${size.width}: #${hash} scrolls sideways`);
+        if (size.width > 650) continue;
+        const small = await page.evaluate(sel => [...document.querySelectorAll(sel)].filter(n => {
+          const r = n.getBoundingClientRect(), cs = getComputedStyle(n);
+          return r.width && r.height && cs.visibility !== 'hidden' && !n.closest('[hidden]') && r.height < 43.5;
+        }).map(n => `${n.tagName.toLowerCase()}.${[...n.classList].join('.')} ${Math.round(n.getBoundingClientRect().height)}`), TARGETS);
+        for (const s of new Set(small)) bad.push(`${size.width}: #${hash} ${s}`);
+      }
+      bad.push(...errors.map(e => `${size.width}: page error ${e}`));
+      await page.done();
+      return bad;
+    }));
+    assert.deepEqual(found.flat(), []);
+  });
+
+  await t.test('the header is one thin line on a phone', async () => {
+    const {page} = await open('#home');
+    assert.ok(await page.locator('#mast').evaluate(n => n.getBoundingClientRect().height) <= 64);
+    await page.done();
+  });
+
+  await t.test('the panel never covers the bottom of a page', async () => {
+    const {page} = await open('#homework');
+    const bar = () => page.locator('#tabbar').evaluate(n => n.getBoundingClientRect().top);
+    await page.locator('#hw-check').scrollIntoViewIfNeeded();
+    assert.ok(await page.locator('#hw-check').evaluate(n => n.getBoundingClientRect().bottom) <= await bar());
+    for (const hash of ['#homework', '#lesson/saka-issyk', '#home']) {
+      await page.evaluate(h => { location.hash = h; }, hash);
+      await page.waitForTimeout(450);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(100);
+      assert.ok(await page.locator('#foot').evaluate(n => n.getBoundingClientRect().bottom) <= await bar() + 1, hash);
+    }
+    await page.done();
+  });
+
+  await t.test('the first-visit guide points at the bottom bar on a phone', async () => {
+    const {page, errors} = await open('#home');
+    await page.evaluate(() => window.SANA_ONBOARD.tour());
+    await page.waitForTimeout(300);
+    const holeIn = async tab => {
+      await page.waitForTimeout(250);
+      const [h, t] = await page.evaluate(sel => [document.querySelector('.pl-tour-hole').getBoundingClientRect(), document.querySelector(sel).getBoundingClientRect()].map(r => r.toJSON()), `#tabbar [data-tab="${tab}"]`);
+      const x = h.left + h.width / 2, y = h.top + h.height / 2;
+      return h.width > 0 && x >= t.left && x <= t.right && y >= t.top && y <= t.bottom;
+    };
+    await page.locator('.pl-tour-card [data-t="next"]').click();
+    assert.equal(await holeIn('learn'), true, 'learn');
+    await page.locator('.pl-tour-card [data-t="next"]').click();
+    assert.equal(await holeIn('menu'), true, 'library is in the menu');
+    await page.locator('.pl-tour-card [data-t="next"]').click();
+    assert.equal(await holeIn('games'), true, 'games');
+    assert.equal(await visible(page, '#mast .nav-menu:not([hidden])'), false);
+    for (let i = 0; i < 4; i++) await page.locator('.pl-tour-card [data-t="next"]').click();
+    assert.equal(await holeIn('menu'), true, 'the language is in the menu');
+    assert.match(await page.locator('.pl-tour-card').innerText(), /Мәзір/);
     assert.deepEqual(errors, []);
     await page.done();
   });

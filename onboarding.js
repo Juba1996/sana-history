@@ -131,9 +131,21 @@
     {sel: '.sana-language', title: pick('Тіл', 'Язык', 'Language'),
       text: pick('Тілді кез келген уақытта осы жерден ауыстыра аласың. Сәтті оқу!', 'Язык можно сменить здесь в любой момент. Удачной учёбы!', 'Switch the language here at any time. Enjoy learning!')}
   ];
+  /* on a phone (≤650px) the top menu is hidden: the steps point at the bottom bar, and what is not on it is in «Мәзір» */
+  const onPhone = () => matchMedia('(max-width:650px)').matches;
+  const TAB = {learn: 'learn', library: 'menu', games: 'games', worlds: 'menu', ask: 'menu', '.sana-language': 'menu'};
+  function phoneStep(step) {
+    const id = /data-nav="(\w+)"/.exec(step.sel || '')?.[1] || step.sel, tab = TAB[id];
+    if (!step.sel) return {...step, text: pick('Сайт қалай құрылғанын бір минутта көрсетейік. Негізгі бөлімдер төменгі панельде, қалғаны — «Мәзір» ішінде.', 'За минуту покажем, как устроен сайт. Главные разделы — на нижней панели, остальное — в «Меню».', 'Here is how the site works, in a minute. The main sections are on the bottom bar, the rest is in “Menu”.')};
+    if (!tab) return step;
+    const more = id === '.sana-language' ? pick('Тілді «Мәзір» ішінен кез келген уақытта ауыстыра аласың. Сәтті оқу!', 'Язык можно сменить в «Меню» в любой момент. Удачной учёбы!', 'Switch the language in “Menu” at any time. Enjoy learning!')
+      : tab === 'menu' ? step.text + ' ' + pick('Ол «Мәзір» ішінде.', 'Это в «Меню».', 'It is in “Menu”.') : step.text;
+    return {...step, sel: null, open: null, tab, text: more};
+  }
+  const targetOf = step => step.tab ? document.querySelector(`#tabbar [data-tab="${step.tab}"]`) : step.sel && document.querySelector('#mast ' + step.sel);
   let layer = null, steps = [], at = 0, ticker = 0;
   function rectOf(step) {
-    const target = step.sel && document.querySelector('#mast ' + step.sel);
+    const target = targetOf(step);
     if (!target || !target.getClientRects().length) return null;
     const rs = [target.getBoundingClientRect()];
     const menu = step.open && target.querySelector('.nav-menu:not([hidden])');
@@ -158,7 +170,7 @@
     at = Math.max(0, n);
     const step = steps[at];
     window.SANA_NAV?.close();
-    const target = step.sel && document.querySelector('#mast ' + step.sel);
+    const target = targetOf(step);
     target?.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'instant'});
     if (step.open) setTimeout(() => { if (layer && steps[at] === step) { window.SANA_NAV?.open(step.open); place(); } }, 80);
     const last = at === steps.length - 1;
@@ -185,7 +197,7 @@
     endTour();
     if (location.hash && !/^#(home)?$/.test(location.hash)) location.hash = '#home';
     window.scrollTo({top: 0, behavior: 'instant'});
-    steps = STEPS();
+    steps = onPhone() ? STEPS().map(phoneStep) : STEPS();
     layer = document.createElement('div');
     layer.className = 'pl-tour ob-tour';
     layer.setAttribute('role', 'dialog');
