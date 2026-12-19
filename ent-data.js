@@ -156,9 +156,9 @@ window.SANA_ENT_DATA = (() => {
     Q('independent', ['Ұлттық валюта — теңге қашан айналымға енді?', 'Когда в обращение ввели национальную валюту — тенге?', 'When was the national currency, the tenge, introduced?'],
       [['1993 жылы 15 қарашада', '15 ноября 1993 года', 'On 15 November 1993'], ['1991 жылы 16 желтоқсанда', '16 декабря 1991 года', 'On 16 December 1991'], ['1992 жылы 4 маусымда', '4 июня 1992 года', 'On 4 June 1992'], ['1995 жылы 30 тамызда', '30 августа 1995 года', 'On 30 August 1995']],
       ['15 қараша — Ұлттық валюта күні.', '15 ноября отмечается как День национальной валюты.', '15 November is celebrated as National Currency Day.']),
-    Q('independent', ['Қазіргі Конституция қалай қабылданды?', 'Как была принята действующая Конституция?', 'How was the current Constitution adopted?'],
+    Q('independent', ['1995 жылғы Конституция қалай қабылданды?', 'Как была принята Конституция 1995 года?', 'How was the 1995 Constitution adopted?'],
       [['1995 жылы 30 тамызда референдумда', 'На референдуме 30 августа 1995 года', 'By referendum on 30 August 1995'], ['1993 жылы Жоғарғы Кеңесте', 'Верховным Советом в 1993 году', 'By the Supreme Soviet in 1993'], ['1991 жылы 16 желтоқсанда', '16 декабря 1991 года', 'On 16 December 1991'], ['1997 жылы Парламентте', 'Парламентом в 1997 году', 'By Parliament in 1997']],
-      ['30 тамыз — Конституция күні. Бірінші Конституция 1993 жылы қабылданған болатын.', '30 августа — День Конституции. Первую Конституцию приняли в 1993 году.', '30 August is Constitution Day. The first constitution had been adopted in 1993.']),
+      ['1995 жылғы 30 тамыздағы референдумда қабылданды және 2026 жылғы 1 шілдеге дейін қолданылды. Тәуелсіз Қазақстанның бірінші Конституциясы 1993 жылы қабылданған болатын.', 'Принята на референдуме 30 августа 1995 года и действовала до 1 июля 2026 года. Первую Конституцию независимого Казахстана приняли в 1993 году.', 'Adopted by referendum on 30 August 1995, it was in force until 1 July 2026. Independent Kazakhstan’s first constitution had been adopted in 1993.']),
     Q('independent', ['Астана Ақмолаға қай жылы көшірілді?', 'В каком году столицу перенесли в Акмолу?', 'In which year was the capital moved to Akmola?'],
       [['1997', '1997', '1997'], ['1995', '1995', '1995'], ['1998', '1998', '1998'], ['1993', '1993', '1993']],
       ['Астана 1997 жылы 10 желтоқсанда Алматыдан Ақмолаға көшті. 1998 жылы 6 мамырда қала Астана деп аталды.', 'Столицу перенесли из Алматы в Акмолу 10 декабря 1997 года; 6 мая 1998 года город переименовали в Астану.', 'The capital moved from Almaty to Akmola on 10 December 1997; on 6 May 1998 the city was renamed Astana.']),
@@ -501,7 +501,11 @@ window.SANA_ENT_DATA = (() => {
       ['Талғат Мұсабаев ғарышта барлығы 340 тәуліктен астам уақыт болды.', 'Талгат Мусабаев провёл в космосе в общей сложности более 340 суток.', 'Talgat Musabayev spent more than 340 days in space in total.'], '#person/musabayev'),
     Q('independent', ['Еуразиялық экономикалық одақ туралы шартқа (2014) қай қалада қол қойылды?', 'Где подписан Договор о Евразийском экономическом союзе (2014)?', 'Where was the Treaty on the Eurasian Economic Union (2014) signed?'],
       [['Астанада', 'В Астане', 'In Astana'], ['Минскіде', 'В Минске', 'In Minsk'], ['Мәскеуде', 'В Москве', 'In Moscow'], ['Бішкекте', 'В Бишкеке', 'In Bishkek']],
-      ['Шартқа 2014 жылы 29 мамырда Астанада қол қойылды, одақ 2015 жылы 1 қаңтарда жұмысын бастады.', 'Договор подписан в Астане 29 мая 2014 года, союз начал работу 1 января 2015 года.', 'The treaty was signed in Astana on 29 May 2014, and the union began work on 1 January 2015.'])
+      ['Шартқа 2014 жылы 29 мамырда Астанада қол қойылды, одақ 2015 жылы 1 қаңтарда жұмысын бастады.', 'Договор подписан в Астане 29 мая 2014 года, союз начал работу 1 января 2015 года.', 'The treaty was signed in Astana on 29 May 2014, and the union began work on 1 January 2015.']),
+    // ===== December 2026: the 2026 Constitution (appended so earlier ids stay the same) =====
+    Q('independent', ['Қазақстанның жаңа Конституциясы қашан қабылданды?', 'Когда была принята новая Конституция Казахстана?', 'When was Kazakhstan’s new Constitution adopted?'],
+      [['2026 жылғы 15 наурыздағы референдумда', 'На референдуме 15 марта 2026 года', 'By referendum on 15 March 2026'], ['2022 жылғы 5 маусымдағы референдумда', 'На референдуме 5 июня 2022 года', 'By referendum on 5 June 2022'], ['1995 жылғы 30 тамыздағы референдумда', 'На референдуме 30 августа 1995 года', 'By referendum on 30 August 1995'], ['1993 жылы Жоғарғы Кеңесте', 'Верховным Советом в 1993 году', 'By the Supreme Soviet in 1993']],
+      ['Жаңа Конституция 2026 жылғы 15 наурыздағы республикалық референдумда қабылданып, 2026 жылғы 1 шілдеде күшіне енді. Сол күні 1995 жылғы Конституция күшін жойды.', 'Новую Конституцию приняли на республиканском референдуме 15 марта 2026 года; она вступила в силу 1 июля 2026 года, и Конституция 1995 года утратила силу.', 'The new Constitution was adopted by a national referendum on 15 March 2026 and came into force on 1 July 2026, replacing the 1995 Constitution.']),
   ];
 
   /* Stable ids: era-N in order within each era. Add new questions at the end of their era so ids never shift. */
@@ -521,7 +525,8 @@ window.SANA_ENT_DATA = (() => {
     'soviet-1': '#person/alikhan', 'soviet-3': '#lesson/famine-repression', 'soviet-4': '#person/manshuk', 'soviet-5': '#person/bigeldinov',
     'soviet-6': '#lesson/virgin-lands', 'soviet-7': '#lesson/baikonur-orbits', 'soviet-8': '#lesson/jeltoqsan', 'soviet-9': '#person/olzhas',
     'independent-1': '#lesson/independence', 'independent-2': '#lesson/national-currency', 'independent-3': '#lesson/independence',
-    'independent-4': '#lesson/capital-relocation', 'independent-6': '#lesson/independence'
+    'independent-4': '#lesson/capital-relocation', 'independent-6': '#lesson/independence',
+    'independent-22': '#lesson/independence'
   };
   QUESTIONS.forEach(q => { if (LINKS[q.id]) q.link = LINKS[q.id]; });
 
@@ -580,9 +585,10 @@ window.SANA_ENT_DATA = (() => {
     D('independence', 1991, 'independent', ['Қазақстан тәуелсіздігінің жариялануы', 'Провозглашение независимости Казахстана', 'Kazakhstan declares independence']),
     D('symbols', 1992, 'independent', ['Мемлекеттік рәміздердің бекітілуі', 'Утверждение государственных символов', 'The state symbols adopted']),
     D('tenge', 1993, 'independent', ['Теңгенің айналымға енуі', 'Введение тенге', 'The tenge introduced']),
-    D('constitution', 1995, 'independent', ['Қазіргі Конституцияның қабылдануы', 'Принятие действующей Конституции', 'The current Constitution adopted']),
+    D('constitution', 1995, 'independent', ['1995 жылғы Конституцияның қабылдануы', 'Принятие Конституции 1995 года', 'The 1995 Constitution adopted']),
     D('akmola', 1997, 'independent', ['Астананың Ақмолаға көшірілуі', 'Перенос столицы в Акмолу', 'The capital moved to Akmola']),
-    D('astana-name', 1998, 'independent', ['Ақмола Астана болып аталды', 'Акмола переименована в Астану', 'Akmola renamed Astana'])
+    D('astana-name', 1998, 'independent', ['Ақмола Астана болып аталды', 'Акмола переименована в Астану', 'Akmola renamed Astana']),
+    D('constitution-2026', 2026, 'independent', ['Жаңа Конституцияның референдумда қабылдануы', 'Принятие новой Конституции на референдуме', 'The new Constitution adopted by referendum'])
   ];
   return {ERAS, QUESTIONS, DATES};
 })();

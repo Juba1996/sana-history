@@ -134,7 +134,7 @@
       if(!g.items)return `<span class="nav-group" data-nav="${g.id}">${link(g.href,g.icon,g.label,on)}</span>`;
       return `<span class="nav-group" data-nav="${g.id}"><button type="button" class="nav-btn${on?' active':''}" aria-expanded="false" aria-controls="nav-${g.id}" ${on?'aria-current="page"':''}>${ic(g.icon)}${g.label}${ic('down')}</button><span class="nav-menu" id="nav-${g.id}" hidden>${g.items.map(([href,icon,title,note])=>`<a href="${href}" class="nav-item"><span class="nav-item-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`).join('')}</span></span>`;
     }).join('');
-    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a><a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
+    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a>${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
     el('user-button').onclick=()=>{closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
     el('mast').querySelector('.user-menu-guide').onclick=()=>{closeMenu();window.SANA_ONBOARD?.tour();};
     el('mast').querySelectorAll('.nav-group').forEach(g=>{
@@ -355,6 +355,11 @@
   function render(rememberTrack=true){
     dispose();dispose=()=>{};
     const [view,id,stage]=route();let title='Басты бет';
+    if(window.SANA_ACCESS&&!window.SANA_ACCESS.allowed(view,id,stage)){
+      header(view==='person'?'people':view==='sound'||view==='game'?'practice':view);window.SANA_ACCESS.lockPage(context());
+      title=tr('Тіркелгеннен кейін ашылады','Откроется после регистрации','Opens after you register');
+      document.title=title+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});return;
+    }
     const c=view==='section'?category(id):cats.find(c=>c.lessons.some(l=>l.id===id));
     if(view==='path'||view==='checkpoint'){
       const track=course.tracks.find(t=>t.id===id)||preferredTrack();
@@ -382,6 +387,7 @@
   }
   window.addEventListener('hashchange',()=>{render();el('main').focus({preventScroll:true});});
   window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
+  window.addEventListener('sana:authchange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
   window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();render(false);}});
   render();

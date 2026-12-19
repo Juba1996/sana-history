@@ -3,6 +3,10 @@
    The city id comes from <body data-city>, defaulting to Turkestan; new cities register
    S.cityData[id] and S.cityBuilders[id]. */
 (() => {
+  /* demo mode (access.js): before registration only Sauran opens; the site sets sana-auth-full once access is full */
+  try {
+    if ((document.body.dataset.city || 'turkestan') !== 'sauran' && localStorage.getItem('sana-auth-full') !== '1') { location.replace('../#worlds'); return; }
+  } catch {}
   const S = window.SANA3D || {}, $ = s => document.querySelector(s);
   const bar = v => { const b = $('#ldBar'); if (b) b.style.width = Math.round(v * 100) + '%'; };
   const fail = e => {

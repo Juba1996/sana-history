@@ -1,0 +1,65 @@
+'use strict';
+
+/* #admin — registered users and their questionnaire answers (server/users.mjs).
+   The server answers only for an email listed in the ADMIN_EMAILS secret; everyone else sees a short notice. */
+(() => {
+  const P = window.TARIH_PLAY;
+  if (!P) return;
+  const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const day = t => t ? new Date(t).toLocaleDateString({kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB'}[window.SANA_I18N?.lang] || 'ru-RU', {day: '2-digit', month: '2-digit', year: 'numeric'}) : '—';
+  let users = null, filter = '';
+
+  function labels() {
+    const q = window.SANA_ONBOARD?.choices?.() || {};
+    const map = {};
+    for (const [f, [, list]] of Object.entries(q)) map[f] = Object.fromEntries(list);
+    return map;
+  }
+  function counts(list, field, L) {
+    const c = {};
+    for (const u of list) { const k = u[field] || '—'; c[k] = (c[k] || 0) + 1; }
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="adm-chip">${esc(L[field]?.[k] || k)} <b>${n}</b></span>`).join('');
+  }
+  function csv(L) {
+    const head = ['name', 'email', 'registered', 'last_seen', 'role', 'grade', 'goal', 'region', 'source'];
+    const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = users.map(u => [u.name, u.email, day(u.created), day(u.lastSeen), L.role?.[u.role] || u.role, u.grade, L.goal?.[u.goal] || u.goal, L.region?.[u.region] || u.region, L.source?.[u.source] || u.source].map(cell).join(','));
+    const blob = new Blob(['\ufeff' + [head.join(','), ...rows].join('\r\n')], {type: 'text/csv;charset=utf-8'});
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: `sana-users-${new Date().toISOString().slice(0, 10)}.csv`});
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function draw(root, ic) {
+    const L = labels(), f = filter.trim().toLowerCase();
+    const list = f ? users.filter(u => `${u.name} ${u.email} ${L.region?.[u.region] || ''}`.toLowerCase().includes(f)) : users;
+    const done = users.filter(u => u.role).length, week = users.filter(u => Date.now() - u.created < 7 * 864e5).length;
+    root.innerHTML = `<div class="adm-stats"><div><b>${users.length}</b><span>${pick('тіркелген', 'зарегистрировано', 'registered')}</span></div><div><b>${done}</b><span>${pick('сауалнама толтырды', 'заполнили анкету', 'filled in the questionnaire')}</span></div><div><b>${week}</b><span>${pick('соңғы 7 күнде', 'за последние 7 дней', 'in the last 7 days')}</span></div></div>
+      <div class="adm-groups"><div><h3>${pick('Кім', 'Кто', 'Who')}</h3>${counts(users, 'role', L)}</div><div><h3>${pick('Мақсат', 'Цель', 'Goal')}</h3>${counts(users, 'goal', L)}</div><div><h3>${pick('Сынып', 'Класс', 'Grade')}</h3>${counts(users.filter(u => u.role === 'student'), 'grade', L)}</div><div><h3>${pick('Өңір', 'Регион', 'Region')}</h3>${counts(users, 'region', L)}</div><div><h3>${pick('Қайдан білді', 'Откуда узнали', 'Heard from')}</h3>${counts(users, 'source', L)}</div></div>
+      <div class="adm-tools"><input type="search" class="adm-search" value="${esc(filter)}" placeholder="${pick('Аты, пошта немесе өңір', 'Имя, почта или регион', 'Name, email or region')}" aria-label="${pick('Іздеу', 'Поиск', 'Search')}"><button type="button" class="outline-btn adm-csv">${ic('collection')}${pick('CSV жүктеу', 'Скачать CSV', 'Download CSV')}</button><button type="button" class="outline-btn adm-reload">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div>
+      <div class="adm-wrap"><table class="adm-table"><thead><tr><th>${pick('Аты', 'Имя', 'Name')}</th><th>Email</th><th>${pick('Тіркелді', 'Регистрация', 'Registered')}</th><th>${pick('Соңғы кіру', 'Последний вход', 'Last seen')}</th><th>${pick('Кім', 'Кто', 'Who')}</th><th>${pick('Сынып', 'Класс', 'Grade')}</th><th>${pick('Мақсат', 'Цель', 'Goal')}</th><th>${pick('Өңір', 'Регион', 'Region')}</th><th>${pick('Қайдан', 'Откуда', 'Source')}</th></tr></thead>
+      <tbody>${list.map(u => `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.email)}</td><td>${day(u.created)}</td><td>${day(u.lastSeen)}</td><td>${u.role ? esc(L.role?.[u.role] || u.role) : `<span class="adm-none">${pick('сауалнама жоқ', 'нет анкеты', 'no answers')}</span>`}</td><td>${esc(u.grade || '')}</td><td>${esc(L.goal?.[u.goal] || u.goal || '')}</td><td>${esc(L.region?.[u.region] || u.region || '')}</td><td>${esc(L.source?.[u.source] || u.source || '')}</td></tr>`).join('') || `<tr><td colspan="9">${pick('Ешкім табылмады', 'Никого не найдено', 'Nobody found')}</td></tr>`}</tbody></table></div>`;
+    const search = root.querySelector('.adm-search');
+    search.oninput = () => { filter = search.value; const pos = search.selectionStart; draw(root, ic); const s2 = root.querySelector('.adm-search'); s2.focus(); s2.setSelectionRange(pos, pos); };
+    root.querySelector('.adm-csv').onclick = () => csv(L);
+    root.querySelector('.adm-reload').onclick = () => { users = null; load(root, ic); };
+  }
+  async function load(root, ic) {
+    root.innerHTML = `<p class="adm-note">…</p>`;
+    try {
+      const r = await fetch('/api/admin/users', {cache: 'no-store'});
+      if (r.status === 401) { root.innerHTML = `<p class="adm-note">${pick('Алдымен Google арқылы кіріңіз.', 'Сначала войдите через Google.', 'Sign in with Google first.')}</p>`; return; }
+      if (r.status === 403) { root.innerHTML = `<p class="adm-note">${pick('Бұл бет тек әкімшіге ашық.', 'Эта страница доступна только администратору.', 'This page is for administrators only.')}</p>`; return; }
+      if (!r.ok) throw new Error(String(r.status));
+      users = (await r.json()).users || [];
+      draw(root, ic);
+    } catch { root.innerHTML = `<p class="adm-note">${pick('Тізімді жүктеу мүмкін болмады.', 'Не удалось загрузить список.', 'Could not load the list.')}</p>`; }
+  }
+  function render(_, ctx) {
+    const main = document.getElementById('main');
+    main.innerHTML = `<div class="shell inner adm" data-i18n-skip>${ctx.crumbs([[pick('Пайдаланушылар', 'Пользователи', 'Users')]])}<h1 class="page-title">${pick('Тіркелген пайдаланушылар', 'Зарегистрированные пользователи', 'Registered users')}</h1><div id="adm-root"></div></div>`;
+    const root = main.querySelector('#adm-root');
+    users ? draw(root, ctx.ic) : load(root, ctx.ic);
+    return {title: pick('Пайдаланушылар', 'Пользователи', 'Users')};
+  }
+  P.register('admin', {nav: 'home', render});
+})();

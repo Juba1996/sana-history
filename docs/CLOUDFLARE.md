@@ -10,7 +10,8 @@ Worker: `sana-history`. Адрес аккаунта: `ironman010112212.workers.d
 2. Задайте `COMICS_ADMIN_TOKEN` через `npx wrangler secret put COMICS_ADMIN_TOKEN`. Используйте случайный секрет не короче 32 символов. Он даёт право публиковать комиксы; не добавляйте его в Git, публичный JavaScript или URL.
 3. Для онлайн-интервью задайте `GEMINI_API_KEY` через `npx wrangler secret put GEMINI_API_KEY`. При необходимости задайте совместимую модель в `GEMINI_MODEL`.
 4. В конфигурации предусмотрены ограничители `AI_RATE_LIMITER` и `ADMIN_RATE_LIMITER`. Идентификаторы пространства 720201/720202 следует проверить на отсутствие конфликта с другими приложениями аккаунта. Ограничители Cloudflare приблизительные и действуют отдельно в каждой локации; это не абсолютный месячный предел расходов.
-5. Проверьте `npm test` и `npm run check:deploy`.
+5. Список зарегистрированных пользователей (`#admin`) видят только адреса из секрета `ADMIN_EMAILS` (через запятую). Задайте его в панели Cloudflare: Worker `sana-history` → Settings → Variables and Secrets → тип Secret, или `npx wrangler secret put ADMIN_EMAILS --env site`. Не записывайте адреса в Git: репозиторий публичный.
+6. Проверьте `npm test` и `npm run check:deploy`.
 
 ## Связь с GitHub
 

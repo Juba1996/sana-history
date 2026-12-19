@@ -2,6 +2,7 @@ import { handleComics } from './comics.mjs';
 import { handleGemini } from './gemini.mjs';
 import { handleAccounts } from './accounts.mjs';
 import { handleClasses } from './classes.mjs';
+import { handleUsers } from './users.mjs';
 
 export default {
   async fetch(request, env) {
@@ -18,6 +19,10 @@ export default {
       }
       if (url.pathname.startsWith('/api/auth/') || url.pathname === '/api/progress') {
         const response = await handleAccounts(request,env);
+        if (response) return response;
+      }
+      if (url.pathname === '/api/profile' || url.pathname === '/api/admin/users') {
+        const response = await handleUsers(request,env);
         if (response) return response;
       }
       if (url.pathname === '/api/class' || url.pathname.startsWith('/api/class/')) {

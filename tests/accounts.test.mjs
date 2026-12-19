@@ -52,11 +52,12 @@ test('valid Google ID tokens are accepted; forged, foreign, expired or replayed 
 test('sign-in sets an HttpOnly session; me, sign-out and cross-origin rules', async () => {
   const e = env();
   const c = await signIn(e);
-  const raw = [...e.ACCOUNTS.map.keys()];
-  assert.equal(raw.length, 1); assert.match(raw[0], /^session:[a-f0-9]{64}$/);
+  const raw = [...e.ACCOUNTS.map.keys()].sort();
+  assert.equal(raw.length, 2); assert.match(raw[0], /^session:[a-f0-9]{64}$/); assert.equal(raw[1], 'user:1098765');
   assert.ok(!JSON.stringify([...e.ACCOUNTS.map.values()]).includes('eyJ'), 'Google token is not stored');
   const me = await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), e)).json();
   assert.equal(me.user.name, 'Айгерім'); assert.equal(me.clientId, clientId);
+  assert.equal(me.user.profile, false); assert.equal(me.user.admin, false);
   const cross = new Request(origin + '/api/auth/session', {method: 'POST', headers: {origin: 'https://evil.example', 'content-type': 'application/json'}, body: JSON.stringify({idToken: await token(), nonce})});
   assert.equal((await handleAccounts(cross, e)).status, 403);
   assert.equal((await handleAccounts(req('/api/auth/session', 'POST', {idToken: await token(), nonce: 'short'}), e)).status, 400);

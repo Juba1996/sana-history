@@ -8,7 +8,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const KEY = /^(sana|tarih)-[\w.:-]{1,120}$/, PRIVATE = /^sana-(gemini-key|sync-|auth-)/;
   const META = 'sana-sync-meta', PENDING = 'sana-auth-pending';
-  const state = {enabled: false, clientId: null, user: null, sync: 'idle'};
+  const state = {enabled: false, clientId: null, user: null, sync: 'idle', known: false};
   const store = window.localStorage;
   const rawSet = Storage.prototype.setItem, rawRemove = Storage.prototype.removeItem;
   let timer = 0, dirty = false, applying = false;
@@ -124,9 +124,12 @@
       const r = await fetch('/api/auth/me', {cache: 'no-store'});
       if (r.ok) Object.assign(state, await r.json());
     } catch {}
+    state.known = true;
     mount();
+    dispatchEvent(new CustomEvent('sana:authchange'));
     if (state.user) firstSync();
   }
   const ready = start();
-  window.SANA_AUTH = {mount, signIn, signOut, ready, get user() { return state.user; }, get enabled() { return state.enabled; }};
+  window.SANA_AUTH = {mount, signIn, signOut, ready, get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
+    setProfile() { if (state.user) { state.user.profile = true; dispatchEvent(new CustomEvent('sana:authchange')); } }};
 })();

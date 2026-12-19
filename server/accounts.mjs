@@ -7,12 +7,14 @@
  * signature against Google's keys, issuer, audience, expiry and the nonce the browser generated, then keeps
  * a random session id in KV (30 days) behind an HttpOnly cookie. Google tokens are never stored.
  *
- * GET    /api/auth/me        {enabled, clientId, user|null}
+ * GET    /api/auth/me        {enabled, clientId, user|null}  (user carries profile: questionnaire done, admin: listed in ADMIN_EMAILS)
  * POST   /api/auth/session   {idToken, nonce} -> sets the session cookie
  * DELETE /api/auth/session   signs out
  * GET    /api/progress       {data|null, updatedAt}
  * PUT    /api/progress       {data:{key:value}, updatedAt}  (POST is accepted too, for sendBeacon)
  */
+import {touchUser, isAdmin} from './users.mjs';
+
 const COOKIE = 'sana_session';
 const SESSION_TTL = 30 * 24 * 3600;
 const MAX_TOKEN = 8 * 1024;
@@ -116,7 +118,10 @@ export async function handleAccounts(request, env) {
   if (path === '/api/auth/me' && request.method === 'GET') {
     if (!enabled(env)) return json({enabled: false, clientId: null, user: null});
     const user = await currentUser(request, env);
-    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: user ? {name: user.name, picture: user.picture, email: user.email} : null});
+    if (!user) return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: null});
+    let profile = false;
+    try { profile = Boolean((await touchUser(env, user)).profile); } catch {}
+    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, admin: isAdmin(env, user)}});
   }
   if (!enabled(env)) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);
@@ -135,6 +140,7 @@ export async function handleAccounts(request, env) {
       const user = {sub: claims.sub, name: String(claims.name || claims.given_name || '').slice(0, 80), email: String(claims.email || '').slice(0, 120),
         picture: /^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(claims.picture || '') ? claims.picture : ''};
       await env.ACCOUNTS.put('session:' + id, JSON.stringify(user), {expirationTtl: SESSION_TTL});
+      try { await touchUser(env, user); } catch {}
       return json({user: {name: user.name, picture: user.picture, email: user.email}}, 200, {'set-cookie': cookie(id, SESSION_TTL)});
     }
     if (path === '/api/auth/session' && request.method === 'DELETE') {
