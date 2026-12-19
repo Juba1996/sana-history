@@ -31,3 +31,9 @@
 .hw-no { color: #f2b8b0; }
 .hw-summary { margin: 0; font-size: 1.1rem; }
 .hw-status { min-height: 1.4em; margin-top: 18px; color: var(--gold); font-weight: 600; }
+/* homework from the teacher */
+.hw-card-teacher { border-left-color: #8fb8e6; }
+.hw-due { margin: 0 0 .4rem; color: var(--muted); }
+.hw-late { color: #f2b8b0; }
+.hw-lessons { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hw-lessons li { display: flex; align-items: baseline; gap: 4px; }

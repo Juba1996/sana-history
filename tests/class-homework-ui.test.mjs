@@ -1,0 +1,137 @@
+/* Homework from the teacher in a real browser against dist/: the student's side and the teacher's side.
+   The class API is replaced by the test. Skipped where Playwright is not installed. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+
+let chromium = null;
+try { ({chromium} = createRequire(import.meta.url)('playwright')); } catch {}
+const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.woff2': 'font/woff2'};
+
+const day = (offset = 0) => new Date(Date.now() + 5 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
+const HW = {id: 'a1b2c3d4e5f60718', lessons: ['stone-botai'], questions: ['ancient-1', 'ancient-2', 'ancient-3', 'ancient-4', 'ancient-5'], due: day(3), created: Date.now()};
+const MEMBER = {code: 'ABCDEF', studentId: '0123456789abcdef', token: 'f'.repeat(64), name: 'Дана', className: '9 А', teacher: 'Айгүл'};
+
+test('homework from the teacher in the browser', {skip: !chromium && 'playwright is not installed'}, async t => {
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.join(dist, p);
+    if (!file.startsWith(dist) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream'});
+    fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  const browser = await chromium.launch();
+  t.after(async () => { await browser.close(); server.close(); });
+
+  /* classApi(method, path, body) → {status, json}; every call is recorded in `calls` */
+  async function open(hash, {store = {}, classApi = () => ({status: 404, json: {}}), teacher = false} = {}) {
+    const page = await browser.newPage({viewport: {width: 1280, height: 900}});
+    const errors = [], calls = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/api/auth/me', r => r.fulfill({json: teacher
+      ? {enabled: true, clientId: 'x', user: {name: 'Айгүл', email: 't@example.com', picture: '', profile: true, admin: false}}
+      : {enabled: true, clientId: 'x', user: null}}));
+    await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
+    await page.route('**/api/coins**', r => r.fulfill({status: 500, json: {error: 'unavailable'}}));
+    await page.route('**/api/class**', r => {
+      const q = r.request(), p = new URL(q.url()).pathname, body = q.postData() ? JSON.parse(q.postData()) : undefined;
+      calls.push({method: q.method(), path: p, body});
+      const out = classApi(q.method(), p, body, calls);
+      r.fulfill({status: out.status || 200, json: out.json || {}});
+    });
+    page.on('dialog', d => d.accept());
+    await page.addInitScript(store => {
+      if (sessionStorage.getItem('t')) return;
+      sessionStorage.setItem('t', '1');
+      localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
+      localStorage.setItem('sana-language', 'kk');
+      for (const [k, v] of Object.entries(store)) localStorage.setItem(k, JSON.stringify(v));
+    }, store);
+    await page.goto(base + hash);
+    await page.waitForTimeout(1500);
+    return {page, errors, calls};
+  }
+  const me = (list = [HW], mine = {}) => (method, p) => p.endsWith('/me') ? {json: {class: {code: 'ABCDEF', name: '9 А', teacher: 'Айгүл'}, name: 'Дана', results: 0, homework: list, mine}}
+    : p.endsWith('/result') ? {json: {ok: true}} : {status: 404};
+  const student = (extra = {}) => ({'sana-auth-class': MEMBER, ...extra});
+  const balance = page => page.evaluate(() => window.SANA_COINS.view().balance);
+  async function answerAll(page) {
+    for (let i = 0; i < 5; i++) {
+      await page.locator('.hw-option').first().click();
+      await page.locator('#hw-check').click();
+      await page.locator('#hw-next').click();
+    }
+    await page.waitForTimeout(500);
+  }
+
+  await t.test('a class student sees the teacher\'s homework instead of the site\'s', async () => {
+    const {page, errors} = await open('#home', {store: student(), classApi: me()});
+    const card = page.locator('#homework-card');
+    assert.match(await card.innerText(), /Мұғалімнің тапсырмасы/);
+    assert.equal(await card.locator(`a[href="#homework/${HW.id}"]`).count(), 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('answering sends the result to the teacher and pays 15', async () => {
+    const {page, errors, calls} = await open('#homework/' + HW.id, {store: student({'tarih-atlas-v1': {completed: ['stone-botai']}}), classApi: me()});
+    assert.match(await page.locator('#hw-step-lesson').innerText(), /✓/);
+    await answerAll(page);
+    const sent = calls.filter(c => c.path.endsWith(`/homework/${HW.id}/result`));
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].body.result.total, 5);
+    assert.deepEqual(sent[0].body.result.lessons, ['stone-botai']);
+    assert.equal(sent[0].body.token, MEMBER.token);
+    assert.equal(await balance(page), 15);
+    await page.goto(base + '#home');
+    await page.waitForTimeout(800);
+    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('a failed send is sent again later', async () => {
+    let fail = true;
+    const api = (m, p, b, calls) => {
+      if (p.endsWith('/result')) { if (fail) { fail = false; return {status: 503}; } return {json: {ok: true}}; }
+      return me()(m, p);
+    };
+    const {page, errors, calls} = await open('#homework/' + HW.id, {store: student(), classApi: api});
+    await answerAll(page);
+    assert.equal(calls.filter(c => c.path.endsWith('/result')).length, 1);
+    await page.reload();
+    await page.waitForTimeout(1500);
+    assert.equal(calls.filter(c => c.path.endsWith('/result')).length, 2);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('sana-auth-class-hw-pending') || '[]')), []);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('homework removed by the teacher disappears', async () => {
+    const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}};
+    const {page, errors} = await open('#home', {store: student(cached), classApi: me([])});
+    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    await page.goto(base + '#homework/' + HW.id);
+    await page.waitForTimeout(800);
+    assert.match(await page.locator('main').innerText(), /Тапсырма табылмады/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('a student outside a class still gets the site homework', async () => {
+    const {page, errors, calls} = await open('#home');
+    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.deepEqual(calls, []);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+});

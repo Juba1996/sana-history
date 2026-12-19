@@ -12,6 +12,8 @@
   const p = arr => pick(...arr);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const KEY = 'sana-auth-class', PENDING = 'sana-auth-class-pending';
+  /* homework from the teacher: the class's list as last seen, and results still to be sent (both stay in this browser) */
+  const HW_KEY = 'sana-auth-class-hw', HW_PENDING = 'sana-auth-class-hw-pending';
   const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
   const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const member = () => read(KEY, null);
@@ -38,6 +40,49 @@
     }
     write(PENDING, rest.length ? rest.slice(-20) : null);
   }
+  /* ---------- student: homework from the teacher ---------- */
+  function homework() {
+    const m = member(), data = read(HW_KEY, null);
+    return m && data && data.code === m.code && Array.isArray(data.list) ? data : null;
+  }
+  function forget() { write(KEY, null); write(PENDING, null); write(HW_KEY, null); write(HW_PENDING, null); }
+  async function refreshHomework() {
+    const m = member();
+    if (!m) return;
+    try {
+      const r = await api(`/${m.code}/me`, 'POST', {studentId: m.studentId, token: m.token});
+      if (r.status === 403) { forget(); window.dispatchEvent(new CustomEvent('sana:classhomework')); return; }
+      if (!r.ok) return;
+      write(HW_KEY, {code: m.code, list: Array.isArray(r.data.homework) ? r.data.homework : [], mine: r.data.mine || {}});
+      window.dispatchEvent(new CustomEvent('sana:classhomework'));
+    } catch {}
+  }
+  let sending = null;
+  async function flushHomework() {
+    if (sending) return sending;
+    sending = (async () => {
+      const m = member(), queue = read(HW_PENDING, []);
+      if (!m || !queue.length) return;
+      const settled = new Set(); // sent, or refused for good (the homework was removed or the result is not valid)
+      for (const item of queue) {
+        try {
+          const r = await api(`/${m.code}/homework/${item.id}/result`, 'POST', {studentId: m.studentId, token: m.token, result: item.result});
+          if (r.status === 403) { forget(); return; }
+          if (r.ok || r.status === 400 || r.status === 404) settled.add(JSON.stringify(item));
+        } catch {}
+      }
+      /* results queued while sending stay for the next time */
+      const left = read(HW_PENDING, []).filter(i => !settled.has(JSON.stringify(i)));
+      write(HW_PENDING, left.length ? left.slice(-20) : null);
+    })().finally(() => { sending = null; });
+    return sending;
+  }
+  function sendHomework(id, result) {
+    if (!member()) return;
+    write(HW_PENDING, [...read(HW_PENDING, []).filter(i => i.id !== id), {id, result}]);
+    return flushHomework();
+  }
+
   function submit(result) {
     if (!member()) return;
     write(PENDING, [...read(PENDING, []), result]);
@@ -83,7 +128,7 @@
       const m = member();
       if (!m || !confirm(pick('Сыныптан шығасың ба? Мұғалім жаңа нәтижелеріңді көрмейді.', 'Выйти из класса? Учитель перестанет видеть новые результаты.', 'Leave the class? Your teacher will stop seeing new results.'))) return;
       try { await api(`/${m.code}/leave`, 'POST', {studentId: m.studentId, token: m.token}); } catch {}
-      write(KEY, null); write(PENDING, null); rerender();
+      forget(); rerender();
     }
     if (act === 'signin') window.SANA_AUTH?.signIn();
     if (act === 'remove') {
@@ -175,6 +220,7 @@
     return {title};
   }
   P.register('class', {nav: 'ent', render});
-  window.SANA_CLASS = {submit, panel, joined: () => Boolean(member()), flush};
+  window.SANA_CLASS = {submit, panel, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework};
   setTimeout(flush, 3000);
+  if (member()) { refreshHomework(); flushHomework(); }
 })();
