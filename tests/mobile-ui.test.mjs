@@ -208,6 +208,44 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     await page.done();
   });
 
+  await t.test('a guest with coins sees the coin note next to sign-in in the sheet', async () => {
+    const {page} = await open('#home');
+    await page.evaluate(() => window.SANA_COINS.earn('lesson', 'saka-issyk'));
+    await page.waitForTimeout(300);
+    await page.locator('#tabbar [data-tab="menu"]').click();
+    assert.equal(await page.locator('#menu-sheet #coins-note').isVisible(), true);
+    await page.locator('#menu-sheet .sheet-close').click();
+    assert.equal(await page.locator('#user-menu #coins-note').count(), 1);
+    await page.done();
+  });
+
+  await t.test('the menu tab does not cover the guide', async () => {
+    const {page} = await open('#home');
+    await page.evaluate(() => window.SANA_ONBOARD.tour());
+    await page.waitForTimeout(300);
+    await page.locator('.pl-tour-card [data-t="next"]').click();
+    await page.locator('.pl-tour-card [data-t="next"]').click();
+    await page.waitForTimeout(250);
+    await page.locator('#tabbar [data-tab="menu"]').click({force: true});
+    assert.equal(await visible(page, '#menu-sheet'), false);
+    assert.equal(await visible(page, '.pl-tour-card'), true);
+    await page.keyboard.press('Escape');
+    await page.locator('#tabbar [data-tab="menu"]').click();
+    assert.equal(await visible(page, '#menu-sheet'), true);
+    await page.done();
+  });
+
+  await t.test('scrolling something into view keeps it above the bar', async () => {
+    const {page} = await open('#lesson/saka-issyk');
+    const [bottom, bar] = await page.evaluate(() => {
+      const n = [...document.querySelectorAll('#main .btn, #main .answer')].pop();
+      window.scrollTo(0, 0); n.scrollIntoView({block: 'nearest', behavior: 'instant'});
+      return [n.getBoundingClientRect().bottom, document.getElementById('tabbar').getBoundingClientRect().top];
+    });
+    assert.ok(bottom <= bar + 0.5, `${bottom} > ${bar}`);
+    await page.done();
+  });
+
   await t.test('a computer keeps the top menu', async () => {
     const {page, errors} = await open('#home', {view: {width: 1280, height: 900}});
     assert.equal(await visible(page, '#tabbar'), false);

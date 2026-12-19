@@ -171,11 +171,11 @@
     sheet.querySelector('select')?.addEventListener('change',e=>{closeSheet();lang.setLang(e.target.value);lang.mount();});
     sheet.onclick=e=>{if(e.target===sheet)closeSheet(true);};
   }
-  /* the sign-in block (#auth-slot, filled by auth.js) moves into the sheet while it is open and back into the user menu after */
+  /* the sign-in block (#auth-slot, filled by auth.js) and the coin note above it move into the sheet while it is open and back into the user menu after */
   function openSheet(){
-    const sheet=el('menu-sheet');if(!sheet)return;
+    const sheet=el('menu-sheet');if(!sheet||document.querySelector('.ob-tour'))return; // the guide is explaining the tabs: the sheet would cover its card
     closeNav();closeMenu();
-    const slot=el('auth-slot');if(slot)sheet.querySelector('.sheet-auth').append(slot);
+    sheet.querySelector('.sheet-auth').append(...[el('coins-note'),el('auth-slot')].filter(Boolean));
     sheet.querySelector('[data-sheet-level]').textContent=levelText();
     sheet.hidden=false;document.body.classList.add('sheet-open');
     document.querySelector('#tabbar [data-tab="menu"]')?.setAttribute('aria-expanded','true');
@@ -183,7 +183,7 @@
   }
   function closeSheet(refocus){
     const sheet=el('menu-sheet');if(!sheet||sheet.hidden)return;
-    const slot=el('auth-slot');if(slot&&el('user-menu'))el('user-menu').append(slot);
+    if(el('user-menu'))el('user-menu').append(...[el('coins-note'),el('auth-slot')].filter(Boolean));
     sheet.hidden=true;document.body.classList.remove('sheet-open');
     const btn=document.querySelector('#tabbar [data-tab="menu"]');btn?.setAttribute('aria-expanded','false');
     if(refocus)btn?.focus({preventScroll:true});

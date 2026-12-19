@@ -5,6 +5,7 @@
 @media (max-width:650px){
   #mast .nav,#mast .sana-language{display:none}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   body.sheet-open{overflow:hidden}
 
   #tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:40;left:0;right:0;bottom:0;
