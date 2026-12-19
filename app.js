@@ -307,7 +307,7 @@
       <div class="lesson-layout"><div><article class="reading">${banner}<div class="reading-content">
         <div class="eyebrow">${ic('book')}${esc(c.name)} · ${esc(l.period)}</div><h1>${esc(l.title)}</h1>
         <p class="lead">${esc(l.summary)}</p><div class="read-meta">${ic('time')} Шамамен ${Math.max(3,Math.ceil(wordCount/110)+2)} минут <span>·</span> 2 тапсырма</div>
-        <div class="prose" id="reading-text">${l.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+        <div id="deep-slot" data-lesson="${esc(l.id)}" data-i18n-skip></div><div class="prose" id="reading-text">${l.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
         ${window.TARIH_DISCOVERY.continuation(l.id,context())}<div class="source-list">${sourceList.map(source=>`<a class="source" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${ic('external')}${esc(source.label)}</a>`).join('')}</div>
       </div></article>
       ${l.id==='silk-road'?silkRoadRoute():''}${l.id==='aral-from-space'?window.TARIH_DISCOVERY.aralFigures(context()):''}${['dombra','dina','kobyz-sybyzgy','zhetigen'].includes(l.id)?window.TARIH_DISCOVERY.soundPanel(context()):''}
@@ -323,6 +323,7 @@
           <li>${ic('spark')}Жылқыңа 10 тәжірибе ұпайы</li>${c.id==='people'?`<li>${ic('collection')}Тұлға картасы</li>`:''}</ul></div>
         <div class="aside-block"><div class="eyebrow">${ic('book')}Осы деңгейде</div><h2>Басқа кітаптар</h2>${unit.lessons.filter(other=>other.id!==l.id).map(row).join('')}</div>
       </aside></div></div>`;
+    window.SANA_DEEP?.mount(l.id,c.id);
     if(l.id==='aral-from-space')window.TARIH_DISCOVERY.mountAral();
     if(l.id==='silk-road') bindSilkRoad();
     if(el('wardrobe-tabs')){

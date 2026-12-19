@@ -87,6 +87,7 @@
       try {
         const r = await fetch('/api/profile', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), cache: 'no-store'});
         if (!r.ok) throw new Error(String(r.status));
+        try { localStorage.setItem('sana-deep-default', body.goal === 'ent' ? 'deep' : 'light'); } catch {}
         closeGate(); window.SANA_AUTH.setProfile(); maybeTour();
         window.TARIH_PLAY?.announce?.(pick('Тіркелу аяқталды. Барлық материал ашық.', 'Регистрация завершена. Весь материал открыт.', 'Registration complete. All the material is open.'));
       } catch {
