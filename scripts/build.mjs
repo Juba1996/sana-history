@@ -10,9 +10,14 @@ await fs.rm(output, { recursive: true, force: true });
 await fs.mkdir(output, { recursive: true });
 const publicFiles = (await fs.readdir(root)).filter(name => /\.(html|css|js|txt)$/.test(name) || name === '_headers');
 for (const name of publicFiles) await fs.copyFile(path.join(root, name), path.join(output, name));
-for (const dir of ['assets', 'world3d']) {
+for (const dir of ['assets', 'world3d', 'deep']) {
   if (await fs.stat(path.join(root, dir)).catch(() => null)) await fs.cp(path.join(root, dir), path.join(output, dir), { recursive: true });
 }
+/* deep/index.json: the lessons that have a «Терең» file, so the page knows when to show the switch */
+await fs.mkdir(path.join(output, 'deep'), { recursive: true });
+const deepIds = (await fs.readdir(path.join(root, 'deep')).catch(() => [])).filter(f => f.endsWith('.json') && f !== 'index.json').map(f => f.slice(0, -5)).sort();
+await fs.writeFile(path.join(output, 'deep', 'index.json'), JSON.stringify(deepIds));
+await fs.rm(path.join(output, 'deep', '.gitkeep'), { force: true });
 await fs.mkdir(path.join(output,'locales'),{recursive:true});
 for(const file of (await fs.readdir(path.join(root,'locales'))).filter(name=>/\.(js|json)$/.test(name)))await fs.copyFile(path.join(root,'locales',file),path.join(output,'locales',file));
 const window = { TARIH_ARCHIVE_PICTURES: [], TARIH_CARD_CAPTIONS: {}, TARIH_PORTRAITS_EARLY: {}, TARIH_PORTRAITS_MODERN: {} };
