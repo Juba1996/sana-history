@@ -3,6 +3,9 @@ import { handleGemini } from './gemini.mjs';
 import { handleAccounts } from './accounts.mjs';
 import { handleClasses } from './classes.mjs';
 import { handleUsers } from './users.mjs';
+import { handleCoins } from './coins.mjs';
+
+export { CoinVault } from './coins.mjs';
 
 export default {
   async fetch(request, env) {
@@ -27,6 +30,10 @@ export default {
       }
       if (url.pathname === '/api/class' || url.pathname.startsWith('/api/class/')) {
         const response = await handleClasses(request,env);
+        if (response) return response;
+      }
+      if (url.pathname === '/api/coins' || url.pathname.startsWith('/api/coins/')) {
+        const response = await handleCoins(request,env);
         if (response) return response;
       }
       if (url.pathname.startsWith('/api/ai/')) {

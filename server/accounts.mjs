@@ -22,7 +22,7 @@ const MAX_PROGRESS = 256 * 1024;
 const ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
 const CERTS = 'https://www.googleapis.com/oauth2/v3/certs';
 export const KEY_PATTERN = /^(sana|tarih)-[\w.:-]{1,120}$/;
-const PRIVATE_KEYS = /^sana-(gemini-key|sync-|auth-)/;
+const PRIVATE_KEYS = /^sana-(gemini-key|sync-|auth-|coins-)/;
 
 export const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: {'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...extra}

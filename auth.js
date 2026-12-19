@@ -6,7 +6,7 @@
 (() => {
   const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const KEY = /^(sana|tarih)-[\w.:-]{1,120}$/, PRIVATE = /^sana-(gemini-key|sync-|auth-)/;
+  const KEY = /^(sana|tarih)-[\w.:-]{1,120}$/, PRIVATE = /^sana-(gemini-key|sync-|auth-|coins-)/;
   const META = 'sana-sync-meta', PENDING = 'sana-auth-pending';
   const state = {enabled: false, clientId: null, user: null, sync: 'idle', known: false};
   const store = window.localStorage;

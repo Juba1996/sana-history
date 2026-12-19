@@ -9,6 +9,7 @@ dist/
 .env.*
 !.env.example
 server/history-data.mjs
+server/course-ids.mjs
 *.log
 tools/video-translate/out/
 .superpowers/

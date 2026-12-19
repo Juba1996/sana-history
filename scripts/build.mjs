@@ -28,6 +28,14 @@ for (const name of ['atlas-early.js', 'atlas-modern.js', 'atlas.js', 'voice-fact
 const historicalPeople = Object.fromEntries(window.TARIH_ATLAS.people.map(({id,name,role,period,bio,source}) => [id,{id,name,role,period,bio,source,voiceFacts:window.TARIH_VOICE_FACTS[id] || ''}]));
 await fs.mkdir(path.join(root, 'server'), { recursive: true });
 await fs.writeFile(path.join(root, 'server/history-data.mjs'), '// Generated from the preserved atlas. Do not edit.\nexport const historicalPeople = '+JSON.stringify(historicalPeople,null,2)+';\n');
+/* server/course-ids.mjs: the lessons and units the server accepts coin claims for */
+const courseWindow = {};
+const courseContext = vm.createContext({ window: courseWindow });
+for (const name of ['lessons.js', 'early.js', 'late.js', 'culture.js', 'new-sections.js', 'activity-bank.js', 'history-sources.js', 'curriculum.js']) {
+  new vm.Script(await fs.readFile(path.join(root, name), 'utf8'), { filename: name }).runInContext(courseContext, { timeout: 2000 });
+}
+const course = courseWindow.TARIH_COURSE;
+await fs.writeFile(path.join(root, 'server/course-ids.mjs'), '// Generated from the course. Do not edit.\nexport const lessonIds = '+JSON.stringify([...course.lessonLocation.keys()])+';\nexport const unitIds = '+JSON.stringify(course.units.map(u => u.id))+';\n');
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 const missing = [];
 for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {

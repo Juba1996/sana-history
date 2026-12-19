@@ -46,3 +46,7 @@ Worker: `sana-history`. Адрес аккаунта: `ironman010112212.workers.d
    `"kv_namespaces": [{"binding": "ACCOUNTS", "id": "<namespace id>"}]`. The client ID is public; no secret is needed.
 
 Sessions are random IDs in KV (30 days) behind an HttpOnly cookie; Google tokens are verified against Google's keys and never stored. Synced data is every `sana-*`/`tarih-*` localStorage entry except the Gemini key.
+
+## Сана-коины
+
+Монеты вошедших пользователей хранятся в Durable Object `CoinVault` (привязка `COINS` в `wrangler.jsonc`). Он создаётся сам при выкладке, ничего настраивать в панели Cloudflare не нужно. Проверка после выкладки: `/api/coins` без входа отвечает `{"error":"signed_out"}`. Если выкладка падает с ошибкой про Durable Objects или адрес отвечает `not_configured`, сообщите разработчику: запасной вариант — хранить монеты в KV `ACCOUNTS`.
