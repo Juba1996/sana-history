@@ -44,17 +44,20 @@
     try { const {status, data} = await api(''); if (status === 200) setRemote(data); } catch {}
   }
 
-  /* reason: 'lesson' | 'unit' | 'game'. Never throws: null when nothing was added (offline, refused, unknown). */
+  /* reason: 'lesson' | 'unit' | 'game' | 'homework' | 'mistake'. Never throws: null when nothing was added (offline, refused,
+     unknown); {added: 0, already: true} when it had been claimed before. */
+  const ALREADY = () => ({added: 0, bonus: 0, capped: false, already: true});
   async function earn(reason, ref) {
     try {
       if (signedIn()) {
         const {status, data} = await api('/earn', {reason, ref});
+        if (status === 409 && data?.error === 'already_claimed') return ALREADY();
         if (status !== 200) return null;
         setRemote(data);
         return {added: data.added, bonus: data.bonus, capped: data.capped};
       }
       const r = R.earn(loadLocal(), {reason, ref}, {now: Date.now(), ...ids()});
-      if (!r.ok) return null;
+      if (!r.ok) return r.error === 'already_claimed' ? ALREADY() : null;
       saveLocal(r.wallet); changed();
       return {added: r.added, bonus: r.bonus, capped: r.capped};
     } catch { return null; }

@@ -56,6 +56,60 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
     await page.waitForTimeout(300);
   }
 
+  const today = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  const doneHomework = () => ({day: today(), lesson: 'stone-botai', items: [{key: 'ent:ancient-1', kind: 'ent', ref: 'ancient-1'}],
+    answers: {'ent:ancient-1': true}, paid: false});
+
+  await t.test('a signed-in student is paid on the account even when sign-in is slow to answer', async () => {
+    const page = await browser.newPage({viewport: {width: 1280, height: 900}});
+    const errors = [], calls = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/api/auth/me', async r => { await new Promise(x => setTimeout(x, 700));
+      r.fulfill({json: {enabled: true, clientId: 'x', user: {name: 'Ая', email: 'a@example.com', picture: '', profile: true, admin: false}}}); });
+    await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
+    await page.route('**/api/coins**', r => {
+      const p = new URL(r.request().url()).pathname;
+      calls.push(r.request().method() + ' ' + p + ' ' + (r.request().postData() || ''));
+      if (p.endsWith('/welcome')) return r.fulfill({status: 409, json: {error: 'already_welcomed'}});
+      r.fulfill({json: {balance: 15, today: {earned: 15, cap: 100}, streak: 0, owned: [], log: [], welcomed: true, added: 15, bonus: 0, capped: false}});
+    });
+    await page.addInitScript(hw => {
+      if (sessionStorage.getItem('t')) return;
+      sessionStorage.setItem('t', '1');
+      localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
+      localStorage.setItem('sana-language', 'kk');
+      localStorage.setItem('tarih-atlas-v1', JSON.stringify({completed: ['stone-botai']}));
+      localStorage.setItem('sana-homework-v1', JSON.stringify(hw));
+    }, doneHomework());
+    await page.goto(base + '#home');
+    await page.waitForTimeout(2500);
+    assert.ok(calls.some(c => c.startsWith('POST /api/coins/earn') && c.includes('"homework"')), calls.join('\n'));
+    assert.ok(!calls.some(c => c.includes('/welcome')), 'nothing is paid into the guest wallet');
+    assert.equal(await page.evaluate(() => localStorage.getItem('sana-coins-v1')), null);
+    assert.equal((await stored(page, 'sana-homework-v1')).paid, true);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('a homework already paid shows as paid', async () => {
+    const day = today();
+    const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai']}, 'sana-homework-v1': doneHomework(),
+      'sana-coins-v1': {balance: 15, day, earnedToday: 15, gamesToday: 0, claimed: {lesson: [], unit: []}, lastHomework: day, owned: [], purchases: [], log: []}});
+    assert.equal((await stored(page, 'sana-homework-v1')).paid, true);
+    assert.match(await page.locator('#homework-card').innerText(), /Бүгін орындалды · \+15 Сана-коин/);
+    assert.equal(await balance(page), 15);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('a finished lesson is never the new lesson of the day', async () => {
+    const {page, errors} = await open('#homework', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju']}});
+    assert.equal((await stored(page, 'sana-homework-v1')).lesson, null);
+    assert.equal(await page.locator('#hw-step-lesson').count(), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
   await t.test('the homework card is on the home page', async () => {
     const {page, errors} = await open('#home');
     const card = page.locator('#homework-card');

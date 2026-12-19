@@ -25,7 +25,8 @@
     const day = dayNow(), saved = read(KEY, null);
     if (saved && saved.day === day && Array.isArray(saved.items)) return {...saved, answers: {...(saved.answers || {})}};
     const next = nextLesson || nextOf(state);
-    const hw = core().build({day, nextLessonId: next?.id || null, lessonLocked: false, completed: state.completed,
+    const fresh = next && !state.completed.includes(next.id) ? next.id : null; // all finished, or a level test is next
+    const hw = core().build({day, nextLessonId: fresh, lessonLocked: false, completed: state.completed,
       unitOfLesson: id => course().lessonLocation.get(id)?.unit.id || null,
       lessonMistakes: window.SANA_MISTAKES?.lessonKeys() || [], entMistakes: Object.keys(read(ENT_KEY, {})),
       lessons: lessons(), entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era}))});
@@ -36,17 +37,28 @@
   const locked = id => !!id && !!window.SANA_AUTH?.known && !!window.SANA_ACCESS && !window.SANA_ACCESS.allowed('lesson', id);
   const progress = (hw, state) => core().status(locked(hw.lesson) ? {...hw, lesson: null} : hw, state.completed);
 
+  /* Claims wait until sign-in is known: before that a signed-in student would be paid into the guest wallet.
+     false when the page is about to reload for the account's progress. */
+  async function authReady() {
+    const A = window.SANA_AUTH;
+    if (!A) return true;
+    await A.ready;
+    return A.user ? (await A.synced) !== 'reload' : true;
+  }
   let paying = null;
   /* pays once when everything is done; a failed claim is tried again next time */
   function pay(hw, state) {
     if (hw.paid || !progress(hw, state).done || hw.day !== dayNow()) return Promise.resolve(false);
     if (paying) return paying;
     paying = (async () => {
+      if (!await authReady()) return false;
       const r = await window.SANA_COINS?.earn('homework', hw.day);
       if (!r) return false;
+      /* already paid (another device, another tab): it is paid all the same */
+      const added = r.already ? undefined : r.added;
       const saved = read(KEY, null);
-      if (saved?.day === hw.day) write(KEY, {...saved, paid: true, added: r.added});
-      hw.paid = true; hw.added = r.added;
+      if (saved?.day === hw.day) write(KEY, {...saved, paid: true, added});
+      hw.paid = true; hw.added = added;
       return true;
     })().finally(() => { paying = null; });
     return paying;
@@ -79,7 +91,7 @@
   function record(hw, item, right) {
     const mistake = isMistake(item);
     keep(hw, item, right);
-    if (right && mistake) { window.SANA_MISTAKES?.remove(item.key); window.SANA_COINS?.earn('mistake', item.key); }
+    if (right && mistake) { window.SANA_MISTAKES?.remove(item.key); authReady().then(ok => ok && window.SANA_COINS?.earn('mistake', item.key)); }
     if (!right && item.kind === 'ent') { const all = read(ENT_KEY, {}); all[item.ref] = (Number(all[item.ref]) || 0) + 1; write(ENT_KEY, all); }
   }
 
