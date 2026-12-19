@@ -158,3 +158,44 @@ test('catalog ids are unique and prices follow the spec', () => {
 test('level grows every 50 points', () => {
   assert.deepEqual([0, 49, 50, 260].map(R.level), [1, 1, 2, 6]);
 });
+
+test('homework gives 15 once a day and only for today', () => {
+  const today = R.dayKey(T0), yesterday = R.dayKey(T0 - DAY), tomorrow = R.dayKey(T0 + DAY);
+  const a = R.earn(R.emptyWallet(), {reason: 'homework', ref: today}, ctx());
+  assert.equal(a.ok, true); assert.equal(a.added, 15);
+  assert.equal(R.earn(a.wallet, {reason: 'homework', ref: today}, ctx()).error, 'already_claimed');
+  assert.equal(R.earn(a.wallet, {reason: 'homework', ref: yesterday}, ctx()).error, 'unknown_ref');
+  assert.equal(R.earn(R.emptyWallet(), {reason: 'homework', ref: tomorrow}, ctx()).error, 'unknown_ref');
+  const b = R.earn(a.wallet, {reason: 'homework', ref: tomorrow}, ctx(T0 + DAY));
+  assert.equal(b.ok, true); assert.equal(b.added, 15); assert.equal(b.wallet.balance, 30);
+});
+
+test('a homework started before midnight cannot be paid after it', () => {
+  const before = R.dayKey(T0);
+  const late = Date.UTC(2026, 11, 19, 19, 30); // 00:30 next day in Kazakhstan
+  assert.equal(R.earn(R.emptyWallet(), {reason: 'homework', ref: before}, ctx(late)).error, 'unknown_ref');
+});
+
+test('a fixed mistake gives 3, once a day, at most 15 a day', () => {
+  const keys = ['lesson:stone-botai:main', 'lesson:stone-botai:practice', 'ent:soviet-12', 'ent:ancient-1', 'lesson:saka-issyk:main', 'ent:khanate-3'];
+  const {wallet, out} = run(R.emptyWallet(), keys.map(ref => ({reason: 'mistake', ref})));
+  assert.deepEqual(out.map(r => r.added), [3, 3, 3, 3, 3, 0]);
+  assert.equal(R.earn(wallet, {reason: 'mistake', ref: keys[0]}, ctx()).error, 'already_claimed');
+  const next = R.earn(wallet, {reason: 'mistake', ref: keys[0]}, ctx(T0 + DAY));
+  assert.equal(next.ok, true); assert.equal(next.added, 3);
+});
+
+test('mistake keys must look right', () => {
+  const w = R.emptyWallet();
+  for (const ref of ['lesson:nope:main', 'lesson:stone-botai:activity', 'ent:mars-1', 'ent:soviet-1234', 'soviet-1', '', 5])
+    assert.equal(R.earn(w, {reason: 'mistake', ref}, ctx()).error, 'unknown_ref', String(ref));
+  assert.equal(R.earn(w, {reason: 'mistake', ref: 'ent:soviet-12'}, ctx()).ok, true);
+});
+
+test('homework and mistakes share the daily cap of 100', () => {
+  const {wallet} = run(R.emptyWallet(), lessons.slice(0, 9).map(ref => ({reason: 'lesson', ref})));
+  const h = R.earn(wallet, {reason: 'homework', ref: R.dayKey(T0)}, ctx());
+  assert.equal(h.added, 10); assert.equal(h.capped, true);
+  const m = R.earn(h.wallet, {reason: 'mistake', ref: 'ent:soviet-12'}, ctx());
+  assert.equal(m.ok, true); assert.equal(m.added, 0);
+});

@@ -71,6 +71,17 @@ test('a signed-in student earns 10 for a lesson once', async () => {
   assert.equal(v.body.balance, 10); assert.equal(v.body.today.cap, 100);
 });
 
+test('the server takes homework and mistake claims', async () => {
+  const env = setup();
+  const today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  const a = await earn(env, 2, 'homework', today);
+  assert.equal(a.status, 200); assert.equal(a.body.added, 15);
+  assert.equal((await earn(env, 2, 'homework', today)).status, 409);
+  const m = await earn(env, 2, 'mistake', 'lesson:stone-botai:main');
+  assert.equal(m.status, 200); assert.equal(m.body.added, 3);
+  assert.equal((await earn(env, 2, 'mistake', 'lesson:nope:main')).status, 400);
+});
+
 test('two students have separate wallets', async () => {
   const env = setup();
   await earn(env, 1, 'unit', 'ancient');

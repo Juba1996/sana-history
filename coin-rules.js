@@ -2,7 +2,8 @@
 /* Sana-coin rules. One file for both sides: the browser keeps a guest wallet with it, the server keeps the account
    wallet with it, so the numbers can never drift apart. Pure functions: a wallet goes in, a new wallet comes out. */
 (() => {
-  const RULES = Object.freeze({lesson: 10, unit: 30, game: 5, gameDailyMax: 20, dailyCap: 100, streakBonus: 50, streakEvery: 7, welcomeCap: 500, logSize: 20});
+  const RULES = Object.freeze({lesson: 10, unit: 30, game: 5, gameDailyMax: 20, dailyCap: 100, streakBonus: 50, streakEvery: 7, welcomeCap: 500, logSize: 20,
+    homework: 15, mistake: 3, mistakeDailyMax: 15});
   const GAMES = Object.freeze(['daily', 'quest', 'legend', 'duel', 'costume', 'ask', 'interview']);
   const MATERIAL_VALUE = Object.freeze({wood: 1, supplies: 2, linen: 3, leather: 4, iron: 6, yew: 9, steel: 12, silk: 18, livestock: 36});
   const RECIPE_COST = Object.freeze({
@@ -12,6 +13,7 @@
   const DAY = 86400e3;
   const KZ_OFFSET = 5 * 3600e3; // Kazakhstan: UTC+5
   const PURCHASE_ID = /^[\w-]{8,64}$/;
+  const MISTAKE = /^(lesson:([\w-]+):(main|practice)|ent:(ancient|medieval|khanate|colonial|soviet|independent)-\d{1,3})$/;
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
   const dayKey = now => new Date(now + KZ_OFFSET).toISOString().slice(0, 10);
@@ -21,24 +23,46 @@
 
   function emptyWallet() {
     return {balance: 0, day: '', earnedToday: 0, gamesToday: 0, claimed: {lesson: [], unit: []}, lastDaily: '', streakCount: 0,
-      owned: [], purchases: [], log: [], welcomed: false};
+      lastHomework: '', mistakesToday: [], mistakeCoinsToday: 0, owned: [], purchases: [], log: [], welcomed: false};
   }
   /* A copy of the wallet with today's counters reset when the day has changed. */
   function current(w, now) {
     const base = {...emptyWallet(), ...w, claimed: {lesson: [...(w.claimed?.lesson || [])], unit: [...(w.claimed?.unit || [])]},
-      owned: [...(w.owned || [])], purchases: [...(w.purchases || [])], log: [...(w.log || [])]};
+      mistakesToday: [...(w.mistakesToday || [])], owned: [...(w.owned || [])], purchases: [...(w.purchases || [])], log: [...(w.log || [])]};
     const today = dayKey(now);
-    if (base.day !== today) Object.assign(base, {day: today, earnedToday: 0, gamesToday: 0});
+    if (base.day !== today) Object.assign(base, {day: today, earnedToday: 0, gamesToday: 0, mistakesToday: [], mistakeCoinsToday: 0});
     return base;
   }
   const logged = (w, now, reason, ref, amount) => [{at: now, reason, ref, amount}, ...w.log].slice(0, RULES.logSize);
 
+  function known(reason, ref, now, lessonIds, unitIds) {
+    if (reason === 'lesson') return lessonIds.has(ref);
+    if (reason === 'unit') return unitIds.has(ref);
+    if (reason === 'game') return GAMES.includes(ref);
+    if (reason === 'homework') return ref === dayKey(now);
+    const m = MISTAKE.exec(ref);
+    return !!m && (!m[2] || lessonIds.has(m[2]));
+  }
+  /* homework of the day, or a mistake fixed today: both count toward the daily cap */
+  function task(w, reason, ref, now) {
+    if (reason === 'homework' ? w.lastHomework === w.day : w.mistakesToday.includes(ref)) return {ok: false, error: 'already_claimed'};
+    let amount = RULES[reason];
+    if (reason === 'mistake') amount = Math.min(amount, Math.max(0, RULES.mistakeDailyMax - (w.mistakeCoinsToday || 0)));
+    const added = Math.max(0, Math.min(amount, RULES.dailyCap - w.earnedToday));
+    if (reason === 'homework') w.lastHomework = w.day;
+    else { w.mistakesToday.push(ref); w.mistakeCoinsToday = (w.mistakeCoinsToday || 0) + added; }
+    w.earnedToday += added;
+    w.balance += added;
+    w.log = logged(w, now, reason, ref, added);
+    return {ok: true, wallet: w, added, bonus: 0, capped: added < RULES[reason]};
+  }
+
   function earn(wallet, {reason, ref} = {}, {now, lessonIds, unitIds}) {
-    if (!['lesson', 'unit', 'game'].includes(reason)) return {ok: false, error: 'unknown_reason'};
-    const known = reason === 'lesson' ? lessonIds.has(ref) : reason === 'unit' ? unitIds.has(ref) : GAMES.includes(ref);
-    if (typeof ref !== 'string' || !known) return {ok: false, error: 'unknown_ref'};
+    if (!['lesson', 'unit', 'game', 'homework', 'mistake'].includes(reason)) return {ok: false, error: 'unknown_reason'};
+    if (typeof ref !== 'string' || !known(reason, ref, now, lessonIds, unitIds)) return {ok: false, error: 'unknown_ref'};
     const w = current(wallet, now);
     const today = w.day;
+    if (reason === 'homework' || reason === 'mistake') return task(w, reason, ref, now);
     if (reason !== 'game' && w.claimed[reason].includes(ref)) return {ok: false, error: 'already_claimed'};
     if (ref === 'daily' && w.lastDaily === today) return {ok: false, error: 'already_claimed'};
     let amount = RULES[reason];
