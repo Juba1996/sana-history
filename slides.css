@@ -1,0 +1,56 @@
+/* Teacher slides (#slides/…): a 16:9 slide fitted into the stage; sizes inside a slide follow its width (cqw). */
+.slides-page{padding:14px 16px 10px;max-width:1500px;margin:0 auto}
+.slides-page:fullscreen{background:#081014;padding:10px;max-width:none;display:flex;flex-direction:column}
+.slides-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.slides-bar .slide-count{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.slides-tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.slides-tools .btn{margin:0}
+.slides-stage{display:grid;place-items:center;container-type:size;height:calc(100vh - 210px);min-height:180px;cursor:pointer;outline:none;user-select:none}
+.slides-stage:focus,.slides-stage:focus-visible{outline:none;box-shadow:none}
+.slides-page:fullscreen .slides-stage{flex:1;height:auto}
+.slides-page:fullscreen .slides-hint{display:none}
+.slides-hint{color:var(--dim);font-size:.8rem;text-align:center;margin:8px 0 0}
+.slides-status{text-align:center;color:var(--gold);font-size:.9rem;min-height:1.2em;margin:4px 0 0}
+.slides-note{max-width:640px}
+.slides-note h1{font:600 2rem/1.2 var(--serif);margin:0 0 10px}
+.slides-note p{color:var(--muted);line-height:1.6}
+
+.slide{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;container-type:inline-size;
+  background:radial-gradient(ellipse at 85% 10%,#e6b76722,transparent 55%),linear-gradient(150deg,#17262d,#0d171d);
+  border:1px solid #3b4a50;border-radius:1.2cqw;color:var(--ink);box-shadow:0 1cqw 4cqw #0007}
+.slide-body{position:absolute;inset:6cqw 6cqw 6.5cqw;display:flex;flex-direction:column;justify-content:center;gap:1.6cqw;overflow:hidden}
+.slide-brand{position:absolute;right:3cqw;bottom:2cqw;font:600 1.3cqw/1 var(--serif);color:#e6b767aa;letter-spacing:.02em}
+.slide h1{font:600 5.4cqw/1.1 var(--serif);margin:0;letter-spacing:-.02em}
+.slide h2{font:600 3.4cqw/1.15 var(--serif);margin:0;color:var(--gold)}
+.slide-sub{font-size:2.3cqw;color:#e9dfc9;margin:0}
+.slide-hook{font:500 3.4cqw/1.35 var(--serif);margin:0}
+.slide-bullets{margin:0;padding-left:3cqw;display:grid;gap:1.1cqw;font-size:2.2cqw;line-height:1.38}
+.slide-bullets li::marker{color:var(--gold)}
+.slide-q{font-size:2.4cqw;line-height:1.35;margin:0;font-weight:600}
+.slide-options{margin:0;padding-left:3.2cqw;display:grid;gap:.9cqw;font-size:2cqw;line-height:1.3}
+.slide-option{padding:.5cqw 1cqw;border-radius:.8cqw;border:.15cqw solid transparent}
+.slide-option.is-right{border-color:var(--gold);background:#302e25;color:#f3d08f}
+.slide-answer .slide-q{font-size:2cqw}
+.slide-answer .slide-options{font-size:1.75cqw}
+.slide-explain{font-size:1.8cqw;line-height:1.35;color:#d6dcd8;margin:0;border-left:.4cqw solid var(--gold);padding-left:1.4cqw}
+.slide-title .slide-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.slide-title::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b1519f2 0%,#0b1519c0 55%,#0b151930)}
+.slide-title .slide-body{z-index:1;justify-content:flex-end;right:30cqw}
+.slide-title .slide-brand{z-index:1}
+.slide-people{display:flex;gap:4cqw;justify-content:center}
+.slide-people figure{margin:0;display:grid;justify-items:center;gap:1.2cqw;width:22cqw}
+.slide-people img{width:17cqw;height:17cqw;border-radius:50%;object-fit:cover;object-position:50% 25%;border:.3cqw solid var(--gold)}
+.slide-people figcaption{font:600 2.1cqw/1.2 var(--serif);text-align:center}
+.slide-terms{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw 3cqw;margin:0}
+.slide-terms div{border-left:.35cqw solid var(--gold);padding-left:1.2cqw}
+.slide-terms dt{font-weight:700;font-size:1.9cqw}
+.slide-terms dd{margin:.3cqw 0 0;font-size:1.6cqw;line-height:1.3;color:#d6dcd8}
+.slide-sources{margin:0;padding-left:2.6cqw;display:grid;gap:1cqw;font-size:1.8cqw;line-height:1.3}
+.slide-sources small{display:block;color:var(--dim);font-size:1.3cqw;overflow-wrap:anywhere}
+
+.cls-slides .cls-hw-fields{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.cls-slides .cls-hw-fields select{max-width:100%}
+.cls-slides-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cls-slides-actions .btn{margin:0}
+.lesson-slides{width:100%;margin-bottom:12px}
+@media (max-width:650px){.slides-page{padding:10px 8px}.slides-stage{height:auto;aspect-ratio:16/9;width:100%}}

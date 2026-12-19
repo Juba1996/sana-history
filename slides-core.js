@@ -14,7 +14,18 @@
   const LANGS = ['kk', 'ru', 'en'];
   const label = (key, lang) => LABELS[key][Math.max(0, LANGS.indexOf(lang))];
   const words = s => s.split(/\s+/).filter(Boolean);
-  const sentences = p => String(p).trim().split(/(?<=[.!?…])\s+(?=[«"(—0-9A-ZА-ЯЁӘҒҚҢӨҰҮҺІ])/u).filter(Boolean);
+  /* a sentence ends at . ! ? … before a capital, unless the word before the dot is short or has dots in it
+     (б.з.б., ғғ., ж., в., г., т.е. are abbreviations, not ends) */
+  function sentences(p) {
+    const parts = String(p).trim().split(/(?<=[.!?…])\s+(?=[«"(—0-9A-ZА-ЯЁӘҒҚҢӨҰҮҺІ])/u).filter(Boolean), out = [];
+    for (const part of parts) {
+      const last = out.at(-1)?.split(/\s+/).at(-1) || '';
+      const word = last.replace(/[.!?…»")]+$/u, '');
+      if (out.length && /\.$/.test(last) && (word.length < 3 || word.includes('.'))) out[out.length - 1] += ' ' + part;
+      else out.push(part);
+    }
+    return out;
+  }
   /* the first sentence of every paragraph, then the next ones, while the slide has room; shown in reading order */
   function bullets(paragraphs, maxWords = 60, maxBullets = 4) {
     const all = paragraphs.map(sentences);

@@ -86,3 +86,9 @@ test('two lessons follow each other', () => {
   assert.equal(s[end + 1].lesson, 'usun-kangju');
   assert.ok(s.slice(end + 1).every(x => x.lesson === 'usun-kangju'));
 });
+
+test('abbreviations do not end a sentence', () => {
+  assert.deepEqual(S.bullets(['Б.з.б. VIII–III ғасырларда сақтар өмір сүрді. Кейін үйсіндер келді.']), ['Б.з.б. VIII–III ғасырларда сақтар өмір сүрді.', 'Кейін үйсіндер келді.']);
+  assert.deepEqual(S.bullets(['В XV в. Керей и Жанибек ушли. В 1465 г. Ханство возникло, т.е. Это было.']), ['В XV в. Керей и Жанибек ушли.', 'В 1465 г. Ханство возникло, т.е. Это было.']);
+  assert.deepEqual(S.bullets(['1465 ж. Керей көшті. Хандық құрылды.']), ['1465 ж. Керей көшті.', 'Хандық құрылды.']);
+});

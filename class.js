@@ -276,12 +276,38 @@
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
       ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
       <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form></section>`;
+    out.insertAdjacentHTML('beforeend', slidesView());
+    bindSlides(out);
     out.querySelector('.cls-new').onsubmit = async e => {
       e.preventDefault();
       const made = await api('', 'POST', {name: e.target.elements.namedItem('title').value});
       if (made.ok) location.hash = '#class/' + made.data.code;
       else alert(made.status === 409 ? pick('Сынып саны шегіне жетті.', 'Достигнут лимит классов.', 'Class limit reached.') : pick('Сынып құрылмады.', 'Не удалось создать класс.', 'Could not create the class.'));
     };
+  }
+
+  /* ---------- teacher: slides from 1–3 lessons (slides.js shows them, slides-pptx.js makes the file) ---------- */
+  function slidesView() {
+    if (!window.SANA_SLIDES) return '';
+    const lang = window.SANA_I18N?.lang || 'kk';
+    return `<section class="cls-box cls-slides"><h2>${pick('Презентация', 'Презентация', 'Slides')}</h2>
+      <form class="cls-slides-new"><p>${pick('1–3 сабақ таңдаңыз — сайт сабақ мәтінінен, «Терең» бөлімінен және сұрақтардан слайдтар жинайды. Сыныпта экраннан көрсетуге немесе PowerPoint файлын жүктеп, өзгертуге болады.',
+        'Выберите 1–3 урока — сайт соберёт слайды из текста урока, раздела «Терең» и вопросов. Их можно показать классу с экрана или скачать файлом PowerPoint и поправить.',
+        'Choose 1–3 lessons: the site builds slides from the lesson text, the «Терең» section and the questions. Show them to the class or download a PowerPoint file to edit.')}</p>
+        <div class="cls-hw-fields">${lessonSelect(true)}${lessonSelect(false)}${lessonSelect(false)}
+          <label>${pick('Тіл', 'Язык', 'Language')} <select name="lang">${[['kk', 'Қазақша'], ['ru', 'Русский'], ['en', 'English']].map(([c, n]) => `<option value="${c}"${c === lang ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+        <div class="cls-slides-actions"><button type="submit" class="btn">${pick('Көрсету', 'Показать', 'Show')}</button>
+          <button type="button" class="outline-btn" data-slides-download ${window.SANA_SLIDES_PPTX ? '' : 'hidden'}>${pick('PowerPoint жүктеу', 'Скачать PowerPoint', 'Download PowerPoint')}</button></div>
+        <p class="cls-msg" role="status"></p></form></section>`;
+  }
+  function bindSlides(out) {
+    const form = out.querySelector('.cls-slides-new');
+    if (!form) return;
+    const chosen = () => [...new Set([...form.querySelectorAll('select[name="lesson"]')].map(x => x.value).filter(Boolean))];
+    const lang = () => form.elements.namedItem('lang').value;
+    form.onsubmit = e => { e.preventDefault(); if (chosen().length) location.hash = window.SANA_SLIDES.href(chosen(), lang()); };
+    const dl = form.querySelector('[data-slides-download]');
+    if (dl) dl.onclick = () => { if (!form.reportValidity()) return; window.SANA_SLIDES_PPTX?.fromLessons(chosen(), lang(), dl, form.querySelector('.cls-msg')); };
   }
 
   function render(id, ctx) {

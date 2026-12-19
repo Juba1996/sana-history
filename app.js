@@ -385,7 +385,7 @@
       ${narrator[l.id]?`<section class="narrative"><div class="eyebrow">${ic('people')}Кейіпкер атынан · ${esc(l.title)}</div><blockquote>${narrator[l.id]}</blockquote><small>Сабаққа арнап кейіпкер атынан жазылған көркем мәтін.</small>${window.TARIH_ATLAS.byId.has(l.id)?`<a class="text-link" href="#ask/${l.id}">${ic('spark')} Кейіпкерге сұрақ қою</a>`:''}</section>`:''}
       ${l.id==='rider'||l.id==='abylai'?wardrobe():''}
       <section class="quiz" id="quiz" aria-label="Сабақ тапсырмалары"></section></div>
-      <aside class="lesson-aside"><div class="aside-block lesson-path"><div class="eyebrow">${ic('compass')}Оқу жолы · ${index+1}-деңгей</div>
+      <aside class="lesson-aside">${window.SANA_AUTH?.user&&window.SANA_SLIDES?`<a class="outline-btn lesson-slides" href="${window.SANA_SLIDES.href([l.id])}" data-i18n-skip>${ic('book')}${tr('Сабақ презентациясы','Презентация урока','Lesson slides')}</a>`:''}<div class="aside-block lesson-path"><div class="eyebrow">${ic('compass')}Оқу жолы · ${index+1}-деңгей</div>
         <h2>${esc(unit.name)}</h2><p id="reading-unit-count">Осы деңгейде ${unit.lessons.filter(done).length}/${unit.lessons.length} сабақ аяқталды.</p>
         <div class="bar"><span id="reading-unit-bar" style="width:${100*unit.lessons.filter(done).length/unit.lessons.length}%"></span></div>
         <a class="text-link" href="${journey.pathUrl(track,unit)}">Деңгейді көру ${ic('map')}</a></div>
