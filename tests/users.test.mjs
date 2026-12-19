@@ -43,6 +43,12 @@ test('admins come only from ADMIN_EMAILS, case-insensitively', () => {
   assert.equal(isAdmin({ADMIN_EMAILS: 'a@b.kz'}, null), false);
 });
 
+test('ADMIN_EMAILS typed with quotes, semicolons, spaces or line breaks still works', () => {
+  for (const v of ['"a@b.kz"', "'a@b.kz'", ' a@b.kz\n', 'x@y.kz; a@b.kz', 'x@y.kz\na@b.kz', '<a@b.kz>', 'a@b.kz.'])
+    assert.equal(isAdmin({ADMIN_EMAILS: v}, {email: 'a@b.kz'}), true, v);
+  assert.equal(isAdmin({ADMIN_EMAILS: '"x@y.kz"'}, {email: 'a@b.kz'}), false);
+});
+
 test('a signed-in user saves a profile; only an admin can read the user list', async () => {
   const env = setup();
   assert.equal((await handleUsers(req('/api/profile'), env)).status, 401);

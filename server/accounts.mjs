@@ -13,7 +13,7 @@
  * GET    /api/progress       {data|null, updatedAt}
  * PUT    /api/progress       {data:{key:value}, updatedAt}  (POST is accepted too, for sendBeacon)
  */
-import {touchUser, recordSignIn, isAdmin} from './users.mjs';
+import {touchUser, recordSignIn, isAdmin, adminEmails} from './users.mjs';
 
 const COOKIE = 'sana_session';
 const SESSION_TTL = 30 * 24 * 3600;
@@ -128,7 +128,7 @@ export async function handleAccounts(request, env) {
       }
       profile = Boolean(record.profile);
     } catch {}
-    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, admin: isAdmin(env, user)}});
+    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
   }
   if (!enabled(env)) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);

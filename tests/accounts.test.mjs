@@ -58,6 +58,11 @@ test('sign-in sets an HttpOnly session; me, sign-out and cross-origin rules', as
   const me = await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), e)).json();
   assert.equal(me.user.name, 'Айгерім'); assert.equal(me.clientId, clientId);
   assert.equal(me.user.profile, false); assert.equal(me.user.admin, false);
+  assert.equal(me.user.adminList, 'empty', 'a signed-in user learns only whether the admin list is set');
+  const withList = {...e, ADMIN_EMAILS: 'owner@example.com'};
+  const me2 = await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), withList)).json();
+  assert.equal(me2.user.adminList, 'set'); assert.equal(me2.user.admin, false);
+  assert.ok(!JSON.stringify(me2).includes('owner@example.com'), 'the list itself is never sent');
   const cross = new Request(origin + '/api/auth/session', {method: 'POST', headers: {origin: 'https://evil.example', 'content-type': 'application/json'}, body: JSON.stringify({idToken: await token(), nonce})});
   assert.equal((await handleAccounts(cross, e)).status, 403);
   assert.equal((await handleAccounts(req('/api/auth/session', 'POST', {idToken: await token(), nonce: 'short'}), e)).status, 400);

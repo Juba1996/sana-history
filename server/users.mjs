@@ -44,7 +44,10 @@ export function cleanProfile(body) {
 }
 
 export function adminEmails(env) {
-  return new Set(String(env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(s => s.includes('@')));
+  /* forgiving about how the secret was typed: commas, semicolons, spaces or new lines between addresses;
+     quotes, angle brackets and a trailing dot around one are dropped */
+  return new Set(String(env.ADMIN_EMAILS || '').split(/[\s,;]+/)
+    .map(s => s.replace(/^["'<]+|["'>.]+$/g, '').toLowerCase()).filter(s => s.includes('@')));
 }
 export const isAdmin = (env, user) => Boolean(user?.email) && adminEmails(env).has(String(user.email).toLowerCase());
 
