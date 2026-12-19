@@ -104,4 +104,7 @@
   addEventListener('hashchange', () => setTimeout(refresh, 0));
 
   window.SANA_ACCESS = {full, allowed, allowedHref, decorate, lockPage, refresh, DEMO_LESSONS};
+  /* the sign-in check can finish before this deferred file runs: catch up once the page is ready */
+  if (window.SANA_AUTH?.known) setTimeout(refresh, 0);
+  addEventListener('DOMContentLoaded', () => setTimeout(refresh, 0));
 })();
