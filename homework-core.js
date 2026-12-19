@@ -52,7 +52,7 @@
 
   function status(hw, completed = []) {
     const lessonDone = !hw.lesson || completed.includes(hw.lesson);
-    const questionsDone = hw.items.every(i => hw.answers && hw.answers[i.key]);
+    const questionsDone = hw.items.every(i => !!hw.answers && Object.prototype.hasOwnProperty.call(hw.answers, i.key));
     return {lessonDone, questionsDone, done: lessonDone && questionsDone};
   }
 

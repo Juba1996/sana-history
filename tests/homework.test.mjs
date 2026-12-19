@@ -88,7 +88,8 @@ test('status follows lessons finished anywhere and every answer', () => {
   assert.equal(H.status(hw, ['saka-issyk']).lessonDone, true);
   const answered = {...hw, answers: Object.fromEntries(hw.items.map(i => [i.key, {right: true}]))};
   assert.deepEqual(H.status(answered, ['saka-issyk']), {lessonDone: true, questionsDone: true, done: true});
-  assert.equal(H.status(answered, []).done, false);
+  assert.equal(H.status(answered, []).done, false);  const wrongToo = {...hw, answers: Object.fromEntries(hw.items.map(i => [i.key, false]))};
+  assert.equal(H.status(wrongToo, ['saka-issyk']).questionsDone, true, 'a wrong answer is still an answer');
 });
 
 test('units map to ENT eras', () => {
