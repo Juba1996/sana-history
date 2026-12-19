@@ -324,5 +324,5 @@
   }
 
   window.TARIH_PLAY?.register('homework', {nav: 'home', render});
-  window.SANA_HOMEWORK = {today, mountCard};
+  window.SANA_HOMEWORK = {today, mountCard, active: state => teacherActive(state)?.id || null};
 })();

@@ -26,7 +26,7 @@
     map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
     diamond:'<path d="m12 2 8.5 10L12 22 3.5 12z"/><path d="m12 7 4 5-4 5-4-5z"/>',
     left:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',right:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',down:'<path d="m6 9 6 6 6-6"/>',
-    check:'<path d="m4 12 5 5L20 6"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+    check:'<path d="m4 12 5 5L20 6"/>',menu:'<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
     box:'<path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10M7.5 5 17 9.1"/>',
     bookmark:'<path d="M6 3h12v18l-6-4-6 4V3z"/>',external:'<path d="M14 3h7v7m0-7L10 14M11 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/>',
     spark:'<path d="m12 2 1.8 6.3L19 11l-5.2 2.7L12 20l-1.8-6.3L5 11l5.2-2.7zM20 16v5m-2.5-2.5h5"/>',
@@ -90,8 +90,9 @@
   const preferredTrack = () => course.tracks.find(t=>t.id===state.lastTrack) || course.tracks[0];
   const nextLesson = () => course.nextIn(preferredTrack(),state);
   function updateUser(){
-    const coins=window.SANA_COINS?.view().balance||0, lvl=window.SANA_COINS?.level(xp())||1;
-    if(el('user-level')) el('user-level').textContent=tr(`${lvl}-деңгей · ${xp()} ұпай · ${coins} Сана-коин`,`Ур. ${lvl} · ${xp()} очков · ${coins} Сана-коинов`,`Lv ${lvl} · ${xp()} pts · ${coins} Sana-coins`);
+    const coins=window.SANA_COINS?.view().balance||0;
+    if(el('user-level')) el('user-level').textContent=levelText();
+    const sheetLevel=document.querySelector('#menu-sheet [data-sheet-level]');if(sheetLevel)sheetLevel.textContent=levelText();
     window.SANA_SHOP?.applyLook(state);
     const note=el('coins-note');
     if(note){note.hidden=!(coins>0&&window.SANA_AUTH?.enabled&&!window.SANA_AUTH?.user);note.textContent=tr('Кіргенде монеталарың аккаунтқа бір рет көшеді (ең көбі 500). Одан кейін басқа құрылғыдағы монеталар көшпейді.','При входе монеты переносятся в аккаунт один раз (не больше 500). Монеты с других устройств после этого не переносятся.','On sign-in your coins move to the account once (up to 500). Coins on other devices are not moved after that.');}
@@ -136,7 +137,63 @@
     m.hidden=!open;b.setAttribute('aria-expanded',String(open));
     if(open)placeNav(group);
   }
+  /* ---------- phone (≤650px): the bottom bar and the «Мәзір» sheet; mobile.css shows them only there ---------- */
+  const phone=()=>matchMedia('(max-width:650px)').matches;
+  const levelText=()=>{const coins=window.SANA_COINS?.view().balance||0,lvl=window.SANA_COINS?.level(xp())||1;return tr(`${lvl}-деңгей · ${xp()} ұпай · ${coins} Сана-коин`,`Ур. ${lvl} · ${xp()} очков · ${coins} Сана-коинов`,`Lv ${lvl} · ${xp()} pts · ${coins} Sana-coins`);};
+  const homeworkHref=()=>{const id=window.SANA_HOMEWORK?.active?.(state);return id?'#homework/'+id:'#homework';};
+  function tabFor(active){
+    if(route()[0]==='homework')return 'homework';
+    return navGroups().find(g=>g.match.includes(active))?.id.replace(/^(library|worlds|ask)$/,'menu')||'menu';
+  }
+  function tabbar(active){
+    let bar=el('tabbar'),sheet=el('menu-sheet');
+    if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('data-i18n-skip','');document.body.append(bar);}
+    if(!sheet){sheet=document.createElement('div');sheet.id='menu-sheet';sheet.className='menu-sheet';sheet.hidden=true;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('data-i18n-skip','');document.body.append(sheet);}
+    bar.setAttribute('aria-label',tr('Төменгі мәзір','Нижнее меню','Bottom menu'));
+    const on=tabFor(active),cur=id=>id===on?' aria-current="page"':'';
+    const tab=(id,href,icon,text)=>`<a href="${href}" data-tab="${id}"${cur(id)}>${ic(icon)}<span>${text}</span></a>`;
+    bar.innerHTML=tab('home','#home','compass',tr('Басты бет','Главная','Home'))+tab('learn','#path/'+preferredTrack().id,'book',tr('Оқу','Учёба','Learn'))
+      +tab('games','#games','award',window.SANA_GAME_HALL.title())+tab('homework',homeworkHref(),'check',tr('Тапсырма','Задание','Homework'))
+      +`<button type="button" data-tab="menu" aria-controls="menu-sheet" aria-expanded="false"${cur('menu')}>${ic('menu')}<span>${tr('Мәзір','Меню','Menu')}</span></button>`;
+    bar.querySelector('[data-tab="menu"]').onclick=()=>sheet.hidden?openSheet():closeSheet();
+    const groups=navGroups(),item=(href,icon,text)=>`<a href="${href}">${ic(icon)}<span>${text}</span></a>`;
+    const lang=window.SANA_I18N;
+    sheet.setAttribute('aria-label',tr('Мәзір','Меню','Menu'));
+    sheet.innerHTML=`<div class="sheet-panel"><div class="sheet-head"><b>${tr('Мәзір','Меню','Menu')}</b><button type="button" class="sheet-close" aria-label="${tr('Жабу','Закрыть','Close')}">×</button></div><div class="sheet-body">
+      <p class="sheet-level" data-sheet-level>${levelText()}</p>
+      ${lang?`<label class="sheet-lang"><span>${lang.t('language')}</span><select>${[['kk','Қазақша'],['ru','Русский'],['en','English']].map(([c,n])=>`<option value="${c}" lang="${c}"${c===lang.lang?' selected':''}>${n}</option>`).join('')}</select></label>`:''}
+      <section><h3>${tr('Бөлімдер','Разделы','Sections')}</h3>${groups.filter(g=>!g.items).map(g=>item(g.href,g.icon,g.label)).join('')}</section>
+      ${groups.filter(g=>g.items).map(g=>`<section><h3>${g.label}</h3>${g.items.map(([href,icon,title])=>item(href,icon,title)).join('')}</section>`).join('')}
+      <section><h3>${tr('Менің парақшам','Моя страница','My page')}</h3>${item('#collection','collection',tr('Жинақ','Коллекция','Collection'))}${item('#shop','box',tr('Дүкен','Магазин','Shop'))}${item('#class','people',tr('Сынып','Класс','Class'))}${window.SANA_AUTH?.user?.admin?item('#admin','lock',tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')):''}${item('#about','scroll',tr('Жоба және дереккөздер','О проекте и источники','About and sources'))}${item('#pricing','diamond',tr('Тарифтер','Тарифы','Pricing'))}<button type="button" class="sheet-guide">${ic('spark')}<span>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</span></button></section>
+      <div class="sheet-auth"></div></div></div>`;
+    sheet.querySelector('.sheet-close').onclick=()=>closeSheet(true);
+    sheet.querySelector('.sheet-guide').onclick=()=>{closeSheet();window.SANA_ONBOARD?.tour();};
+    sheet.querySelector('select')?.addEventListener('change',e=>{closeSheet();lang.setLang(e.target.value);lang.mount();});
+    sheet.onclick=e=>{if(e.target===sheet)closeSheet(true);};
+  }
+  /* the sign-in block (#auth-slot, filled by auth.js) moves into the sheet while it is open and back into the user menu after */
+  function openSheet(){
+    const sheet=el('menu-sheet');if(!sheet)return;
+    closeNav();closeMenu();
+    const slot=el('auth-slot');if(slot)sheet.querySelector('.sheet-auth').append(slot);
+    sheet.querySelector('[data-sheet-level]').textContent=levelText();
+    sheet.hidden=false;document.body.classList.add('sheet-open');
+    document.querySelector('#tabbar [data-tab="menu"]')?.setAttribute('aria-expanded','true');
+    sheet.querySelector('.sheet-close').focus({preventScroll:true});
+  }
+  function closeSheet(refocus){
+    const sheet=el('menu-sheet');if(!sheet||sheet.hidden)return;
+    const slot=el('auth-slot');if(slot&&el('user-menu'))el('user-menu').append(slot);
+    sheet.hidden=true;document.body.classList.remove('sheet-open');
+    const btn=document.querySelector('#tabbar [data-tab="menu"]');btn?.setAttribute('aria-expanded','false');
+    if(refocus)btn?.focus({preventScroll:true});
+  }
+  addEventListener('resize',()=>{if(!phone())closeSheet();});
+  /* on window, in capture: before access.js, which stops the click on a locked link and opens the sign-in window */
+  addEventListener('click',e=>{if(e.target.closest?.('#menu-sheet a'))closeSheet();},true);
+  addEventListener('sana:classhomework',()=>document.querySelector('#tabbar [data-tab="homework"]')?.setAttribute('href',homeworkHref()));
   function header(active){
+    closeSheet();
     const groups=navGroups();
     const link=(href,icon,text,cls)=>`<a href="${href}" ${cls?'class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`;
     const navHtml=groups.map(g=>{
@@ -145,7 +202,7 @@
       return `<span class="nav-group" data-nav="${g.id}"><button type="button" class="nav-btn${on?' active':''}" aria-expanded="false" aria-controls="nav-${g.id}" ${on?'aria-current="page"':''}>${ic(g.icon)}${g.label}${ic('down')}</button><span class="nav-menu" id="nav-${g.id}" hidden>${g.items.map(([href,icon,title,note])=>`<a href="${href}" class="nav-item"><span class="nav-item-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`).join('')}</span></span>`;
     }).join('');
     el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#shop" data-i18n-skip>${tr('Дүкен','Магазин','Shop')}</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a>${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><p class="coins-note" id="coins-note" data-i18n-skip hidden></p><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
-    el('user-button').onclick=()=>{closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
+    el('user-button').onclick=()=>{if(phone()){openSheet();return;}closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
     el('mast').querySelector('.user-menu-guide').onclick=()=>{closeMenu();window.SANA_ONBOARD?.tour();};
     el('mast').querySelectorAll('.nav-group').forEach(g=>{
       const b=g.querySelector('.nav-btn');if(!b)return;
@@ -153,6 +210,7 @@
       g.querySelector('.nav-menu').addEventListener('click',e=>{if(e.target.closest('a'))closeNav();});
     });
     el('mast').querySelector('.nav').addEventListener('scroll',()=>closeNav(),{passive:true});
+    tabbar(active);
     updateUser();
     window.SANA_AUTH?.mount();
     window.SANA_SHOP?.applyLook(state);
@@ -162,7 +220,7 @@
   function closeMenu(){if(el('user-menu')&&!el('user-menu').hidden){el('user-menu').hidden=true;el('user-button').setAttribute('aria-expanded','false');}}
   document.addEventListener('click',e=>{if(!e.target.closest('.user-wrap'))closeMenu();if(!e.composedPath().some(n=>n.classList?.contains('nav-group')||n.classList?.contains('ob-tour')))closeNav();const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
   document.addEventListener('submit',e=>{const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const open=document.querySelector('#mast .nav-menu:not([hidden])');if(open){closeNav();open.parentElement.querySelector('.nav-btn').focus();return;}if(el('user-menu')&&!el('user-menu').hidden){closeMenu();el('user-button').focus();}});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(el('menu-sheet')&&!el('menu-sheet').hidden){closeSheet(true);return;}const open=document.querySelector('#mast .nav-menu:not([hidden])');if(open){closeNav();open.parentElement.querySelector('.nav-btn').focus();return;}if(el('user-menu')&&!el('user-menu').hidden){closeMenu();el('user-button').focus();}});
   el('foot').innerHTML=`<div class="shell foot-inner"><a class="foot-brand" href="#home"><img src="assets/mark.svg" alt="">SANA History</a><a class="foot-project" href="#about">Жоба және дереккөздер</a><a class="foot-project" href="#pricing">Тарифтер</a><span class="foot-note">${ic('map')} Қазақстан тарихы мен мәдениетінің атласы</span></div>`;
   const slides=[
     {art:'auyl-panorama',title:'Ұлы даланың',em:'мұрасы',copy:'Киіз үйдің керегесінен қала қамалына дейін: Қазақстан тарихы мен мәдениетін сабақтар, тұлғалар және ойындар арқылы таны.',action:'Оқуды бастау',href:'#path/history'},
