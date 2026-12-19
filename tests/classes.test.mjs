@@ -76,3 +76,73 @@ test('results are validated and trimmed', () => {
   assert.equal(cleanResult({...result, eras: {soviet: [5, 4]}}), null);
   assert.deepEqual(cleanResult({...result, wrong: ['x', 'khanate-1', '<script>']}).wrong, ['khanate-1']);
 });
+
+const day = (offset = 0) => new Date(Date.now() + 5 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
+const qs = n => Array.from({length: n}, (_, i) => `colonial-${i + 1}`);
+async function classWithStudent(e) {
+  const cookie = await session(e);
+  const {code} = await (await handleClasses(req('/api/class', 'POST', {name: '9 А'}, {cookie}), e)).json();
+  const {studentId, token} = await (await handleClasses(req(`/api/class/${code}/join`, 'POST', {name: 'Дана'}), e)).json();
+  return {cookie, code, studentId, token};
+}
+const setHw = (e, code, cookie, body) => handleClasses(req(`/api/class/${code}/homework`, 'POST', body, {cookie}), e);
+
+test('a teacher sets homework; it is validated', async () => {
+  const e = env();
+  const {cookie, code} = await classWithStudent(e);
+  const good = {lessons: ['stone-botai'], questions: qs(5), due: day(7)};
+  const r = await setHw(e, code, cookie, good);
+  assert.equal(r.status, 201);
+  const {homework} = await r.json();
+  assert.match(homework.id, /^[a-f0-9]{16}$/);
+  assert.deepEqual([homework.lessons, homework.questions, homework.due], [good.lessons, good.questions, good.due]);
+  const view = await (await handleClasses(req(`/api/class/${code}`, 'GET', undefined, {cookie}), e)).json();
+  assert.deepEqual(view.homework.map(h => h.id), [homework.id]);
+  for (const bad of [{lessons: []}, {lessons: ['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju']}, {lessons: ['nope']},
+    {lessons: ['stone-botai', 'stone-botai']}, {questions: qs(4)}, {questions: qs(21)}, {questions: [...qs(4), 'colonial-1']},
+    {questions: [...qs(4), 'mars-1']}, {due: day(-1)}, {due: day(61)}, {due: '2026-13-01'}])
+    assert.equal((await setHw(e, code, cookie, {...good, ...bad})).status, 400, JSON.stringify(bad));
+  assert.equal((await setHw(e, code, undefined, good)).status, 401);
+  assert.equal((await setHw(e, code, await session(e, 't-2', 'Basqa'), good)).status, 404);
+  for (let i = 1; i < 30; i++) assert.equal((await setHw(e, code, cookie, good)).status, 201);
+  assert.equal((await setHw(e, code, cookie, good)).status, 409);
+});
+
+test('students see homework and send their own result', async () => {
+  const e = env();
+  const {cookie, code, studentId, token} = await classWithStudent(e);
+  const {homework} = await (await setHw(e, code, cookie, {lessons: ['stone-botai', 'bronze-steppe'], questions: qs(5), due: day(3)})).json();
+  const me = await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json();
+  assert.deepEqual(me.homework.map(h => h.id), [homework.id]);
+  assert.deepEqual(me.mine, {});
+  const send = (body, id = homework.id) => handleClasses(req(`/api/class/${code}/homework/${id}/result`, 'POST', body), e);
+  const ok = {score: 4, total: 5, wrong: ['colonial-2'], lessons: ['stone-botai']};
+  assert.equal((await send({studentId, token: 'f'.repeat(64), result: ok})).status, 403);
+  assert.equal((await send({studentId, token, result: ok}, 'a'.repeat(16))).status, 404);
+  assert.equal((await send({studentId, token, result: {...ok, total: 6}})).status, 400);
+  assert.equal((await send({studentId, token, result: {...ok, score: 6}})).status, 400);
+  assert.equal((await send({studentId, token, result: {...ok, wrong: ['soviet-1']}})).status, 400);
+  assert.equal((await send({studentId, token, result: {...ok, lessons: ['saka-issyk']}})).status, 400);
+  assert.equal((await send({studentId, token, result: ok})).status, 200);
+  const first = (await (await handleClasses(req(`/api/class/${code}`, 'GET', undefined, {cookie}), e)).json()).students[0].homework[homework.id];
+  assert.deepEqual([first.score, first.total, first.wrong, first.lessons], [4, 5, ['colonial-2'], ['stone-botai']]);
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal((await send({studentId, token, result: {...ok, lessons: ['stone-botai', 'bronze-steppe']}})).status, 200);
+  const again = (await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json()).mine[homework.id];
+  assert.deepEqual(again.lessons, ['stone-botai', 'bronze-steppe']);
+  assert.equal(again.first, first.first);
+  assert.ok(again.t > first.t);
+});
+
+test('deleting homework or the class removes it', async () => {
+  const e = env();
+  const {cookie, code, studentId, token} = await classWithStudent(e);
+  const {homework} = await (await setHw(e, code, cookie, {lessons: ['stone-botai'], questions: qs(5), due: day(0)})).json();
+  assert.equal((await handleClasses(req(`/api/class/${code}/homework/${homework.id}`, 'DELETE', undefined, {cookie: await session(e, 't-2', 'B')}), e)).status, 404);
+  assert.equal((await handleClasses(req(`/api/class/${code}/homework/${homework.id}`, 'DELETE', undefined, {cookie}), e)).status, 200);
+  assert.deepEqual((await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json()).homework, []);
+  await setHw(e, code, cookie, {lessons: ['stone-botai'], questions: qs(5), due: day(0)});
+  assert.ok(e.ACCOUNTS.map.has('hw:' + code));
+  assert.equal((await handleClasses(req(`/api/class/${code}`, 'DELETE', undefined, {cookie}), e)).status, 200);
+  assert.equal(e.ACCOUNTS.map.has('hw:' + code), false);
+});
