@@ -1,0 +1,43 @@
+/* «Дүкен» — Sana-coin shop, bought cards in the collection, header frames and titles */
+.shop-head { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 28px; }
+.shop-head p { color: var(--muted); max-width: 62ch; line-height: 1.55; }
+.shop-wallet { display: grid; justify-items: end; gap: 2px; padding: 16px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.shop-wallet strong { font: 600 2.2rem/1 var(--serif); color: var(--gold); }
+.shop-wallet small { color: var(--dim); }
+.shop-pet { margin-bottom: 32px; }
+.shop-status { min-height: 1.4em; color: var(--gold); }
+.shop-shelf { margin: 34px 0; }
+.shop-shelf > p { color: var(--muted); margin: .3rem 0 1rem; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.shop-item { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.shop-art { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--panel2); color: var(--gold); overflow: hidden; }
+.shop-art img { width: 100%; height: 100%; object-fit: cover; }
+.shop-art svg { width: 46%; height: 46%; }
+.shop-body { padding: 12px 14px 0; }
+.shop-body h3 { margin: 0; font-size: 1.05rem; }
+.shop-body p { margin: .25rem 0 0; color: var(--dim); font-size: .88rem; }
+.shop-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 14px 14px; margin-top: auto; }
+.shop-price { color: var(--dim); font-size: .9rem; }
+.shop-owned { display: inline-flex; gap: 4px; align-items: center; color: #9fd8a6; font-size: .92rem; }
+.shop-owned svg { width: 16px; height: 16px; }
+.shop-buy:disabled { opacity: .55; cursor: not-allowed; }
+.shop-choose[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.shop-title-demo { font: italic 600 1.3rem var(--serif); color: var(--gold); }
+.shop-frame-demo { width: 64px; height: 64px; border-radius: 50%; background: var(--panel); }
+.shop-bought { margin-top: 36px; }
+/* items bought for the horse, over its picture */
+.rw-pet-art { position: relative; }
+.shop-wear-row { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; pointer-events: none; }
+.shop-wear { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(13, 23, 29, .78); border: 1px solid var(--gold); color: var(--gold); }
+.shop-wear svg { width: 26px; height: 26px; }
+/* header badge frames and title */
+.frame-gold-oyu { box-shadow: 0 0 0 2px #e6b767, 0 0 0 4px rgba(230, 183, 103, .35); }
+.frame-silver { box-shadow: 0 0 0 2px #cfd6d8, 0 0 0 4px rgba(207, 214, 216, .3); }
+.frame-sky { box-shadow: 0 0 0 2px #6fb3e0, 0 0 0 4px rgba(111, 179, 224, .3); }
+.user-title { display: block; font-size: .72rem; font-style: italic; color: var(--gold); }
+.coins-note { font-size: .82rem; color: var(--muted); line-height: 1.4; }
+@media (max-width: 640px) {
+  .shop-head { align-items: stretch; }
+  .shop-wallet { justify-items: start; }
+  .shop-grid { grid-template-columns: 1fr; }
+}

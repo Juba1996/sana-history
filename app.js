@@ -92,6 +92,7 @@
   function updateUser(){
     const coins=window.SANA_COINS?.view().balance||0, lvl=window.SANA_COINS?.level(xp())||1;
     if(el('user-level')) el('user-level').textContent=tr(`${lvl}-деңгей · ${xp()} ұпай · ${coins} Сана-коин`,`Ур. ${lvl} · ${xp()} очков · ${coins} Сана-коинов`,`Lv ${lvl} · ${xp()} pts · ${coins} Sana-coins`);
+    window.SANA_SHOP?.applyLook(state);
     const note=el('coins-note');
     if(note){note.hidden=!(coins>0&&window.SANA_AUTH?.enabled&&!window.SANA_AUTH?.user);note.textContent=tr('Кіргенде монеталарың аккаунтқа бір рет көшеді (ең көбі 500). Одан кейін басқа құрылғыдағы монеталар көшпейді.','При входе монеты переносятся в аккаунт один раз (не больше 500). Монеты с других устройств после этого не переносятся.','On sign-in your coins move to the account once (up to 500). Coins on other devices are not moved after that.');}
     if(el('user-status')) el('user-status').textContent=`Аяқталған сабақтар: ${state.completed.length}/${total}. Тәжірибе ұпайы: ${xp()}.`;
@@ -143,7 +144,7 @@
       if(!g.items)return `<span class="nav-group" data-nav="${g.id}">${link(g.href,g.icon,g.label,on)}</span>`;
       return `<span class="nav-group" data-nav="${g.id}"><button type="button" class="nav-btn${on?' active':''}" aria-expanded="false" aria-controls="nav-${g.id}" ${on?'aria-current="page"':''}>${ic(g.icon)}${g.label}${ic('down')}</button><span class="nav-menu" id="nav-${g.id}" hidden>${g.items.map(([href,icon,title,note])=>`<a href="${href}" class="nav-item"><span class="nav-item-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`).join('')}</span></span>`;
     }).join('');
-    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#workshop">Шеберханаға өту</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a>${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><p class="coins-note" id="coins-note" data-i18n-skip hidden></p><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
+    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#shop" data-i18n-skip>${tr('Дүкен','Магазин','Shop')}</a><a href="#class" data-i18n-skip>${tr('Сынып · мұғалім мен оқушы','Класс · учитель и ученик','Class · teacher and student')}</a>${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><p class="coins-note" id="coins-note" data-i18n-skip hidden></p><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
     el('user-button').onclick=()=>{closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
     el('mast').querySelector('.user-menu-guide').onclick=()=>{closeMenu();window.SANA_ONBOARD?.tour();};
     el('mast').querySelectorAll('.nav-group').forEach(g=>{
@@ -154,6 +155,7 @@
     el('mast').querySelector('.nav').addEventListener('scroll',()=>closeNav(),{passive:true});
     updateUser();
     window.SANA_AUTH?.mount();
+    window.SANA_SHOP?.applyLook(state);
   }
   window.SANA_NAV={open:id=>{const g=document.querySelector(`#mast .nav-group[data-nav="${id}"]`);if(g&&g.querySelector('.nav-menu'))openNav(g,true);},close:()=>closeNav(),place:()=>document.querySelectorAll('#mast .nav-group').forEach(g=>{const m=g.querySelector('.nav-menu');if(m&&!m.hidden)placeNav(g);})};
   addEventListener('resize',()=>window.SANA_NAV.place());
@@ -364,9 +366,22 @@
     };
     buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0);
   }
+  /* Sana-coins: cards bought in the shop join the collection, below its own panels */
+  function boughtCards(){
+    const draw=()=>{
+      const root=el('rewards-root');if(!root||!window.SANA_SHOP)return;
+      root.querySelector('.shop-bought')?.remove();
+      const have=new Set(window.SANA_COINS?.view().owned||[]);
+      const cards=(window.SANA_SHOP_CATALOG||[]).filter(i=>i.kind==='card'&&have.has(i.id));
+      if(cards.length)root.insertAdjacentHTML('beforeend',`<section class="shop-bought" data-i18n-skip><h2>${tr('Сатып алынған карталар','Купленные карточки','Bought cards')}</h2><div class="shop-grid">${cards.map(i=>window.SANA_SHOP.cardHtml(i,context())).join('')}</div></section>`);
+    };
+    draw();window.addEventListener('sana:coinschange',draw);
+    return ()=>window.removeEventListener('sana:coinschange',draw);
+  }
   function render(rememberTrack=true){
     dispose();dispose=()=>{};
     const [view,id,stage]=route();let title='Басты бет';
+    if(view==='workshop'){location.replace('#shop');return;}
     if(window.SANA_ACCESS&&!window.SANA_ACCESS.allowed(view,id,stage)){
       header(view==='person'?'people':view==='sound'||view==='game'?'practice':view);window.SANA_ACCESS.lockPage(context());
       title=tr('Тіркелгеннен кейін ашылады','Откроется после регистрации','Opens after you register');
@@ -391,7 +406,7 @@
     else if(view==='about'){header('about');window.TARIH_PRACTICE.about(context());title='Жоба және дереккөздер';}
     else if(view==='section'&&c){header(c.id==='people'?'people':'library');library(c,stage);title=c.name;}
     else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header(c.id==='people'?'people':'path');lesson(c,l);title=l.title;}
-    else if(view==='collection'||view==='workshop'){header(view);el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';dispose=window.renderRewards(el('rewards-root'),state,save,view,id,context());title=view==='workshop'?'Шеберхана':'Жинақ';}
+    else if(view==='collection'){header(view);el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header(['battle','territory','chess','forks'].includes(view)?'games':def.nav||'practice');const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
     else{header(view==='home'&&id==='catalog'?'library':'home');home();}
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});

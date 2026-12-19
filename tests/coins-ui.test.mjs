@@ -113,4 +113,47 @@ test('sana-coins in the browser', {skip: !chromium && 'playwright is not install
     assert.equal(await page.evaluate(() => window.SANA_COINS.view().balance), 67);
     await page.close();
   });
+  await t.test('the workshop address opens the shop, with the pet and the four shelves', async () => {
+    const {page, errors} = await open('#workshop');
+    assert.match(page.url(), /#shop$/);
+    for (const kind of ['card', 'pet', 'frame', 'title']) assert.equal(await page.locator(`.shop-shelf[data-kind="${kind}"]`).count(), 1, kind);
+    assert.equal(await page.locator('.shop-page .rw-pet-art').count(), 1, 'the pet stays, now next to its shop');
+    assert.equal(await page.locator('[data-rw-tab="craft"], [data-rw-tab="trade"]').count(), 0, 'no crafting or trading any more');
+    assert.match(await page.locator('#user-menu').innerHTML(), /href="#shop"/);
+    assert.doesNotMatch(await page.locator('#user-menu').innerHTML(), /href="#workshop"/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  const rich = {balance: 300, day: '', earnedToday: 0, gamesToday: 0, claimed: {lesson: [], unit: []}, dailyDays: [], owned: [], purchases: [], log: [], welcomed: false};
+
+  await t.test('buying with enough coins marks the item as owned; a double click charges once', async () => {
+    const {page, errors} = await open('#shop', {wallet: rich});
+    await page.locator('[data-buy="pet-kora"]').dblclick();
+    await page.waitForSelector('[data-item="pet-kora"] .shop-owned');
+    assert.equal(await page.evaluate(() => window.SANA_COINS.view().balance), 150);
+    assert.match(await page.locator('#shop-balance').innerText(), /150/);
+    assert.equal(await page.locator('.shop-page .rw-pet-art .shop-wear[data-wear="pet-kora"]').count(), 1, 'the bought item shows on the pet');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('not enough coins keeps the button disabled with the price shown', async () => {
+    const {page} = await open('#shop', {wallet: {...rich, balance: 70}});
+    const button = page.locator('[data-buy="pet-er"]');
+    assert.equal(await button.isDisabled(), true);
+    assert.match(await button.innerText(), /200/);
+    assert.equal(await page.locator('[data-buy="title-batyr"]').isDisabled(), false);
+    await page.close();
+  });
+
+  await t.test('a bought card shows in the collection and a chosen title shows in the header', async () => {
+    const {page} = await open('#shop', {wallet: {...rich, owned: ['card-farabi', 'title-batyr']}});
+    await page.locator('[data-wear-choose="title-batyr"]').click();
+    assert.match(await page.locator('.user-title').innerText(), /Батыр/);
+    await page.evaluate(() => { location.hash = '#collection'; });
+    await page.waitForTimeout(600);
+    assert.equal(await page.locator('.shop-bought [data-item="card-farabi"]').count(), 1);
+    await page.close();
+  });
 });
