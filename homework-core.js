@@ -56,5 +56,35 @@
     return {lessonDone, questionsDone, done: lessonDone && questionsDone};
   }
 
-  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle});
+  /* ---- homework from the teacher ---- */
+  const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+  function pickQuestions({lessons, count, unitOfLesson, entQuestions, rand}) {
+    const eras = new Set(lessons.map(id => UNIT_ERA[unitOfLesson(id)]).filter(Boolean));
+    const pool = entQuestions.filter(q => !eras.size || eras.has(q.era));
+    return shuffle(pool, rand).slice(0, count).map(q => q.id);
+  }
+  const teacherItems = hw => hw.questions.map(id => ({key: 'ent:' + id, kind: 'ent', ref: id}));
+  function teacherStatus(hw, answers = {}, completed = []) {
+    const lessonsDone = hw.lessons.every(id => completed.includes(id));
+    const questionsDone = hw.questions.every(id => has(answers, 'ent:' + id));
+    const score = hw.questions.filter(id => answers['ent:' + id] === true).length;
+    const wrong = hw.questions.filter(id => answers['ent:' + id] === false);
+    return {lessonsDone, questionsDone, done: lessonsDone && questionsDone, score, wrong};
+  }
+  /* the last moment of the due day in Kazakhstan (UTC+5) */
+  const dueEnd = due => Date.parse(due + 'T00:00:00Z') + 86400e3 - 5 * 3600e3;
+  function report(hw, students) {
+    const end = dueEnd(hw.due), missed = {};
+    const rows = students.map(s => {
+      const r = s.homework?.[hw.id];
+      if (!r) return {id: s.id, name: s.name, state: 'none', score: null, total: hw.questions.length, late: false};
+      (r.wrong || []).forEach(id => { missed[id] = (missed[id] || 0) + 1; });
+      const state = hw.lessons.every(id => (r.lessons || []).includes(id)) ? 'done' : 'questions';
+      return {id: s.id, name: s.name, state, score: r.score, total: r.total, late: r.first > end};
+    });
+    return {rows, done: rows.filter(r => r.state === 'done').length,
+      missed: Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({id, n}))};
+  }
+
+  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle, pickQuestions, teacherItems, teacherStatus, dueEnd, report});
 })();

@@ -125,3 +125,45 @@ test('a wrong answer in a lesson goes to the notebook', () => {
   assert.ok(at('mistakes.js') > 0 && at('mistakes.js') < at('lesson-review.js'));
   assert.ok(at('homework-core.js') > at('coin-rules.js'));
 });
+
+test('teacher questions come from the eras of the chosen lessons', () => {
+  const imperial = course.units.find(u => u.id === 'imperial').lessons[0].id;
+  const ids = H.pickQuestions({lessons: [imperial], count: 10, unitOfLesson, entQuestions, rand: H.seeded('x')});
+  assert.equal(ids.length, 10); assert.equal(new Set(ids).size, 10);
+  assert.ok(ids.every(id => eraOf[id] === 'colonial'));
+  const culture = course.units.find(u => u.id === 'customs').lessons[0].id;
+  const any = H.pickQuestions({lessons: [culture], count: 20, unitOfLesson, entQuestions, rand: H.seeded('y')});
+  assert.equal(any.length, 20);
+  assert.ok(new Set(any.map(id => eraOf[id])).size > 1);
+});
+
+const assignment = {id: 'a'.repeat(16), lessons: ['stone-botai', 'bronze-steppe'], questions: ['ancient-1', 'ancient-2', 'ancient-3', 'ancient-4', 'ancient-5'], due: '2026-12-25'};
+
+test('teacher status needs every lesson and every answer', () => {
+  assert.deepEqual(H.teacherItems(assignment)[0], {key: 'ent:ancient-1', kind: 'ent', ref: 'ancient-1'});
+  const answers = {'ent:ancient-1': true, 'ent:ancient-2': false, 'ent:ancient-3': true, 'ent:ancient-4': true, 'ent:ancient-5': false};
+  const half = H.teacherStatus(assignment, answers, ['stone-botai']);
+  assert.deepEqual([half.lessonsDone, half.questionsDone, half.done], [false, true, false]);
+  const all = H.teacherStatus(assignment, answers, ['stone-botai', 'bronze-steppe']);
+  assert.deepEqual(all, {lessonsDone: true, questionsDone: true, done: true, score: 3, wrong: ['ancient-2', 'ancient-5']});
+  assert.equal(H.teacherStatus(assignment, {'ent:ancient-1': true}, ['stone-botai', 'bronze-steppe']).done, false);
+});
+
+test('the due day ends at Kazakhstan midnight', () => {
+  assert.equal(H.dueEnd('2026-12-25'), Date.UTC(2026, 11, 25, 19)); // 26 Dec 00:00 in Kazakhstan
+});
+
+test('the report shows who did it, late or not, and the most missed questions', () => {
+  const end = H.dueEnd(assignment.due);
+  const both = ['stone-botai', 'bronze-steppe'];
+  const students = [
+    {id: '1', name: 'Әли', homework: {[assignment.id]: {first: end - 1000, score: 4, total: 5, wrong: ['ancient-2'], lessons: both}}},
+    {id: '2', name: 'Бек', homework: {[assignment.id]: {first: end + 1000, score: 3, total: 5, wrong: ['ancient-2', 'ancient-3'], lessons: both}}},
+    {id: '3', name: 'Дана', homework: {[assignment.id]: {first: end - 5000, score: 5, total: 5, wrong: [], lessons: ['stone-botai']}}},
+    {id: '4', name: 'Ерлан', homework: {}}];
+  const r = H.report(assignment, students);
+  assert.deepEqual(r.rows.map(x => [x.name, x.state, x.late]), [['Әли', 'done', false], ['Бек', 'done', true], ['Дана', 'questions', false], ['Ерлан', 'none', false]]);
+  assert.equal(r.done, 2);
+  assert.deepEqual(r.missed[0], {id: 'ancient-2', n: 2});
+  assert.equal(r.rows[1].score, 3);
+});
