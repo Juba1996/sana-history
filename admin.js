@@ -33,15 +33,41 @@
     const L = labels(), f = filter.trim().toLowerCase();
     const list = f ? users.filter(u => `${u.name} ${u.email} ${L.region?.[u.region] || ''}`.toLowerCase().includes(f)) : users;
     const done = users.filter(u => u.role).length, week = users.filter(u => Date.now() - u.created < 7 * 864e5).length;
-    root.innerHTML = `<div class="adm-stats"><div><b>${users.length}</b><span>${pick('тіркелген', 'зарегистрировано', 'registered')}</span></div><div><b>${done}</b><span>${pick('сауалнама толтырды', 'заполнили анкету', 'filled in the questionnaire')}</span></div><div><b>${week}</b><span>${pick('соңғы 7 күнде', 'за последние 7 дней', 'in the last 7 days')}</span></div></div>
+    const active = users.filter(u => Date.now() - u.lastSeen < 7 * 864e5).length, blocked = users.filter(u => u.blocked).length;
+    root.innerHTML = `<div class="adm-stats"><div><b>${users.length}</b><span>${pick('тіркелген', 'зарегистрировано', 'registered')}</span></div><div><b>${done}</b><span>${pick('сауалнама толтырды', 'заполнили анкету', 'filled in the questionnaire')}</span></div><div><b>${week}</b><span>${pick('соңғы 7 күнде тіркелді', 'новых за 7 дней', 'new in the last 7 days')}</span></div><div><b>${active}</b><span>${pick('7 күнде кірді', 'заходили за 7 дней', 'active in the last 7 days')}</span></div><div><b>${blocked}</b><span>${pick('бұғатталған', 'заблокировано', 'blocked')}</span></div></div>
       <div class="adm-groups"><div><h3>${pick('Кім', 'Кто', 'Who')}</h3>${counts(users, 'role', L)}</div><div><h3>${pick('Мақсат', 'Цель', 'Goal')}</h3>${counts(users, 'goal', L)}</div><div><h3>${pick('Сынып', 'Класс', 'Grade')}</h3>${counts(users.filter(u => u.role === 'student'), 'grade', L)}</div><div><h3>${pick('Өңір', 'Регион', 'Region')}</h3>${counts(users, 'region', L)}</div><div><h3>${pick('Қайдан білді', 'Откуда узнали', 'Heard from')}</h3>${counts(users, 'source', L)}</div></div>
       <div class="adm-tools"><input type="search" class="adm-search" value="${esc(filter)}" placeholder="${pick('Аты, пошта немесе өңір', 'Имя, почта или регион', 'Name, email or region')}" aria-label="${pick('Іздеу', 'Поиск', 'Search')}"><button type="button" class="outline-btn adm-csv">${ic('collection')}${pick('CSV жүктеу', 'Скачать CSV', 'Download CSV')}</button><button type="button" class="outline-btn adm-reload">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div>
-      <div class="adm-wrap"><table class="adm-table"><thead><tr><th>${pick('Аты', 'Имя', 'Name')}</th><th>Email</th><th>${pick('Тіркелді', 'Регистрация', 'Registered')}</th><th>${pick('Соңғы кіру', 'Последний вход', 'Last seen')}</th><th>${pick('Кім', 'Кто', 'Who')}</th><th>${pick('Сынып', 'Класс', 'Grade')}</th><th>${pick('Мақсат', 'Цель', 'Goal')}</th><th>${pick('Өңір', 'Регион', 'Region')}</th><th>${pick('Қайдан', 'Откуда', 'Source')}</th></tr></thead>
-      <tbody>${list.map(u => `<tr><td>${esc(u.name || '—')}</td><td>${esc(u.email)}</td><td>${day(u.created)}</td><td>${day(u.lastSeen)}</td><td>${u.role ? esc(L.role?.[u.role] || u.role) : `<span class="adm-none">${pick('сауалнама жоқ', 'нет анкеты', 'no answers')}</span>`}</td><td>${esc(u.grade || '')}</td><td>${esc(L.goal?.[u.goal] || u.goal || '')}</td><td>${esc(L.region?.[u.region] || u.region || '')}</td><td>${esc(L.source?.[u.source] || u.source || '')}</td></tr>`).join('') || `<tr><td colspan="9">${pick('Ешкім табылмады', 'Никого не найдено', 'Nobody found')}</td></tr>`}</tbody></table></div>`;
+      <div class="adm-wrap"><table class="adm-table"><thead><tr><th>${pick('Аты', 'Имя', 'Name')}</th><th>Email</th><th>${pick('Тіркелді', 'Регистрация', 'Registered')}</th><th>${pick('Соңғы кіру', 'Последний вход', 'Last seen')}</th><th>${pick('Кім', 'Кто', 'Who')}</th><th>${pick('Сынып', 'Класс', 'Grade')}</th><th>${pick('Мақсат', 'Цель', 'Goal')}</th><th>${pick('Өңір', 'Регион', 'Region')}</th><th>${pick('Қайдан', 'Откуда', 'Source')}</th><th>${pick('Әрекет', 'Действия', 'Actions')}</th></tr></thead>
+      <tbody>${list.map(u => `<tr${u.blocked ? ' class="adm-blocked"' : ''}><td>${esc(u.name || '—')}${u.admin ? ` <span class="adm-tag">${pick('әкімші', 'админ', 'admin')}</span>` : ''}${u.blocked ? ` <span class="adm-tag adm-tag-off">${pick('бұғатталған', 'заблокирован', 'blocked')}</span>` : ''}</td><td>${esc(u.email)}</td><td>${day(u.created)}</td><td>${day(u.lastSeen)}</td><td>${u.role ? esc(L.role?.[u.role] || u.role) : `<span class="adm-none">${pick('сауалнама жоқ', 'нет анкеты', 'no answers')}</span>`}</td><td>${esc(u.grade || '')}</td><td>${esc(L.goal?.[u.goal] || u.goal || '')}</td><td>${esc(L.region?.[u.region] || u.region || '')}</td><td>${esc(L.source?.[u.source] || u.source || '')}</td><td class="adm-act">${actions(u)}</td></tr>`).join('') || `<tr><td colspan="10">${pick('Ешкім табылмады', 'Никого не найдено', 'Nobody found')}</td></tr>`}</tbody></table></div>`;
     const search = root.querySelector('.adm-search');
     search.oninput = () => { filter = search.value; const pos = search.selectionStart; draw(root, ic); const s2 = root.querySelector('.adm-search'); s2.focus(); s2.setSelectionRange(pos, pos); };
     root.querySelector('.adm-csv').onclick = () => csv(L);
+    root.querySelectorAll('.adm-act button').forEach(b => b.onclick = () => act(root, ic, b.dataset.id, b.dataset.do));
     root.querySelector('.adm-reload').onclick = () => { users = null; load(root, ic); };
+  }
+  function actions(u) {
+    if (u.admin || !u.id) return '';
+    const id = esc(u.id);
+    return `<button type="button" class="adm-btn" data-id="${id}" data-do="${u.blocked ? 'unblock' : 'block'}">${u.blocked ? pick('Ашу', 'Разблокировать', 'Unblock') : pick('Бұғаттау', 'Заблокировать', 'Block')}</button><button type="button" class="adm-btn adm-btn-danger" data-id="${id}" data-do="delete">${pick('Жою', 'Удалить', 'Delete')}</button>`;
+  }
+  async function act(root, ic, id, what) {
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+    const who = `${u.name || '—'} (${u.email})`;
+    const ask = {
+      block: pick(`${who} бұғаттау керек пе? Ол сайттан шығарылады және қайта кіре алмайды.`, `Заблокировать ${who}? Пользователь выйдет из аккаунта и не сможет войти снова.`, `Block ${who}? They are signed out and cannot sign in again.`),
+      unblock: pick(`${who} бұғаттан шығару керек пе?`, `Разблокировать ${who}?`, `Unblock ${who}?`),
+      delete: pick(`${who} жою керек пе? Аккаунт, сауалнама және сақталған прогресс өшіріледі. Ол қайта тіркеле алады.`, `Удалить ${who}? Удалятся запись, анкета и сохранённый прогресс. Пользователь сможет зарегистрироваться заново.`, `Delete ${who}? Their record, answers and saved progress are removed. They can register again.`)
+    }[what];
+    if (!ask || !confirm(ask)) return;
+    try {
+      const r = await fetch(`/api/admin/users/${encodeURIComponent(id)}${what === 'delete' ? '' : '/block'}`, what === 'delete'
+        ? {method: 'DELETE', cache: 'no-store'}
+        : {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({blocked: what === 'block'})});
+      if (!r.ok) throw new Error(String(r.status));
+      if (what === 'delete') users = users.filter(x => x.id !== id); else u.blocked = what === 'block';
+      draw(root, ic);
+    } catch { alert(pick('Әрекет орындалмады. Қайталап көріңіз.', 'Не получилось. Попробуйте ещё раз.', 'That did not work. Please try again.')); }
   }
   async function load(root, ic) {
     root.innerHTML = `<p class="adm-note">…</p>`;

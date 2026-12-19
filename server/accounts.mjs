@@ -13,7 +13,7 @@
  * GET    /api/progress       {data|null, updatedAt}
  * PUT    /api/progress       {data:{key:value}, updatedAt}  (POST is accepted too, for sendBeacon)
  */
-import {touchUser, isAdmin} from './users.mjs';
+import {touchUser, recordSignIn, isAdmin} from './users.mjs';
 
 const COOKIE = 'sana_session';
 const SESSION_TTL = 30 * 24 * 3600;
@@ -120,7 +120,14 @@ export async function handleAccounts(request, env) {
     const user = await currentUser(request, env);
     if (!user) return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: null});
     let profile = false;
-    try { profile = Boolean((await touchUser(env, user)).profile); } catch {}
+    try {
+      const record = await touchUser(env, user);
+      if (record.blocked) {
+        await env.ACCOUNTS.delete('session:' + user.id);
+        return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: null, blocked: true}, 200, {'set-cookie': cookie('', 0)});
+      }
+      profile = Boolean(record.profile);
+    } catch {}
     return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, admin: isAdmin(env, user)}});
   }
   if (!enabled(env)) return fail('not_configured', 503);
@@ -139,8 +146,10 @@ export async function handleAccounts(request, env) {
       const id = hex(crypto.getRandomValues(new Uint8Array(32)));
       const user = {sub: claims.sub, name: String(claims.name || claims.given_name || '').slice(0, 80), email: String(claims.email || '').slice(0, 120),
         picture: /^https:\/\/[\w.-]+\.googleusercontent\.com\//.test(claims.picture || '') ? claims.picture : ''};
+      let record;
+      try { record = await recordSignIn(env, user, id); } catch {}
+      if (record === null) return fail('blocked', 403);
       await env.ACCOUNTS.put('session:' + id, JSON.stringify(user), {expirationTtl: SESSION_TTL});
-      try { await touchUser(env, user); } catch {}
       return json({user: {name: user.name, picture: user.picture, email: user.email}}, 200, {'set-cookie': cookie(id, SESSION_TTL)});
     }
     if (path === '/api/auth/session' && request.method === 'DELETE') {

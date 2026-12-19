@@ -21,7 +21,7 @@ export default {
         const response = await handleAccounts(request,env);
         if (response) return response;
       }
-      if (url.pathname === '/api/profile' || url.pathname === '/api/admin/users') {
+      if (url.pathname === '/api/profile' || url.pathname === '/api/admin/users' || url.pathname.startsWith('/api/admin/users/')) {
         const response = await handleUsers(request,env);
         if (response) return response;
       }

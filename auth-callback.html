@@ -33,6 +33,8 @@
       try {
         const r = await fetch('/api/auth/session', {method: 'POST', headers: {'content-type': 'application/json'}, cache: 'no-store',
           body: JSON.stringify({idToken: params.get('id_token'), nonce: pending.nonce})});
+        if (r.status === 403 && (await r.json().catch(() => ({}))).error === 'blocked')
+          return failWith(pick('Бұл аккаунт бұғатталған. Әкімшіге хабарласыңыз.', 'Этот аккаунт заблокирован. Обратитесь к администратору.', 'This account is blocked. Please contact the administrator.'));
         if (!r.ok) throw new Error(String(r.status));
         location.replace(home);
       } catch {

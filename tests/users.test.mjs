@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {handleUsers, cleanProfile, touchUser, isAdmin} from '../server/users.mjs';
+import {handleUsers, cleanProfile, touchUser, isAdmin, recordSignIn} from '../server/users.mjs';
 
 const origin = 'https://sana-history.example';
 class MemoryKV {
@@ -71,4 +71,35 @@ test('visits refresh the record at most twice a day', async () => {
   assert.equal(writes, 1);
   await touchUser(env, s, 1000 + 13 * 3600 * 1000);
   assert.equal(writes, 2);
+});
+
+test('an admin blocks, unblocks and deletes a user; their sessions end', async () => {
+  const env = setup();
+  await touchUser(env, {sub: '111', name: 'Санжар', email: 'Owner@Example.com'});
+  await recordSignIn(env, {sub: '222', name: 'Зере', email: 'student@example.com'}, sid(2));
+  env.ACCOUNTS.map.set('session:' + sid(3), JSON.stringify({sub: '222', name: 'Зере', email: 'student@example.com'}));
+  await recordSignIn(env, {sub: '222', name: 'Зере', email: 'student@example.com'}, sid(3));
+  env.ACCOUNTS.map.set('progress:222', '{"data":{},"updatedAt":1}');
+
+  assert.equal((await handleUsers(req('/api/admin/users/111', 'DELETE', undefined, 2), env)).status, 403, 'not an admin');
+  assert.equal((await handleUsers(req('/api/admin/users/111', 'DELETE', undefined, 1), env)).status, 400, 'an admin cannot delete an admin');
+  assert.equal((await handleUsers(req('/api/admin/users/999', 'DELETE', undefined, 1), env)).status, 404);
+  const cross = new Request(origin + '/api/admin/users/222', {method: 'DELETE', headers: {cookie: 'sana_session=' + sid(1), origin: 'https://evil.example'}});
+  assert.equal((await handleUsers(cross, env)).status, 403);
+
+  assert.equal((await handleUsers(req('/api/admin/users/222/block', 'POST', {blocked: true}, 1), env)).status, 200);
+  assert.equal(env.ACCOUNTS.map.has('session:' + sid(2)), false);
+  assert.equal(env.ACCOUNTS.map.has('session:' + sid(3)), false);
+  assert.equal(await recordSignIn(env, {sub: '222', name: 'Зере', email: 'student@example.com'}, sid(4)), null, 'a blocked user cannot sign in');
+  let list = (await (await handleUsers(req('/api/admin/users', 'GET', undefined, 1), env)).json()).users;
+  assert.equal(list.find(u => u.id === '222').blocked, true);
+
+  assert.equal((await handleUsers(req('/api/admin/users/222/block', 'POST', {blocked: false}, 1), env)).status, 200);
+  assert.ok(await recordSignIn(env, {sub: '222', name: 'Зере', email: 'student@example.com'}, sid(5)));
+
+  assert.equal((await handleUsers(req('/api/admin/users/222', 'DELETE', undefined, 1), env)).status, 200);
+  assert.equal(env.ACCOUNTS.map.has('user:222'), false);
+  assert.equal(env.ACCOUNTS.map.has('progress:222'), false);
+  list = (await (await handleUsers(req('/api/admin/users', 'GET', undefined, 1), env)).json()).users;
+  assert.deepEqual(list.map(u => u.id), ['111']);
 });

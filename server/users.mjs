@@ -5,6 +5,8 @@
  * GET  /api/profile        {profile|null}               (signed in)
  * PUT  /api/profile        {role, grade, region, goal, source}
  * GET  /api/admin/users    {users:[...], total}         (signed in, email listed in ADMIN_EMAILS)
+ * POST /api/admin/users/<id>/block {blocked}            block or unblock: a blocked user's sessions end and sign-in is refused
+ * DELETE /api/admin/users/<id>                          delete the record, saved progress and sessions (they may register again)
  *
  * ADMIN_EMAILS is a comma-separated list kept as a Cloudflare secret, never in the repository.
  * Answers are choices from fixed lists: no free text is stored.
@@ -21,6 +23,7 @@ export const CHOICES = {
 };
 const TOUCH_EVERY = 12 * 3600 * 1000;
 const MAX_LIST = 5000;
+const MAX_SESSIONS = 10;
 
 export function cleanProfile(body) {
   if (!body || typeof body !== 'object') return null;
@@ -48,6 +51,7 @@ export const isAdmin = (env, user) => Boolean(user?.email) && adminEmails(env).h
 /* the list view of one record: kept under the 1024-byte KV metadata limit */
 function meta(record) {
   const m = {n: record.name.slice(0, 60), e: record.email.slice(0, 100), c: record.created, l: record.lastSeen};
+  if (record.blocked) m.b = 1;
   if (record.profile) Object.assign(m, {r: record.profile.role, g: record.profile.grade, re: record.profile.region, go: record.profile.goal, s: record.profile.source});
   return m;
 }
@@ -71,9 +75,46 @@ export async function touchUser(env, session, now = Date.now()) {
   return record;
 }
 
+/** On Google sign-in: records the user and remembers the session id so an admin can end it. Null for a blocked user. */
+export async function recordSignIn(env, session, id, now = Date.now()) {
+  const record = await touchUser(env, session, now);
+  if (record.blocked) return null;
+  record.sessions = [...(record.sessions || []).filter(s => s !== id), id].slice(-MAX_SESSIONS);
+  await save(env, record);
+  return record;
+}
+async function endSessions(env, record) {
+  await Promise.all((record.sessions || []).map(id => env.ACCOUNTS.delete('session:' + id)));
+  record.sessions = [];
+}
+
+async function adminAction(request, env, user, id, block) {
+  if (env.ADMIN_RATE_LIMITER?.limit) {
+    const {success} = await env.ADMIN_RATE_LIMITER.limit({key: 'users:' + user.sub});
+    if (!success) return json({error: 'rate_limited'}, 429, {'retry-after': '60'});
+  }
+  const record = await env.ACCOUNTS.get('user:' + id, 'json');
+  if (!record) return fail('not_found', 404);
+  if (record.sub === user.sub || isAdmin(env, record)) return fail('protected_user', 400);
+  if (block && request.method === 'POST') {
+    const body = await readJson(request, 256);
+    if (typeof body.blocked !== 'boolean') return fail('invalid_request', 400);
+    if (body.blocked) { record.blocked = Date.now(); await endSessions(env, record); } else delete record.blocked;
+    await save(env, record);
+    return json({ok: true, blocked: Boolean(record.blocked)});
+  }
+  if (!block && request.method === 'DELETE') {
+    await endSessions(env, record);
+    await Promise.all([env.ACCOUNTS.delete('user:' + id), env.ACCOUNTS.delete('progress:' + id)]);
+    return json({ok: true});
+  }
+  return fail('method_not_allowed', 405);
+}
+
 export async function handleUsers(request, env) {
   const path = new URL(request.url).pathname;
-  if (path !== '/api/profile' && path !== '/api/admin/users') return null;
+  const action = path.match(/^\/api\/admin\/users\/([\w-]{1,64})(\/block)?$/);
+  if (path !== '/api/profile' && path !== '/api/admin/users' && !action) return null;
   if (!env.ACCOUNTS?.get) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);
   try {
@@ -94,17 +135,18 @@ export async function handleUsers(request, env) {
       }
       return fail('method_not_allowed', 405);
     }
-    if (request.method !== 'GET') return fail('method_not_allowed', 405);
     if (!isAdmin(env, user)) return fail('forbidden', 403);
+    if (action) return await adminAction(request, env, user, action[1], Boolean(action[2]));
+    if (request.method !== 'GET') return fail('method_not_allowed', 405);
     const users = [];
     let cursor;
     do {
       const page = await env.ACCOUNTS.list({prefix: 'user:', cursor, limit: 1000});
-      for (const k of page.keys) if (k.metadata) users.push(k.metadata);
+      for (const k of page.keys) if (k.metadata) users.push({...k.metadata, id: k.name.slice(5)});
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && users.length < MAX_LIST);
     users.sort((a, b) => (b.c || 0) - (a.c || 0));
-    return json({users: users.map(m => ({name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
+    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
       region: m.re || null, goal: m.go || null, source: m.s || null})), total: users.length});
   } catch (error) {
     return fail(error.status ? error.message : 'unavailable', error.status || 503);
