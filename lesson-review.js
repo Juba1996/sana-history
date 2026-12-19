@@ -82,6 +82,8 @@
         const feedback = root.querySelector('#feedback');
         const wrong = feedback && norm(feedback.textContent) && !root.querySelector('#result .task-correct') && !root.querySelector('.earned-screen');
         if (!wrong) return;
+        const item = items[k];
+        if (item.which === 'main' || item.which === 'practice') window.SANA_MISTAKES?.add('lesson:' + item.lesson.id + ':' + item.which);
         const entry = mistakes.get(k) || {chosen: []};
         if (picked !== undefined && !entry.chosen.includes(picked)) entry.chosen.push(picked); else if (picked === undefined) entry.chosen.push(undefined);
         mistakes.set(k, entry);
