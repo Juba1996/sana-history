@@ -54,9 +54,10 @@
     if (!m) return;
     try {
       const r = await api(`/${m.code}/me`, 'POST', {studentId: m.studentId, token: m.token});
-      if (r.status === 403) { forget(); window.dispatchEvent(new CustomEvent('sana:classhomework')); return; }
+      /* 403: removed from the class; 404: the teacher deleted the class */
+      if (r.status === 403 || r.status === 404) { forget(); window.dispatchEvent(new CustomEvent('sana:classhomework')); return; }
       if (!r.ok) return;
-      write(HW_KEY, {code: m.code, list: Array.isArray(r.data.homework) ? r.data.homework : [], mine: r.data.mine || {}});
+      write(HW_KEY, {code: m.code, at: Date.now(), list: Array.isArray(r.data.homework) ? r.data.homework : [], mine: r.data.mine || {}});
       window.dispatchEvent(new CustomEvent('sana:classhomework'));
     } catch {}
   }
@@ -71,7 +72,12 @@
         try {
           const r = await api(`/${m.code}/homework/${item.id}/result`, 'POST', {studentId: m.studentId, token: m.token, result: item.result});
           if (r.status === 403) { forget(); return; }
-          if (r.ok || r.status === 400 || r.status === 404) settled.add(JSON.stringify(item));
+          if (r.ok || r.status === 400 || r.status === 404) {
+            settled.add(JSON.stringify(item));
+            /* remember what the teacher now has (a refused result too), so it is not sent again before the next refresh */
+            const data = read(HW_KEY, null);
+            if (data && data.code === m.code) { data.mine = {...(data.mine || {}), [item.id]: {first: data.mine?.[item.id]?.first || Date.now(), t: Date.now(), ...item.result}}; write(HW_KEY, data); }
+          }
         } catch {}
       }
       /* results queued while sending stay for the next time */
@@ -83,7 +89,8 @@
   function sendHomework(id, result) {
     if (!member()) return;
     write(HW_PENDING, [...read(HW_PENDING, []).filter(i => i.id !== id), {id, result}]);
-    return flushHomework();
+    /* a send already on its way took its list before this result: go again once it is over */
+    return sending ? sending.then(() => flushHomework()) : flushHomework();
   }
 
   function submit(result) {
@@ -115,7 +122,7 @@
     form.querySelector('button').disabled = true; msg.textContent = '…';
     try {
       const r = await api(`/${code}/join`, 'POST', {name});
-      if (r.ok) { write(KEY, {code, studentId: r.data.studentId, token: r.data.token, name, className: r.data.class.name, teacher: r.data.class.teacher}); rerender(); return; }
+      if (r.ok) { write(KEY, {code, studentId: r.data.studentId, token: r.data.token, name, className: r.data.class.name, teacher: r.data.class.teacher}); rerender(); refreshHomework(); return; }
       msg.textContent = r.status === 404 ? pick('Мұндай сынып табылмады. Кодты тексер.', 'Класс не найден. Проверь код.', 'Class not found. Check the code.')
         : r.status === 409 ? pick('Сынып толы.', 'Класс заполнен.', 'The class is full.')
         : r.status === 503 ? pick('Сыныптар жарияланған сайтта жұмыс істейді.', 'Классы работают на опубликованном сайте.', 'Classes work on the published site.')

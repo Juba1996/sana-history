@@ -115,7 +115,7 @@
   }
   const fmtDay = d => core().dayText(d, window.SANA_I18N?.lang);
   const tStatus = (a, state) => core().teacherStatus(a, teacherRec(a.id).answers, state.completed);
-  const doneOnServer = (a, mine) => { const r = mine?.[a.id]; return !!r && a.lessons.every(id => (r.lessons || []).includes(id)); };
+  const doneOnServer = (a, mine) => stageOf(a, mine?.[a.id]) === 2;
   /* the open homework from the teacher with the nearest due day; null outside a class or when all are done */
   function teacherActive(state) {
     const data = window.SANA_CLASS?.homework?.();
@@ -125,15 +125,16 @@
       .sort((a, b) => a.due.localeCompare(b.due))[0] || null;
   }
   const teacherFind = id => window.SANA_CLASS?.homework?.()?.list.find(a => a.id === id) || null;
-  /* sends the result when the questions are done and again when the lessons are, then pays */
+  /* how far the teacher's copy goes: 0 nothing, 1 the questions, 2 the questions and every lesson */
+  const stageOf = (a, r) => !r ? 0 : a.lessons.every(id => (r.lessons || []).includes(id)) ? 2 : 1;
+  /* Sends the result when this browser is ahead of what the teacher has (or of what is already waiting to be sent):
+     the questions first, then again once the lessons are done — in either order, and again after rejoining. Then pays. */
   function teacherSync(a, state) {
-    const st = tStatus(a, state), rec = teacherRec(a.id);
-    if (st.questionsDone) {
-      const stage = st.lessonsDone ? 'all' : 'questions';
-      if (rec.sent !== stage) {
-        saveTeacher(a.id, {sent: stage});
-        window.SANA_CLASS?.sendHomework(a.id, {score: st.score, total: a.questions.length, wrong: st.wrong, lessons: a.lessons.filter(id => state.completed.includes(id))});
-      }
+    const st = tStatus(a, state), rec = teacherRec(a.id), data = window.SANA_CLASS?.homework?.();
+    if (st.questionsDone && data) {
+      const queued = read('sana-auth-class-hw-pending', []).find(i => i.id === a.id);
+      if ((st.lessonsDone ? 2 : 1) > Math.max(stageOf(a, data.mine?.[a.id]), stageOf(a, queued?.result)))
+        window.SANA_CLASS.sendHomework(a.id, {score: st.score, total: a.questions.length, wrong: st.wrong, lessons: a.lessons.filter(id => state.completed.includes(id))});
     }
     if (!st.done || rec.paid) return Promise.resolve(false);
     return claimDay(dayNow()).then(r => { if (!r) return false; saveTeacher(a.id, {paid: true, added: r.added}); return true; });
@@ -174,10 +175,15 @@
   }
   function mountCard(box, ctx, nextLesson) {
     if (!box || !core() || !course()) return;
+    const C = window.SANA_CLASS, data = C?.homework?.();
+    if (data) { C.flushHomework(); if (!(Date.now() - (data.at || 0) < 5 * 60e3)) C.refreshHomework(); }
     const draw = () => {
       if (!box.isConnected) return;
+      /* every homework of the class, not only the one on the card: lessons may have been finished after the questions */
+      const list = C?.homework?.()?.list || [];
+      Promise.all(list.map(x => teacherSync(x, ctx.state))).then(paid => { if (paid.some(Boolean)) draw(); });
       const a = teacherActive(ctx.state);
-      if (a) { box.innerHTML = teacherCardHtml(a, ctx.state); teacherSync(a, ctx.state).then(paid => { if (paid) draw(); }); return; }
+      if (a) { box.innerHTML = teacherCardHtml(a, ctx.state); return; }
       const hw = today(ctx.state, nextLesson);
       box.innerHTML = cardHtml(hw, ctx.state);
       pay(hw, ctx.state).then(paid => { if (paid && box.isConnected) box.innerHTML = cardHtml(hw, ctx.state); });
@@ -249,7 +255,7 @@
       if (window.SANA_CLASS?.joined()) {
         const again = () => { if (teacherFind(id) && location.hash === '#homework/' + id) dispatchEvent(new HashChangeEvent('hashchange')); };
         addEventListener('sana:classhomework', again, {once: true});
-        if (window.SANA_CLASS.homework()) window.SANA_CLASS.refreshHomework();
+        window.SANA_CLASS.refreshHomework();
       }
       return {title};
     }

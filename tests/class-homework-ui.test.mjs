@@ -127,6 +127,62 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.close();
   });
 
+  const results = calls => calls.filter(c => c.path.endsWith(`/homework/${HW.id}/result`));
+
+  await t.test('questions first, lessons later still reaches the teacher and pays', async () => {
+    const {page, errors, calls} = await open('#homework/' + HW.id, {store: student(), classApi: me()});
+    await answerAll(page);
+    assert.deepEqual(results(calls).map(c => c.body.result.lessons), [[]]);
+    assert.equal(await balance(page), 0);
+    await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('tarih-atlas-v1')) || {}; s.completed = ['stone-botai']; localStorage.setItem('tarih-atlas-v1', JSON.stringify(s)); });
+    await page.goto(base + 'index.html#home'); // a fresh load, as when the student comes back after the lesson
+    await page.waitForTimeout(1500);
+    assert.deepEqual(results(calls).map(c => c.body.result.lessons), [[], ['stone-botai']]);
+    assert.equal(await balance(page), 15);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('work done before rejoining is sent to the new membership', async () => {
+    const mine = {};
+    const answers = Object.fromEntries(HW.questions.map(id => ['ent:' + id, true]));
+    const {page, errors, calls} = await open('#home', {store: student({'tarih-atlas-v1': {completed: ['stone-botai']},
+      'sana-class-homework-v1': {[HW.id]: {answers, sent: 'all', paid: true}}}), classApi: (m, p, b) => {
+      /* a new membership: the server has nothing until the result arrives, then keeps it */
+      if (p.endsWith('/result')) { mine[HW.id] = {first: 1, t: 1, ...b.result}; return {json: {ok: true}}; }
+      return me([HW], mine)(m, p);
+    }});
+    assert.equal(results(calls).length, 1);
+    assert.equal(results(calls)[0].body.result.score, 5);
+    await page.reload();
+    await page.waitForTimeout(1500);
+    assert.equal(results(calls).length, 1, 'sent once, not on every visit');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('a student who has just joined sees the homework at once', async () => {
+    const api = (m, p, b) => p.endsWith('/join') ? {status: 201, json: {class: {code: 'ABCDEF', name: '9 А', teacher: 'Айгүл'}, studentId: MEMBER.studentId, token: MEMBER.token}} : me()(m, p);
+    const {page, errors} = await open('#home', {classApi: api});
+    await page.evaluate(() => document.getElementById('main').insertAdjacentHTML('afterbegin', window.SANA_CLASS.panel(() => '')));
+    await page.locator('.cls-join input[name="code"]').fill('ABCDEF');
+    await page.locator('.cls-join input[name="student"]').fill('Дана');
+    await page.locator('.cls-join button').click();
+    await page.waitForTimeout(1200);
+    assert.match(await page.locator('#homework-card').innerText(), /Мұғалімнің тапсырмасы/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('when the class is deleted its homework goes away', async () => {
+    const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}};
+    const {page, errors} = await open('#home', {store: student(cached), classApi: () => ({status: 404, json: {error: 'not_found'}})});
+    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('sana-auth-class-hw')), null);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
   /* the teacher's class: a small stateful stand-in for the class API */
   function teacherApi(homework = [], students = []) {
     return (method, p, body) => {
