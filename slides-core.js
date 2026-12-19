@@ -62,7 +62,8 @@
       };
       ask(l, 'question');
       ask(l.practice, 'practice');
-      const sources = [l.source, ...(useDeep ? deep.sources || [] : [])].filter(s => s?.label);
+      const seen = new Set();
+      const sources = [l.source, ...(useDeep ? deep.sources || [] : [])].filter(s => s?.label && !seen.has(s.label + '|' + (s.url || '')) && seen.add(s.label + '|' + (s.url || '')));
       if (sources.length) add({kind: 'sources', title: label('sources', lang), sources});
     }
     return out;

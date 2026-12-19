@@ -108,6 +108,7 @@
       page.querySelector('#slides-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : page.requestFullscreen?.().catch(() => {});
       page.querySelector('#slides-download').onclick = e => window.SANA_SLIDES_PPTX?.download(slides, e.currentTarget, page.querySelector('.slides-status'));
       stage.focus({preventScroll: true});
+      if (window.SANA_SLIDES_PPTX?.wanted(location.hash)) page.querySelector('#slides-download').click(); // opened from the teacher block to make a file
     })();
     return {title, dispose: () => { alive = false; cleanup.forEach(f => f()); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }};
   }

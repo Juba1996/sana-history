@@ -92,3 +92,8 @@ test('abbreviations do not end a sentence', () => {
   assert.deepEqual(S.bullets(['В XV в. Керей и Жанибек ушли. В 1465 г. Ханство возникло, т.е. Это было.']), ['В XV в. Керей и Жанибек ушли.', 'В 1465 г. Ханство возникло, т.е. Это было.']);
   assert.deepEqual(S.bullets(['1465 ж. Керей көшті. Хандық құрылды.']), ['1465 ж. Керей көшті.', 'Хандық құрылды.']);
 });
+
+test('a source named twice is listed once', () => {
+  const twice = {...deep, sources: [{label: 'Музей', url: 'https://example.kz'}, {label: 'Оқулық', url: 'https://okulyk.kz/1'}]};
+  assert.deepEqual(S.build([item({deep: twice})], 'kk').at(-1).sources.map(x => x.label), ['Музей', 'Оқулық']);
+});
