@@ -89,6 +89,9 @@
   async function onAuth() {
     if (!signedIn()) { remote = null; changed(); return; }
     await refresh();
+    /* wait until the account's progress is merged into this browser, so clearing old materials cannot
+       overwrite it with this device's older copy; if the page reloads for the merge, the move happens after */
+    if (await window.SANA_AUTH?.synced === 'reload') return;
     const l = legacy();
     if (welcoming || !hasLegacy(l)) return;
     welcoming = true;

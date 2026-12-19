@@ -99,13 +99,35 @@ test('buy spends once even when the same purchase repeats', () => {
 
 test('welcome moves at most 500 once and ignores junk', () => {
   const legacy = {coins: 40, mats: {wood: 3, livestock: 2, gold: 99, silk: -5, iron: 1.7, linen: '7'}, crafted: {case: 1}, owned: ['title-batyr', 'nope']};
-  assert.equal(R.legacyValue(legacy, {catalog}), 180);
+  assert.equal(R.legacyValue(legacy, {catalog}), 130, 'coins + materials + crafted things; bought items are not turned into coins');
   const a = R.welcome(R.emptyWallet(), legacy, {catalog});
-  assert.equal(a.ok, true); assert.equal(a.added, 180); assert.equal(a.wallet.balance, 180);
+  assert.equal(a.ok, true); assert.equal(a.added, 130); assert.equal(a.wallet.balance, 130);
   assert.ok(a.wallet.owned.includes('title-batyr')); assert.ok(!a.wallet.owned.includes('nope'));
   assert.equal(R.welcome(R.emptyWallet(), {mats: {livestock: 1e9}}, {catalog}).added, 500);
   assert.equal(R.welcome(R.emptyWallet(), {coins: -1, mats: 'x', crafted: null, owned: 'title-batyr'}, {catalog}).added, 0);
   assert.equal(R.welcome(a.wallet, legacy, {catalog}).error, 'already_welcomed');
+});
+
+test('items brought by a guest count toward the 500 at their price', () => {
+  const price = id => catalog.find(i => i.id === id).price;
+  const all = R.welcome(R.emptyWallet(), {coins: 500, owned: catalog.map(i => i.id)}, {catalog});
+  const value = all.wallet.owned.reduce((s, id) => s + price(id), 0);
+  assert.ok(value + all.added <= 500, `items ${value} + coins ${all.added} stay within 500`);
+  assert.ok(all.wallet.owned.length < catalog.length);
+  const saddle = R.welcome(R.emptyWallet(), {coins: 50, owned: ['pet-er']}, {catalog});
+  assert.deepEqual([saddle.wallet.owned, saddle.added], [['pet-er'], 50]);
+  const full = R.welcome(R.emptyWallet(), {coins: 450, owned: ['pet-er']}, {catalog});
+  assert.deepEqual([full.wallet.owned, full.added], [['pet-er'], 300]);
+});
+
+test('the streak bonus keeps coming after many weeks', () => {
+  let w = R.emptyWallet(), bonuses = 0;
+  for (let d = 0; d < 70; d++) {
+    const r = R.earn(w, {reason: 'game', ref: 'daily'}, ctx(T0 + d * DAY));
+    bonuses += r.bonus ? 1 : 0; w = r.wallet;
+  }
+  assert.equal(bonuses, 10);
+  assert.equal(R.view(w, T0 + 69 * DAY).streak, 70);
 });
 
 test('rules never change the wallet passed in', () => {

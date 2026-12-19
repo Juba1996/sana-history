@@ -156,4 +156,40 @@ test('sana-coins in the browser', {skip: !chromium && 'playwright is not install
     assert.equal(await page.locator('.shop-bought [data-item="card-farabi"]').count(), 1);
     await page.close();
   });
+  await t.test('the coins move at sign-in never overwrites the account progress', async () => {
+    const page = await browser.newPage();
+    const pushed = [];
+    let welcomes = 0, firstPut; const putSeen = new Promise(res => { firstPut = res; });
+    const server = {'tarih-atlas-v1': JSON.stringify({completed: ['stone-botai', 'bronze-steppe'], passedUnits: [], mats: {}})};
+    const user = {name: 'Ая', email: 'a@example.com', picture: '', profile: true, admin: false};
+    await page.route('**/api/auth/me', r => r.fulfill({json: {enabled: true, clientId: 'x', user}}));
+    await page.route('**/api/progress', async r => {
+      if (r.request().method() === 'GET') return r.fulfill({json: pushed.length ? {data: pushed.at(-1), updatedAt: 10 + pushed.length} : {data: server, updatedAt: 10}});
+      pushed.push(JSON.parse(r.request().postData()).data); firstPut();
+      await new Promise(res => setTimeout(res, 1500)); // the account copy is still being saved when the coins answer comes
+      return r.fulfill({json: {ok: true, updatedAt: 10 + pushed.length}});
+    });
+    await page.route('**/api/coins/welcome', async r => {
+      welcomes++; await putSeen; await new Promise(res => setTimeout(res, 100)); // lands after the merge, before the reload
+      r.fulfill({json: {added: 30, balance: 30, today: {earned: 0, cap: 100, games: 0, gamesCap: 20}, streak: 0, owned: [], log: [], welcomed: true}});
+    });
+    await page.route('**/api/coins', r => r.fulfill({json: {balance: 0, today: {earned: 0, cap: 100, games: 0, gamesCap: 20}, streak: 0, owned: [], log: [], welcomed: false}}));
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('t')) return;
+      sessionStorage.setItem('t', '1');
+      localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
+      localStorage.setItem('sana-coins-v1', JSON.stringify({balance: 20, owned: []}));
+      localStorage.setItem('tarih-atlas-v1', JSON.stringify({completed: ['saka-issyk'], passedUnits: [], mats: {wood: 3}}));
+    });
+    await page.goto(base + '#home');
+    await page.waitForTimeout(7000);
+    await page.evaluate(() => dispatchEvent(new Event('pagehide')));
+    await page.waitForTimeout(500);
+    const finished = d => JSON.parse(d['tarih-atlas-v1']).completed;
+    assert.ok(welcomes >= 1, 'the coins still move once the progress is merged');
+    for (const d of pushed) assert.ok(finished(d).includes('bronze-steppe'), 'every copy sent to the account keeps its lessons: ' + finished(d));
+    const local = await page.evaluate(() => JSON.parse(localStorage.getItem('tarih-atlas-v1')));
+    assert.ok(local.completed.includes('bronze-steppe') && local.completed.includes('stone-botai'));
+    await page.close();
+  });
 });

@@ -415,7 +415,7 @@
   window.addEventListener('hashchange',()=>{render();el('main').focus({preventScroll:true});});
   window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   window.addEventListener('sana:coinschange',updateUser);
-  window.addEventListener('sana:coinswelcomed',()=>{state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
+  window.addEventListener('sana:coinswelcomed',()=>{state=readState();state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
   window.addEventListener('sana:authchange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
   window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();render(false);}});

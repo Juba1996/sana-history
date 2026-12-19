@@ -69,12 +69,12 @@
         apply(merged, false);
         writeMeta({email: state.user.email, at: server.updatedAt});
         if (!same(merged, server.data)) await push();
-        if (!same(merged, local)) return location.reload();
+        if (!same(merged, local)) { location.reload(); return 'reload'; }
       } else if (server.data && server.updatedAt > (meta?.at || 0)) {
         // Another device saved later: take the account copy.
         apply(server.data, true);
         writeMeta({email: state.user.email, at: server.updatedAt});
-        if (!same(server.data, local)) return location.reload();
+        if (!same(server.data, local)) { location.reload(); return 'reload'; }
       } else if (!same(local, server.data)) {
         return push();
       }
@@ -127,9 +127,12 @@
     state.known = true;
     mount();
     dispatchEvent(new CustomEvent('sana:authchange'));
-    if (state.user) firstSync();
+    if (state.user) firstSync().then(syncDone, () => syncDone('error')); else syncDone('none');
   }
+  /* settles when the first progress sync after page load is over: 'reload' if the page is about to reload */
+  let syncDone;
+  const synced = new Promise(resolve => { syncDone = resolve; });
   const ready = start();
-  window.SANA_AUTH = {mount, signIn, signOut, ready, get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
+  window.SANA_AUTH = {mount, signIn, signOut, ready, synced, get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
     setProfile() { if (state.user) { state.user.profile = true; dispatchEvent(new CustomEvent('sana:authchange')); } }};
 })();

@@ -20,23 +20,16 @@
   const nextDay = d => new Date(Date.parse(d + 'T00:00:00Z') + DAY).toISOString().slice(0, 10);
 
   function emptyWallet() {
-    return {balance: 0, day: '', earnedToday: 0, gamesToday: 0, claimed: {lesson: [], unit: []}, dailyDays: [],
+    return {balance: 0, day: '', earnedToday: 0, gamesToday: 0, claimed: {lesson: [], unit: []}, lastDaily: '', streakCount: 0,
       owned: [], purchases: [], log: [], welcomed: false};
   }
   /* A copy of the wallet with today's counters reset when the day has changed. */
   function current(w, now) {
     const base = {...emptyWallet(), ...w, claimed: {lesson: [...(w.claimed?.lesson || [])], unit: [...(w.claimed?.unit || [])]},
-      dailyDays: [...(w.dailyDays || [])], owned: [...(w.owned || [])], purchases: [...(w.purchases || [])], log: [...(w.log || [])]};
+      owned: [...(w.owned || [])], purchases: [...(w.purchases || [])], log: [...(w.log || [])]};
     const today = dayKey(now);
     if (base.day !== today) Object.assign(base, {day: today, earnedToday: 0, gamesToday: 0});
     return base;
-  }
-  /* Days in a row ending with `last`. */
-  function streakTo(days, last) {
-    const set = new Set(days);
-    let n = 0, d = last;
-    while (set.has(d)) { n++; d = new Date(Date.parse(d + 'T00:00:00Z') - DAY).toISOString().slice(0, 10); }
-    return n;
   }
   const logged = (w, now, reason, ref, amount) => [{at: now, reason, ref, amount}, ...w.log].slice(0, RULES.logSize);
 
@@ -47,7 +40,7 @@
     const w = current(wallet, now);
     const today = w.day;
     if (reason !== 'game' && w.claimed[reason].includes(ref)) return {ok: false, error: 'already_claimed'};
-    if (ref === 'daily' && w.dailyDays.includes(today)) return {ok: false, error: 'already_claimed'};
+    if (ref === 'daily' && w.lastDaily === today) return {ok: false, error: 'already_claimed'};
     let amount = RULES[reason];
     if (reason === 'game') amount = Math.min(amount, Math.max(0, RULES.gameDailyMax - w.gamesToday));
     const added = Math.max(0, Math.min(amount, RULES.dailyCap - w.earnedToday));
@@ -55,9 +48,9 @@
     if (reason !== 'game') w.claimed[reason].push(ref);
     if (reason === 'game') w.gamesToday += added;
     if (ref === 'daily') {
-      w.dailyDays = [...w.dailyDays, today].slice(-60);
-      const streak = streakTo(w.dailyDays, today);
-      if (streak % RULES.streakEvery === 0) bonus = RULES.streakBonus;
+      w.streakCount = w.lastDaily && nextDay(w.lastDaily) === today ? (w.streakCount || 0) + 1 : 1;
+      w.lastDaily = today;
+      if (w.streakCount % RULES.streakEvery === 0) bonus = RULES.streakBonus;
     }
     w.earnedToday += added;
     w.balance += added + bonus;
@@ -91,14 +84,17 @@
       if (!own(RECIPE_COST, k)) continue;
       sum += count(v) * Object.entries(RECIPE_COST[k]).reduce((s, [m, q]) => s + MATERIAL_VALUE[m] * q, 0);
     }
-    for (const p of ownedItems(legacy, catalog)) sum += p.price;
     return sum;
   }
 
   function welcome(wallet, legacy, {catalog}) {
     if (wallet.welcomed) return {ok: false, error: 'already_welcomed'};
-    const added = Math.min(legacyValue(legacy, {catalog}), RULES.welcomeCap);
-    const owned = [...new Set([...(wallet.owned || []), ...ownedItems(legacy, catalog).map(p => p.id)])];
+    /* things a guest bought come along at their price, cheapest first, and share the 500 with the coins */
+    let room = RULES.welcomeCap;
+    const granted = [];
+    for (const p of ownedItems(legacy, catalog).sort((a, b) => a.price - b.price)) if (p.price <= room) { granted.push(p.id); room -= p.price; }
+    const added = Math.min(legacyValue(legacy, {catalog}), room);
+    const owned = [...new Set([...(wallet.owned || []), ...granted])];
     const w = {...wallet, owned, welcomed: true, balance: (wallet.balance || 0) + added,
       log: [{at: Date.now(), reason: 'welcome', ref: '', amount: added}, ...(wallet.log || [])].slice(0, RULES.logSize)};
     return {ok: true, wallet: w, added};
@@ -106,8 +102,8 @@
 
   function view(wallet, now) {
     const w = current(wallet, now);
-    const last = w.dailyDays.at(-1);
-    const streak = last && (last === w.day || nextDay(last) === w.day) ? streakTo(w.dailyDays, last) : 0;
+    const last = w.lastDaily;
+    const streak = last && (last === w.day || nextDay(last) === w.day) ? w.streakCount || 0 : 0;
     return {balance: w.balance, today: {earned: w.earnedToday, cap: RULES.dailyCap, games: w.gamesToday, gamesCap: RULES.gameDailyMax},
       streak, owned: w.owned, log: w.log, welcomed: w.welcomed};
   }
