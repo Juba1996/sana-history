@@ -40,7 +40,7 @@
 
 ---
 
-### Задача 1: Правила монет и список товаров
+### Task 1: Правила монет и список товаров
 
 **Файлы:**
 - Создать: `coin-rules.js`, `shop-catalog.js`
@@ -88,7 +88,7 @@
 
 - [ ] **Шаг 5: Коммит** `coin-rules.js shop-catalog.js tests/coin-rules.test.mjs` — «Coins: shared rules and shop catalog».
 
-### Задача 2: Сервер — кошелёк в Durable Object и адреса `/api/coins`
+### Task 2: Сервер — кошелёк в Durable Object и адреса `/api/coins`
 
 **Файлы:**
 - Создать: `server/coins.mjs`, `tests/coins.test.mjs`
@@ -137,7 +137,7 @@
 
 - [ ] **Шаг 6: Коммит** — «Coins: server wallet in a Durable Object, /api/coins».
 
-### Задача 3: Клиент — кошелёк, начисления, перенос при входе
+### Task 3: Клиент — кошелёк, начисления, перенос при входе
 
 **Файлы:**
 - Создать: `coins.js`, `tests/coins-ui.test.mjs`
@@ -174,7 +174,7 @@
 
 - [ ] **Шаг 5: Коммит** — «Coins: client wallet, earning from lessons and games, one-time move on sign-in».
 
-### Задача 4: Магазин и украшения
+### Task 4: Магазин и украшения
 
 **Файлы:**
 - Создать: `shop.js`, `shop.css`
@@ -208,7 +208,7 @@
 
 - [ ] **Шаг 5: Коммит** — «Coins: shop page, bought cards, pet items, frames and titles».
 
-### Задача 5: Выкладка и проверка на живом сайте
+### Task 5: Выкладка и проверка на живом сайте
 
 - [ ] **Шаг 1: Выложить** командой из «Общих ограничений».
 - [ ] **Шаг 2: Подождать выкладку и проверить**
