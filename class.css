@@ -34,3 +34,17 @@
 .cls-spark{display:inline-flex;align-items:flex-end;gap:3px;height:28px}.cls-spark i{display:block;width:7px;border-radius:2px;background:linear-gradient(180deg,#efc982,#a2865a)}
 .cls-x{width:30px;height:30px;border-radius:7px;border:1px solid #435158;background:#15232a;color:var(--muted);font-size:1.1rem;cursor:pointer}.cls-x:hover{border-color:#b0603f;color:#f2c1a9}
 .cls-danger{margin-top:20px}.cls-danger .outline-btn{border-color:#7a4532;color:#f2c1a9}
+/* homework from the teacher */
+.cls-hw-new{display:grid;gap:10px;margin-bottom:18px}.cls-hw-new p{margin:0}
+.cls-hw-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cls-hw-fields select,.cls-hw-fields input{padding:8px 10px;border-radius:8px;border:1px solid #394b4c;background:#16272d;color:inherit;font:inherit;max-width:100%}
+.cls-hw-fields label{display:flex;gap:6px;align-items:center;color:#d4d8d6}
+.cls-hw-new .btn{justify-self:start}
+.cls-hw-item{margin-top:16px;padding:16px 18px;border:1px solid #2f4043;border-radius:10px;background:#122228}
+.cls-hw-item header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+.cls-hw-item h3{margin:0;font-size:1.05rem}.cls-hw-item small{color:#a9b4b3}
+.cls-hw-done{margin:0}.cls-hw-done b{font-size:1.3rem;color:#e6b767}
+.cls-hw-item h4{margin:14px 0 6px}
+.cls-late{display:inline-block;padding:0 8px;border-radius:99px;background:#4a2c2c;color:#f2b8b0;font-size:.85rem}
+.cls-hw-none td{color:#a9b4b3}
+.cls-hw-actions{margin:12px 0 0}

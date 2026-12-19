@@ -127,6 +127,62 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.close();
   });
 
+  /* the teacher's class: a small stateful stand-in for the class API */
+  function teacherApi(homework = [], students = []) {
+    return (method, p, body) => {
+      if (method === 'GET' && p === '/api/class/ABCDEF') return {json: {class: {code: 'ABCDEF', name: '9 А', created: Date.now()}, students, homework: [...homework].reverse()}};
+      if (method === 'POST' && p === '/api/class/ABCDEF/homework') { const hw = {id: 'b'.repeat(16), ...body, created: Date.now()}; homework.push(hw); return {status: 201, json: {homework: hw}}; }
+      if (method === 'DELETE' && p.startsWith('/api/class/ABCDEF/homework/')) { homework.splice(0, homework.length, ...homework.filter(h => !p.endsWith(h.id))); return {json: {ok: true}}; }
+      return {status: 404};
+    };
+  }
+
+  await t.test('a teacher sets homework from the class page', async () => {
+    const {page, errors, calls} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi()});
+    await page.locator('.cls-hw-new select[name="lesson"]').first().selectOption('stone-botai');
+    await page.locator('.cls-hw-new select[name="count"]').selectOption('10');
+    assert.equal(await page.locator('.cls-hw-new input[name="due"]').inputValue(), day(7));
+    await page.locator('.cls-hw-new button[type="submit"]').click();
+    await page.waitForTimeout(800);
+    const post = calls.find(c => c.method === 'POST' && c.path === '/api/class/ABCDEF/homework');
+    assert.ok(post, 'the homework was sent');
+    assert.deepEqual(post.body.lessons, ['stone-botai']);
+    assert.equal(post.body.questions.length, 10);
+    assert.ok(post.body.questions.every(id => id.startsWith('ancient-')));
+    assert.equal(post.body.due, day(7));
+    assert.equal(await page.locator('.cls-hw-item').count(), 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the teacher sees who did the homework', async () => {
+    const end = Date.parse(HW.due + 'T00:00:00Z') + 86400e3 - 5 * 3600e3;
+    const students = [
+      {id: '1'.repeat(16), name: 'Әли', joined: 1, results: [], homework: {[HW.id]: {first: end - 1000, t: end - 1000, score: 4, total: 5, wrong: ['ancient-2'], lessons: ['stone-botai']}}},
+      {id: '2'.repeat(16), name: 'Бек', joined: 1, results: [], homework: {[HW.id]: {first: end + 1000, t: end + 1000, score: 3, total: 5, wrong: ['ancient-2', 'ancient-3'], lessons: ['stone-botai']}}},
+      {id: '3'.repeat(16), name: 'Дана', joined: 1, results: [], homework: {}}];
+    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW], students)});
+    const item = page.locator('.cls-hw-item');
+    const text = await item.innerText();
+    assert.match(text, /2\/3/);
+    assert.match(text, /кеш тапсырды/);
+    assert.match(text, /Дана/);
+    const q = await page.evaluate(() => { const q = window.SANA_ENT_DATA.QUESTIONS.find(x => x.id === 'ancient-2'); return [q.q[0], q.a[0][0]]; });
+    assert.ok(text.includes(q[0]) && text.includes(q[1]), 'the most missed question with its right answer');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the teacher deletes homework', async () => {
+    const {page, errors, calls} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW])});
+    await page.locator('[data-class-act="delete-hw"]').click();
+    await page.waitForTimeout(800);
+    assert.ok(calls.some(c => c.method === 'DELETE' && c.path === `/api/class/ABCDEF/homework/${HW.id}`));
+    assert.equal(await page.locator('.cls-hw-item').count(), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
   await t.test('a student outside a class still gets the site homework', async () => {
     const {page, errors, calls} = await open('#home');
     assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);

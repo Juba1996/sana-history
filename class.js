@@ -23,7 +23,10 @@
     return {status: r.status, ok: r.ok, data: data || {}};
   };
   const rerender = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
-  const fmtDate = t => new Date(t).toLocaleDateString({kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB'}[window.SANA_I18N?.lang] || 'ru-RU', {day: 'numeric', month: 'short'});
+  /* the browser has no Kazakh month names, so the day is written by homework-core.js when it is there */
+  const fmtDate = t => globalThis.SANA_HOMEWORK_CORE?.dayText
+    ? globalThis.SANA_HOMEWORK_CORE.dayText(new Date(t + 5 * 3600e3).toISOString().slice(0, 10), window.SANA_I18N?.lang)
+    : new Date(t).toLocaleDateString({kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB'}[window.SANA_I18N?.lang] || 'ru-RU', {day: 'numeric', month: 'short'});
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 
   /* ---------- student ---------- */
@@ -139,6 +142,10 @@
       if (!confirm(pick('Сыныпты және оның барлық нәтижелерін өшіру керек пе?', 'Удалить класс и все его результаты?', 'Delete the class and all its results?'))) return;
       await api(`/${btn.dataset.code}`, 'DELETE'); location.hash = '#class';
     }
+    if (act === 'delete-hw') {
+      if (!confirm(pick('Тапсырманы өшіру керек пе? Оқушылар оны енді көрмейді.', 'Удалить задание? Ученики перестанут его видеть.', 'Delete this homework? Students will no longer see it.'))) return;
+      await api(`/${btn.dataset.code}/homework/${btn.dataset.id}`, 'DELETE'); rerender();
+    }
     if (act === 'copy') { try { await navigator.clipboard.writeText(btn.dataset.code); btn.textContent = pick('Көшірілді', 'Скопировано', 'Copied'); } catch {} }
     if (act === 'refresh') rerender();
   });
@@ -155,6 +162,66 @@
     }
     const top = Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({q: byId.get(id), n}));
     return {tests, avg: pct(points, total), last, eras, top};
+  }
+
+  /* ---------- teacher: homework ---------- */
+  const HWC = () => globalThis.SANA_HOMEWORK_CORE;
+  const dayAt = offset => window.SANA_COIN_RULES.dayKey(Date.now() + offset * 86400e3);
+  const lessonName = l => (window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(l) : l).title;
+  const unitName = u => (window.SANA_I18N?.ui ? window.SANA_I18N.ui(u.name) : u.name);
+  const lessonById = id => window.TARIH_COURSE?.units.flatMap(u => u.lessons).find(l => l.id === id);
+  function lessonSelect(required) {
+    const units = window.TARIH_COURSE?.units || [];
+    return `<select name="lesson" ${required ? 'required' : ''} aria-label="${pick('Сабақ', 'Урок', 'Lesson')}">
+      <option value="">${required ? pick('Сабақты таңдаңыз', 'Выберите урок', 'Choose a lesson') : pick('— тағы бір сабақ (міндетті емес)', '— ещё урок (не обязательно)', '— another lesson (optional)')}</option>
+      ${units.map(u => `<optgroup label="${esc(unitName(u))}">${u.lessons.map(l => `<option value="${esc(l.id)}">${esc(lessonName(l))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  }
+  function homeworkView(c, students, list) {
+    const D = window.SANA_ENT_DATA, byId = new Map((D?.QUESTIONS || []).map(q => [q.id, q]));
+    const STATE = {done: ['Орындады', 'Сделал', 'Done'], questions: ['Тек сұрақтар', 'Только вопросы', 'Questions only'], none: ['Бастамады', 'Не начал', 'Not started']};
+    const item = hw => {
+      const r = HWC().report(hw, students);
+      return `<article class="cls-hw-item"><header><div><h3>${hw.lessons.map(id => esc(lessonById(id) ? lessonName(lessonById(id)) : id)).join(' · ')}</h3>
+          <small>${pick('Мерзімі', 'Срок', 'Due')}: ${fmtDate(Date.parse(hw.due + 'T12:00:00Z'))} · ${hw.questions.length} ${pick('сұрақ', 'вопросов', 'questions')}</small></div>
+          <p class="cls-hw-done"><b>${r.done}/${students.length}</b> ${pick('орындады', 'сделали', 'done')}</p></header>
+        ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Күйі', 'Статус', 'Status')}</th><th>${pick('Нәтиже', 'Результат', 'Score')}</th></tr></thead>
+          <tbody>${r.rows.map(x => `<tr class="cls-hw-${x.state}"><th scope="row">${esc(x.name)}</th><td>${p(STATE[x.state])}${x.late ? ` <span class="cls-late">${pick('кеш тапсырды', 'сдал после срока', 'late')}</span>` : ''}</td>
+            <td>${x.score === null ? '—' : `${x.score}/${x.total}`}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${r.missed.length ? `<h4>${pick('Жиі қате жіберілген сұрақтар', 'Чаще всего ошибались', 'Most often wrong')}</h4><ol class="cls-missed">${r.missed.filter(m => byId.has(m.id)).map(({id, n}) => { const q = byId.get(id);
+          return `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`; }).join('')}</ol>` : ''}
+        <p class="cls-hw-actions"><button type="button" class="outline-btn" data-class-act="delete-hw" data-code="${c.code}" data-id="${esc(hw.id)}">${pick('Тапсырманы өшіру', 'Удалить задание', 'Delete the homework')}</button></p></article>`;
+    };
+    return `<section class="cls-box cls-hw"><h2>${pick('Үй тапсырмасы', 'Домашнее задание', 'Homework')}</h2>
+      <form class="cls-hw-new"><p>${pick('1–3 сабақ таңдаңыз. Сұрақтарды сайт осы сабақтардың дәуірлерінен ҰБТ банкінен өзі алады және өзі тексереді.',
+        'Выберите 1–3 урока. Вопросы сайт сам возьмёт из банка ЕНТ по эпохам этих уроков и сам проверит.',
+        'Choose 1–3 lessons. The site picks the questions from the UNT bank for the periods of these lessons and checks them itself.')}</p>
+        <div class="cls-hw-fields">${lessonSelect(true)}${lessonSelect(false)}${lessonSelect(false)}
+          <label>${pick('Сұрақ саны', 'Вопросов', 'Questions')} <select name="count"><option>5</option><option selected>10</option><option>20</option></select></label>
+          <label>${pick('Мерзімі', 'Срок', 'Due')} <input type="date" name="due" value="${dayAt(7)}" min="${dayAt(0)}" max="${dayAt(60)}" required></label></div>
+        <button type="submit" class="btn">${pick('Тапсырма беру', 'Задать', 'Set homework')}</button><p class="cls-msg" role="status"></p></form>
+      ${list.length ? list.map(item).join('') : `<p class="cls-empty">${pick('Әзірге тапсырма берілген жоқ.', 'Пока заданий нет.', 'No homework yet.')}</p>`}</section>`;
+  }
+  function bindHomework(out, code) {
+    const form = out.querySelector('.cls-hw-new');
+    if (!form) return;
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const msg = form.querySelector('.cls-msg');
+      const lessons = [...new Set([...form.querySelectorAll('select[name="lesson"]')].map(s => s.value).filter(Boolean))];
+      if (!lessons.length) { msg.textContent = pick('Сабақты таңдаңыз.', 'Выберите урок.', 'Choose a lesson.'); return; }
+      const questions = HWC().pickQuestions({lessons, count: Number(form.elements.namedItem('count').value),
+        unitOfLesson: id => window.TARIH_COURSE.lessonLocation.get(id)?.unit.id || null,
+        entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era})), rand: Math.random});
+      form.querySelector('button').disabled = true; msg.textContent = '…';
+      try {
+        const r = await api(`/${code}/homework`, 'POST', {lessons, questions, due: form.elements.namedItem('due').value});
+        if (r.ok) { rerender(); return; }
+        msg.textContent = r.status === 409 ? pick('Тапсырма саны шегіне жетті (30). Ескілерін өшіріңіз.', 'Достигнут лимит заданий (30). Удалите старые.', 'Homework limit reached (30). Delete old ones.')
+          : r.status === 400 ? pick('Мерзімі бүгіннен 60 күнге дейін болуы керек.', 'Срок — от сегодня до 60 дней вперёд.', 'The due date must be from today to 60 days ahead.')
+          : pick('Тапсырма берілмеді. Кейінірек қайталаңыз.', 'Не удалось задать. Попробуйте позже.', 'Could not set it. Try again later.');
+      } catch { msg.textContent = pick('Интернет байланысын тексеріңіз.', 'Проверьте подключение к интернету.', 'Check your internet connection.'); }
+      form.querySelector('button').disabled = false;
+    };
   }
 
   function classView(data, ic) {
@@ -181,6 +248,7 @@
         <section class="cls-box"><h2>${pick('Жиі қате жіберілетін сұрақтар', 'Чаще всего ошибаются', 'Most often answered wrongly')}</h2>
           ${s.top.length ? `<ol class="cls-missed">${s.top.map(({q, n}) => `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`).join('')}</ol>` : `<p>${pick('Әзірге қате жоқ.', 'Пока ошибок нет.', 'No mistakes yet.')}</p>`}
           <p class="cls-tip">${pick('Осы сұрақтарды сабақта бірге талдауға болады.', 'Эти вопросы стоит разобрать вместе на занятии.', 'Go through these questions together in class.')}</p></section></div>` : ''}
+      ${HWC()?.report ? homeworkView(c, students, data.homework || []) : ''}
       <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
         ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
           <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>
@@ -197,7 +265,7 @@
     if (r.status === 401) { out.innerHTML = signin; return; }
     if (r.status === 503 || r.status === 404 && !id) { out.innerHTML = down; return; }
     if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
-    if (id) { out.innerHTML = classView(r.data, ic); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
+    if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
       ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
       <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form></section>`;

@@ -113,7 +113,7 @@
     all[id] = {...teacherRec(id), ...patch};
     write(TEACHER_KEY, all);
   }
-  const fmtDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString({kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB'}[window.SANA_I18N?.lang] || 'kk-KZ', {day: 'numeric', month: 'long'});
+  const fmtDay = d => core().dayText(d, window.SANA_I18N?.lang);
   const tStatus = (a, state) => core().teacherStatus(a, teacherRec(a.id).answers, state.completed);
   const doneOnServer = (a, mine) => { const r = mine?.[a.id]; return !!r && a.lessons.every(id => (r.lessons || []).includes(id)); };
   /* the open homework from the teacher with the nearest due day; null outside a class or when all are done */

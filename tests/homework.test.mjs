@@ -167,3 +167,10 @@ test('the report shows who did it, late or not, and the most missed questions', 
   assert.deepEqual(r.missed[0], {id: 'ancient-2', n: 2});
   assert.equal(r.rows[1].score, 3);
 });
+
+test('dates read well in all three languages', () => {
+  assert.equal(H.dayText('2026-12-25', 'kk'), '25 желтоқсан');
+  assert.equal(H.dayText('2026-03-08', 'ru'), '8 марта');
+  assert.equal(H.dayText('2026-01-01', 'en'), '1 January');
+  assert.equal(H.dayText('2026-05-09'), '9 мамыр');
+});

@@ -86,5 +86,12 @@
       missed: Object.entries(missed).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, n]) => ({id, n}))};
   }
 
-  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle, pickQuestions, teacherItems, teacherStatus, dueEnd, report});
+  /* «25 желтоқсан»: browsers do not know Kazakh month names, so they are written here */
+  const MONTHS = {
+    kk: ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'],
+    ru: ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'],
+    en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']};
+  const dayText = (day, lang = 'kk') => `${Number(day.slice(8, 10))} ${(MONTHS[lang] || MONTHS.kk)[Number(day.slice(5, 7)) - 1]}`;
+
+  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle, pickQuestions, teacherItems, teacherStatus, dueEnd, report, dayText});
 })();
