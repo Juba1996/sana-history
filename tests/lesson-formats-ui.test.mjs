@@ -17,6 +17,8 @@ const GUEST = {enabled: true, clientId: 'x', user: null};
 const PHONE = {width: 390, height: 844}, DESK = {width: 1280, height: 720};
 const deepIds = () => JSON.parse(fs.readFileSync(path.join(dist, 'deep', 'index.json'), 'utf8'));
 const deepFile = id => JSON.parse(fs.readFileSync(path.join(dist, 'deep', id + '.json'), 'utf8'));
+const factsIds = () => JSON.parse(fs.readFileSync(path.join(dist, 'facts', 'index.json'), 'utf8'));
+const factsFile = id => JSON.parse(fs.readFileSync(path.join(dist, 'facts', id + '.json'), 'utf8'));
 
 test('lesson formats in the browser', {skip: !chromium && 'playwright is not installed'}, async t => {
   const server = http.createServer((req, res) => {
@@ -168,9 +170,27 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
     assert.deepEqual(await en.page.locator('.formats-switch a').allInnerTexts(), ['Text', 'Book']);
     await en.page.close();
     const plain = await open('#lesson/yurt');
-    if (!deepIds().includes('yurt')) assert.deepEqual(await plain.page.locator('.formats-switch a').allInnerTexts(), ['Мәтін', 'Кітап']);
+    assert.deepEqual(await plain.page.locator('.formats-switch a').allInnerTexts(), ['Мәтін', 'Кітап', 'Карточкалар', 'Ойын'], 'yurt has a facts file');
     assert.deepEqual([...errors, ...en.errors, ...plain.errors], []);
     await plain.page.close();
+  });
+
+  await t.test('a lesson outside history takes its cards and game from its facts file', async () => {
+    const {page, errors} = await open('#lesson/yurt/cards');
+    await page.waitForSelector('.fact-card');
+    assert.equal(await page.locator('.fact-card .fact-text').innerText(), factsFile('yurt').kk.terms[0][0]);
+    assert.equal(await page.locator('.card-count').innerText(), '1 / ' + (factsFile('yurt').kk.terms.length + factsFile('yurt').timeline.length + factsFile('yurt').kk.traps.length));
+    await page.locator('.card-no').click();
+    const cache = await page.evaluate(() => JSON.parse(localStorage.getItem('sana-term-cache') || '{}'));
+    assert.deepEqual(cache.yurt.kk[0], factsFile('yurt').kk.terms[0], 'an unknown term is kept for homework');
+    await page.evaluate(() => { location.hash = '#lesson/yurt/game'; });
+    await page.waitForSelector('.order-list, .match-term');
+    assert.ok(await page.locator('.order-list li, .match-term').count() >= 4);
+    await page.evaluate(() => { location.hash = '#lesson/yurt/book'; });
+    await page.waitForSelector('.book-cover, .reader');
+    assert.equal(await page.locator('.reader-modes, .deep-toggle:visible').count(), 0, 'no Терең switch without a deep file');
+    assert.deepEqual(errors, []);
+    await page.close();
   });
 
   await t.test('the book turns pages with the buttons and the keys', async () => {
@@ -363,7 +383,7 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
     for (const viewport of [DESK, PHONE]) for (const lang of ['kk', 'ru']) {
       const {page, errors} = await open('#home', {viewport, lang});
       const bad = [];
-      for (const id of deepIds()) {
+      for (const id of [...deepIds(), ...factsIds()]) {
         await page.evaluate(id => { location.hash = '#lesson/' + id + '/cards'; }, id);
         await page.waitForSelector('.fact-card');
         bad.push(...await page.evaluate(async id => {

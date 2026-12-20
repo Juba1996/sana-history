@@ -10,9 +10,13 @@
   const full = () => window.SANA_ACCESS ? window.SANA_ACCESS.full() : true;
   const VIEWS = ['book', 'cards', 'game'];
   const files = new Map();
-  /* deep/<id>.json, once a page */
+  /* the cards come from deep/<id>.json on a history lesson and from facts/<id>.json on the others, each file once a page */
+  let factsIndex = null;
+  const factsList = () => factsIndex ||= fetch('facts/index.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => { factsIndex = null; return []; });
+  const folders = new Map();
   function entryOf(id) {
-    if (!files.has(id)) files.set(id, fetch(`deep/${encodeURIComponent(id)}.json`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    const folder = folders.get(id) || 'deep';
+    if (!files.has(id)) files.set(id, fetch(`${folder}/${encodeURIComponent(id)}.json`).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .catch(e => { files.delete(id); throw e; }));
     return files.get(id);
   }
@@ -327,13 +331,19 @@
       slot.innerHTML = switcher(lesson.id, view, rich);
       page?.classList.toggle('is-format', !!view);
       if (view) page?.setAttribute('data-format', view); else page?.removeAttribute('data-format');
-      if (view) DRAW[view]?.({lesson, image, box, listen, alive: () => on, rich, later: f => cleanup.push(f)});
+      if (view) DRAW[view]?.({lesson, image, box, listen, alive: () => on, rich: rich === 'deep', later: f => cleanup.push(f)});
       else box.innerHTML = '';
     };
-    const hasDeep = lang() !== 'en' && window.SANA_DEEP ? window.SANA_DEEP.has(lesson.id) : Promise.resolve(false);
+    /* 'deep' (a «Терең» file: the richer book, cards and the game), 'facts' (cards and the game) or '' (text and the book) */
+    const kind = async () => {
+      if (lang() === 'en') return '';
+      if (window.SANA_DEEP && await window.SANA_DEEP.has(lesson.id)) return 'deep';
+      return (await factsList()).includes(lesson.id) ? 'facts' : '';
+    };
     if (ask) { page?.classList.add('is-format'); box.innerHTML = `<p class="formats-loading">…</p>`; } // no flash of the text
-    hasDeep.catch(() => false).then(rich => {
+    kind().catch(() => '').then(rich => {
       if (!on) return;
+      if (rich) folders.set(lesson.id, rich);
       show(ask === 'book' || (rich && DRAW[ask]) ? ask : '', rich);
     });
     return () => { on = false; cleanup.forEach(f => f()); };
