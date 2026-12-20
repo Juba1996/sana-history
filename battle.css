@@ -1,0 +1,37 @@
+/* «Сынып сайысы» — the class battle (battle.js) */
+.cb-banners{display:grid;gap:10px;margin:0 0 16px;flex-basis:100%}
+.cls-joined .cb-banners{margin:6px 0 0}
+.cb-banner{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid #6b5a2e;border-radius:12px;background:linear-gradient(120deg,#33270f,#121d22 75%);color:var(--ink)}
+.cb-banner>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cb-banner small{color:#d8c79c}
+.cb-banner.is-played{border-color:#394b4c;background:#0f1d22}
+.cb-banner-mark{font-size:1.6rem;color:var(--gold)}
+.cb-banner .btn,.cb-banner .outline-btn{flex:none;pointer-events:none}
+.cb-teacher .cb-new p{margin:0 0 10px;color:#d4d8d6}
+.cb-eras{border:0;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 16px}
+.cb-eras legend{color:#aab4b1;font-size:.9rem;margin-bottom:6px}
+.cb-eras label{display:flex;gap:6px;align-items:center}
+.cb-table tr.is-me{background:#2a2512}
+.cb-page{max-width:760px}
+.cb-play{display:flex;flex-direction:column;gap:14px;padding:22px 0}
+.cb-play>.btn,.cb-play>.outline-btn{align-self:flex-start}
+.cb-big,.cb-done-mark{font-size:3rem;color:var(--gold);line-height:1}
+.cb-due{color:#d8c79c}
+.cb-top{display:flex;justify-content:space-between;color:#aab4b1;font-variant-numeric:tabular-nums}
+.cb-clock{font-weight:700;color:var(--gold);min-width:2ch;text-align:right}
+.cb-bar{height:6px;border-radius:3px;background:#22343a;overflow:hidden}
+.cb-bar i{display:block;height:100%;width:100%;background:var(--gold)}
+.cb-q{font-size:1.35rem;line-height:1.35;margin:4px 0}
+.cb-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cb-option{display:flex;gap:12px;align-items:center;text-align:left;min-height:76px;padding:14px 16px;border-radius:12px;color:#fff;font-weight:600;line-height:1.3;border:3px solid transparent;overflow-wrap:anywhere}
+.cb-option span{font-size:1.4rem;flex:none}
+.cb-o0{background:#b8323a}.cb-o1{background:#2c5fb8}.cb-o2{background:#b88a14}.cb-o3{background:#2e8a4a}
+.cb-option:disabled{opacity:.45}
+.cb-option.is-right{opacity:1;border-color:#fff;box-shadow:0 0 0 3px #7fe39a}
+.cb-option.is-wrong{opacity:1;border-color:#fff;filter:saturate(.4)}
+.cb-done h2{margin:6px 0}
+@media (max-width:650px){
+  .cb-options{grid-template-columns:1fr}
+  .cb-option{min-height:58px}
+  .cb-q{font-size:1.15rem}
+}

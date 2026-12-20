@@ -57,7 +57,8 @@
       /* 403: removed from the class; 404: the teacher deleted the class */
       if (r.status === 403 || r.status === 404) { forget(); window.dispatchEvent(new CustomEvent('sana:classhomework')); return; }
       if (!r.ok) return;
-      write(HW_KEY, {code: m.code, at: Date.now(), list: Array.isArray(r.data.homework) ? r.data.homework : [], mine: r.data.mine || {}});
+      write(HW_KEY, {code: m.code, at: Date.now(), list: Array.isArray(r.data.homework) ? r.data.homework : [], mine: r.data.mine || {},
+        daybattles: Array.isArray(r.data.daybattles) ? r.data.daybattles : [], battles: r.data.battles || {}});
       window.dispatchEvent(new CustomEvent('sana:classhomework'));
     } catch {}
   }
@@ -86,6 +87,15 @@
     })().finally(() => { sending = null; });
     return sending;
   }
+  /* «Күн сайысы» (battle.js): the class's daily battles and this student's results, as last seen */
+  function battles() {
+    const data = homework();
+    return data ? {list: Array.isArray(data.daybattles) ? data.daybattles : [], mine: data.battles || {}} : null;
+  }
+  function markBattle(id, result) {
+    const data = homework();
+    if (data) { data.battles = {...(data.battles || {}), [id]: result}; write(HW_KEY, data); window.dispatchEvent(new CustomEvent('sana:classhomework')); }
+  }
   function sendHomework(id, result) {
     if (!member()) return;
     write(HW_PENDING, [...read(HW_PENDING, []).filter(i => i.id !== id), {id, result}]);
@@ -102,7 +112,7 @@
     const m = member();
     if (m) return `<section class="cls-panel cls-joined" data-i18n-skip><div><h2>${ic('people')} ${pick('Сен сыныптасың', 'Ты в классе', 'You are in a class')}: «${esc(m.className)}»</h2>
       <p>${pick(`Мұғалім: ${esc(m.teacher || '—')}. Оқушы аты: ${esc(m.name)}. Сынақ тесттерінің нәтижелері мұғалімге жіберіледі.`, `Учитель: ${esc(m.teacher || '—')}. Твоё имя: ${esc(m.name)}. Результаты пробных тестов отправляются учителю.`, `Teacher: ${esc(m.teacher || '—')}. Your name: ${esc(m.name)}. Your mock-test results are sent to the teacher.`)}</p></div>
-      <button type="button" class="outline-btn" data-class-act="leave">${pick('Сыныптан шығу', 'Выйти из класса', 'Leave the class')}</button></section>`;
+      <button type="button" class="outline-btn" data-class-act="leave">${pick('Сыныптан шығу', 'Выйти из класса', 'Leave the class')}</button>${window.SANA_BATTLE?.bannerHtml() || ''}</section>`;
     return `<section class="cls-panel" data-i18n-skip>
       <div class="cls-role"><h2>${ic('people')} ${pick('Мен оқушымын', 'Я ученик', "I'm a student")}</h2>
         <p>${pick('Мұғалім берген кодты енгіз — сынақ тесттерінің нәтижелері оған көрінеді.', 'Введи код от учителя — он увидит результаты твоих пробных тестов.', 'Enter the code from your teacher so they can see your mock-test results.')}</p>
@@ -256,6 +266,7 @@
           ${s.top.length ? `<ol class="cls-missed">${s.top.map(({q, n}) => `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`).join('')}</ol>` : `<p>${pick('Әзірге қате жоқ.', 'Пока ошибок нет.', 'No mistakes yet.')}</p>`}
           <p class="cls-tip">${pick('Осы сұрақтарды сабақта бірге талдауға болады.', 'Эти вопросы стоит разобрать вместе на занятии.', 'Go through these questions together in class.')}</p></section></div>` : ''}
       ${HWC()?.report ? homeworkView(c, students, data.homework || []) : ''}
+      ${window.SANA_BATTLE?.teacherSection(c, students, data.daybattles || []) || ''}
       <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
         ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
           <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>
@@ -272,7 +283,7 @@
     if (r.status === 401) { out.innerHTML = signin; return; }
     if (r.status === 503 || r.status === 404 && !id) { out.innerHTML = down; return; }
     if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
-    if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
+    if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); window.SANA_BATTLE?.bindTeacher(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
       ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
       <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form></section>`;
@@ -321,7 +332,8 @@
     return {title};
   }
   P.register('class', {nav: 'ent', render});
-  window.SANA_CLASS = {submit, panel, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework};
+  window.SANA_CLASS = {submit, panel, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework,
+    member, api, battles, markBattle, rerender};
   setTimeout(flush, 3000);
   if (member()) { refreshHomework(); flushHomework(); }
 })();
