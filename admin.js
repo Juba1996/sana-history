@@ -46,13 +46,25 @@
     root.querySelector('.adm-reload').onclick = () => { users = null; load(root, ic); };
   }
   function actions(u) {
-    if (u.admin || !u.id) return '';
+    if (!u.id) return '';
     const id = esc(u.id);
-    return `<button type="button" class="adm-btn" data-id="${id}" data-do="${u.blocked ? 'unblock' : 'block'}">${u.blocked ? pick('Ашу', 'Разблокировать', 'Unblock') : pick('Бұғаттау', 'Заблокировать', 'Block')}</button><button type="button" class="adm-btn adm-btn-danger" data-id="${id}" data-do="delete">${pick('Жою', 'Удалить', 'Delete')}</button>`;
+    /* a checked teacher gets weekly teacher coins for the AI helpers (#teacher-ai); an admin may mark themselves too */
+    const teacher = `<button type="button" class="adm-btn${u.teacher ? ' adm-btn-on' : ''}" data-id="${id}" data-do="teacher" aria-pressed="${Boolean(u.teacher)}" title="${pick('Тексерілген мұғалім: ИИ көмекшісіне апта сайын 200 монета', 'Проверенный учитель: 200 монет в неделю на ИИ-помощника', 'Checked teacher: 200 coins a week for the AI helper')}">${pick('Мұғалім', 'Учитель', 'Teacher')} ${u.teacher ? '✓' : '+'}</button>`;
+    if (u.admin) return teacher;
+    return teacher + `<button type="button" class="adm-btn" data-id="${id}" data-do="${u.blocked ? 'unblock' : 'block'}">${u.blocked ? pick('Ашу', 'Разблокировать', 'Unblock') : pick('Бұғаттау', 'Заблокировать', 'Block')}</button><button type="button" class="adm-btn adm-btn-danger" data-id="${id}" data-do="delete">${pick('Жою', 'Удалить', 'Delete')}</button>`;
   }
   async function act(root, ic, id, what) {
     const u = users.find(x => x.id === id);
     if (!u) return;
+    if (what === 'teacher') {
+      try {
+        const r = await fetch(`/api/admin/users/${encodeURIComponent(id)}/teacher`, {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({verified: !u.teacher})});
+        if (!r.ok) throw new Error(String(r.status));
+        u.teacher = (await r.json()).teacher;
+        draw(root, ic);
+      } catch { alert(pick('Әрекет орындалмады. Қайталап көріңіз.', 'Не получилось. Попробуйте ещё раз.', 'That did not work. Please try again.')); }
+      return;
+    }
     const who = `${u.name || '—'} (${u.email})`;
     const ask = {
       block: pick(`${who} бұғаттау керек пе? Ол сайттан шығарылады және қайта кіре алмайды.`, `Заблокировать ${who}? Пользователь выйдет из аккаунта и не сможет войти снова.`, `Block ${who}? They are signed out and cannot sign in again.`),

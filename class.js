@@ -287,6 +287,7 @@
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
       ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
       <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form></section>`;
+    out.insertAdjacentHTML('beforeend', `<section class="cls-box"><h2>${pick('ИИ көмекші', 'ИИ-помощник', 'AI helper')}</h2><p>${pick('ҚМЖ жобасы, жеңілдетілген мәтін және жаңа сұрақтар — сайттағы сабақ мәтіні бойынша.', 'Черновик КСП, упрощённый текст и новые вопросы — по тексту урока на сайте.', 'A lesson plan draft, a simpler text and new questions — from the lesson text on this site.')}</p><a class="btn" href="#teacher-ai">${pick('Ашу', 'Открыть', 'Open')}</a></section>`);
     out.insertAdjacentHTML('beforeend', slidesView());
     bindSlides(out);
     out.querySelector('.cls-new').onsubmit = async e => {

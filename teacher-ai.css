@@ -1,0 +1,44 @@
+/* «ИИ көмекші» — the teacher's AI helpers */
+.tai-note { padding: 14px 16px; margin: 0 0 18px; background: var(--panel); border: 1px solid #685b40; border-radius: 12px; color: var(--muted); line-height: 1.55; }
+.tai-form { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; }
+.tai-form label { display: grid; gap: 6px; min-width: 0; flex: 1 1 260px; }
+.tai-form label:last-child { flex: 0 1 180px; }
+.tai-form span { color: var(--muted); font-size: .92rem; }
+.tai-form select { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: inherit; }
+.tai-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.tai-tool { display: grid; gap: 6px; align-content: start; text-align: left; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font: inherit; cursor: pointer; }
+.tai-tool b { font: 600 1.15rem/1.2 var(--serif); }
+.tai-tool span { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+.tai-tool em { font-style: normal; color: var(--gold); font-size: .9rem; }
+.tai-tool:hover:not(:disabled) { border-color: var(--gold); }
+.tai-tool:disabled { opacity: .5; cursor: not-allowed; }
+.tai-status { min-height: 1.4em; margin: 14px 0; color: var(--gold); }
+.tai-result { margin-top: 8px; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.tai-result header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.tai-result h2 { margin: 4px 0 0; }
+.tai-result h3 { margin: 18px 0 6px; font-size: 1.05rem; color: var(--gold); }
+.tai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tai-ai-mark { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--gold); background: var(--panel2); color: var(--muted); font-size: .9rem; }
+.tai-table-wrap { overflow-x: auto; }
+.tai-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tai-table th, .tai-table td { padding: 8px; border: 1px solid var(--line); vertical-align: top; text-align: left; }
+.tai-words dt { font-weight: 600; margin-top: 6px; }
+.tai-words dd { margin: 0 0 4px 0; color: var(--muted); }
+.tai-quiz > li { margin-bottom: 14px; }
+.tai-quiz ol { margin: 4px 0; }
+.tai-right { color: #9fd8a6; }
+.tai-explain { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+.tai-recent { margin-top: 26px; }
+.tai-recent > div { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) {
+  .tai-result { padding: 14px; }
+  .tai-table { font-size: .84rem; }
+}
+@media print {
+  body.tai-printing * { visibility: hidden !important; }
+  body.tai-printing .tai-result, body.tai-printing .tai-result * { visibility: visible !important; color: #000 !important; background: #fff !important; }
+  body.tai-printing .tai-result { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  body.tai-printing .tai-actions { display: none !important; }
+  body.tai-printing .tai-table th, body.tai-printing .tai-table td { border-color: #999 !important; }
+}
+.adm-btn-on{border-color:#d9b66a;color:#f2d38b}
