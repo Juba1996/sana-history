@@ -77,6 +77,17 @@ test('the hero page', {skip: !chromium && 'playwright is not installed'}, async 
     await page.close();
   });
 
+  await t.test('typing a name and tapping an item at once keeps both', async () => {
+    const {page, errors} = await open('#hero', {wallet: {balance: 0}});
+    await page.fill('#hero-name', 'Ерлан');
+    await page.click('.hero-item[data-item="wear-borik"]');
+    assert.match(await page.locator('.hero-info').innerText(), /Бөрік/);
+    assert.equal((await hero(page)).name, 'Ерлан');
+    assert.equal(await page.locator('.hero-name-show').innerText(), 'Ерлан');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
   await t.test('an item that was not bought is not shown but stays chosen', async () => {
     const atlas = {look: {hero: {sex: 'girl', skin: 0, name: 'Ая', outfit: {head: 'wear-saukele', body: 'start-koilek', feet: 'start-etik', extra: ''}}}};
     const {page, errors} = await open('#hero', {atlas});

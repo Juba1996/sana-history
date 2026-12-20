@@ -92,7 +92,10 @@
             <p class="hero-status" role="status">${esc(status)}</p>
           </div></div></div>`;
       const name = main.querySelector('#hero-name');
-      name.onchange = () => { keep({...stored(), name: name.value}); draw(); };
+      /* no redraw here: a redraw on blur would swallow the tap that caused it */
+      const show = main.querySelector('.hero-name-show');
+      name.oninput = () => { show.textContent = H.normalize({name: name.value}).name; };
+      name.onchange = () => keep({...stored(), name: name.value});
       if (focus === 'hero-name') name.focus();
       main.querySelectorAll('[data-sex]').forEach(b => b.onclick = () => { setSex(b.dataset.sex); draw(); });
       main.querySelectorAll('[data-skin]').forEach(b => b.onclick = () => { keep({...stored(), skin: Number(b.dataset.skin)}); draw(); });
