@@ -165,4 +165,168 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
     assert.deepEqual(errors, []);
     await page.close();
   });
+
+  const deckOf = (page, id, lang) => page.evaluate(async ({id, lang}) => window.SANA_FORMATS_CORE.cards(await (await fetch(`deep/${id}.json`)).json(), lang), {id, lang});
+  const cardCount = page => page.locator('.card-count').innerText();
+  const balance = page => page.evaluate(() => window.SANA_COINS.view().balance);
+
+  await t.test('a card turns over and «Білмеймін» brings it back', async () => {
+    const {page, errors} = await open('#lesson/saka-issyk/cards');
+    const deck = await deckOf(page, 'saka-issyk', 'kk');
+    assert.equal(await cardCount(page), `1 / ${deck.length}`);
+    assert.match(await page.locator('.fact-card').innerText(), new RegExp(deck[0].front.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('.fact-card').getAttribute('aria-pressed'), 'true');
+    assert.ok((await page.locator('.fact-card').innerText()).includes(deck[0].back));
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await cardCount(page), `2 / ${deck.length + 1}`);
+    for (let i = 0; i < deck.length; i++) await page.keyboard.press('ArrowRight');
+    assert.match(await page.locator('.cards-result').innerText(), new RegExp(`Білдің: ${deck.length - 1} / ${deck.length}`));
+    assert.equal(await page.locator('.cards-result a[href="#lesson/saka-issyk/game"]').count(), 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('an unknown term goes to the notebook with the lesson\'s terms', async () => {
+    const {page} = await open('#lesson/saka-issyk/cards');
+    await page.locator('.card-no').click();
+    const notebook = await page.evaluate(() => JSON.parse(localStorage.getItem('sana-mistakes-v1') || '{}'));
+    assert.ok('term:saka-issyk:0' in notebook, JSON.stringify(notebook));
+    const cache = await page.evaluate(() => JSON.parse(localStorage.getItem('sana-term-cache') || '{}'));
+    assert.deepEqual(cache['saka-issyk'].kk[0], deepFile('saka-issyk').kk.terms[0]);
+    await page.locator('.card-yes').click();
+    const after = await page.evaluate(() => JSON.parse(localStorage.getItem('sana-mistakes-v1') || '{}'));
+    assert.deepEqual(Object.keys(after), ['term:saka-issyk:0'], 'a known card adds nothing');
+    await page.close();
+  });
+
+  await t.test('finishing the deck and the game pays the game coins', async () => {
+    const {page, errors} = await open('#lesson/saka-issyk/cards');
+    const before = await balance(page), deck = await deckOf(page, 'saka-issyk', 'kk');
+    for (let i = 0; i < deck.length; i++) await page.locator('.card-yes').click();
+    await page.waitForTimeout(300);
+    assert.equal(await balance(page), before + 5);
+    await page.locator('.cards-result a[href="#lesson/saka-issyk/game"]').click();
+    await page.waitForTimeout(600);
+    if (await page.locator('.order-check').count()) { await page.locator('.order-check').click(); await page.locator('.game-next').click(); }
+    for (let i = 0; i < 4; i++) {
+      const term = page.locator('.match-term:not([disabled])').first();
+      const pair = await term.getAttribute('data-k');
+      await term.click();
+      await page.locator(`.match-def[data-k="${pair}"]`).click();
+    }
+    await page.waitForTimeout(300);
+    assert.ok(await page.locator('.game-result').isVisible());
+    assert.equal(await balance(page), before + 10);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the game: put in order, then match, with a score', async () => {
+    const pick = await open('#home');
+    const id = await pick.page.evaluate(async ids => {
+      for (const id of ids) { const e = await (await fetch(`deep/${id}.json`)).json(); if (window.SANA_FORMATS_CORE.orderRound(e.timeline, 'ru', () => 0.5)) return id; }
+    }, deepIds());
+    await pick.page.close();
+    const {page, errors} = await open(`#lesson/${id}/game`, {lang: 'ru'});
+    assert.equal(await page.locator('.order-list li').count(), 4);
+    const order = await page.locator('.order-list li').evaluateAll(lis => lis.map(li => +li.dataset.i));
+    await page.locator('.order-list li').nth(1).locator('.order-up').click();
+    const moved = await page.locator('.order-list li').evaluateAll(lis => lis.map(li => +li.dataset.i));
+    assert.deepEqual(moved, [order[1], order[0], ...order.slice(2)]);
+    await page.locator('.order-check').click();
+    const right = moved.filter((v, k) => v === k).length;
+    assert.equal(await page.locator('.order-list li.is-right').count(), right);
+    assert.equal(await page.locator('.order-year:visible').count(), 4, 'dates are shown after the check');
+    await page.locator('.game-next').click();
+    const terms = await page.locator('.match-term').count();
+    assert.equal(terms, 4);
+    const first = page.locator('.match-term').first(), k = await first.getAttribute('data-k');
+    await first.click();
+    await page.locator(`.match-def:not([data-k="${k}"])`).first().click();
+    assert.equal(await page.locator('.match-def.is-wrong').count(), 1);
+    for (let i = 0; i < 4; i++) {
+      const term = page.locator('.match-term:not([disabled])').first(), kk = await term.getAttribute('data-k');
+      await term.click();
+      await page.locator(`.match-def[data-k="${kk}"]`).click();
+    }
+    assert.match(await page.locator('.game-result').innerText(), new RegExp(`Верно: ${right + 3} / 8`));
+    await page.locator('.game-again').click();
+    assert.equal(await page.locator('.order-list li').count(), 4);
+    assert.deepEqual(errors, []);
+    await page.close();
+    const one = await open('#lesson/revolt-1916/game');
+    assert.equal(await one.page.locator('.order-list').count(), 0);
+    for (let i = 0; i < 4; i++) {
+      const term = one.page.locator('.match-term:not([disabled])').first(), kk = await term.getAttribute('data-k');
+      await term.click();
+      await one.page.locator(`.match-def[data-k="${kk}"]`).click();
+    }
+    assert.match(await one.page.locator('.game-result').innerText(), /Дұрыс: 4 \/ 4/);
+    await one.page.close();
+  });
+
+  await t.test('card text fits on both sides', async () => {
+    for (const viewport of [DESK, PHONE]) for (const lang of ['kk', 'ru']) {
+      const {page, errors} = await open('#home', {viewport, lang});
+      const bad = [];
+      for (const id of deepIds()) {
+        await page.evaluate(id => { location.hash = '#lesson/' + id + '/cards'; }, id);
+        await page.waitForSelector('.fact-card');
+        bad.push(...await page.evaluate(async id => {
+          const out = [], fits = side => { const c = document.querySelector('.fact-card'); if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth) out.push(`${id} ${side}: ${c.innerText.slice(0, 50)}`); };
+          const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+          while (document.querySelector('.fact-card')) {
+            fits('front'); document.querySelector('.fact-card').click(); await frame();
+            fits('back'); document.querySelector('.card-yes').click(); await frame();
+          }
+          return out;
+        }, id));
+      }
+      assert.deepEqual(bad, [], `${viewport.width} ${lang}`);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  await t.test('English shows the text where cards were asked for', async () => {
+    const {page, errors} = await open('#lesson/saka-issyk/cards', {lang: 'en'});
+    assert.equal(await page.locator('#reading-text').isVisible(), true);
+    assert.equal(await page.locator('.fact-card').count(), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('a «Терең» file that does not load says so', async () => {
+    for (const view of ['cards', 'game']) {
+      const {page, errors} = await open(`#lesson/saka-issyk/${view}`, {route: p => p.route('**/deep/saka-issyk.json', r => r.fulfill({status: 500, body: ''}))});
+      assert.match(await page.locator('#formats-view').innerText(), /жүктелмеді/);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  await t.test('a guest is asked to register before cards and the game', async () => {
+    const e = deepFile('saka-issyk');
+    for (const view of ['cards', 'game']) {
+      const {page, errors} = await open(`#lesson/saka-issyk/${view}`, {auth: GUEST});
+      assert.equal(await page.locator('.formats-register button').count(), 1);
+      const text = await page.locator('#formats-view').innerText();
+      for (const [term] of e.kk.terms) assert.ok(!text.includes(term), term);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  await t.test('leaving the cards stops the keys', async () => {
+    const {page, errors} = await open('#lesson/saka-issyk/cards');
+    await page.evaluate(() => { location.hash = '#home'; });
+    await page.waitForTimeout(300);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => localStorage.getItem('sana-mistakes-v1')), null);
+    assert.equal(await page.locator('.fact-card').count(), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
 });

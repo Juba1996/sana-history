@@ -11,6 +11,7 @@
 .lesson-page.is-format .deep-body,.lesson-page.is-format .deep-en-note,.lesson-page.is-format .deep-error,
 .lesson-page.is-format .lesson-layout>div>:not(.reading){display:none!important}
 .lesson-page:not(.is-format) #formats-view{display:none}
+.lesson-page[data-format="cards"] #deep-slot,.lesson-page[data-format="game"] #deep-slot{display:none}
 
 /* the book */
 .lbook{display:flex;flex-direction:column;gap:14px;margin-top:8px}
@@ -31,6 +32,52 @@
 .book-nav button{min-height:44px;margin:0}
 .book-count{color:var(--muted);font-variant-numeric:tabular-nums}
 
+/* fact cards */
+.cards,.cards-result{max-width:640px;margin:10px auto 0;display:flex;flex-direction:column;gap:14px}
+.cards-top{display:flex;justify-content:flex-end;color:var(--muted);font-variant-numeric:tabular-nums}
+.fact-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;height:clamp(230px,42vh,320px);
+  padding:28px 24px;border-radius:18px;border:1px solid #c9a15a66;background:linear-gradient(160deg,#1c2f37,#111d23);color:var(--ink);cursor:pointer;
+  font:inherit;text-align:center;overflow:hidden;box-shadow:0 12px 30px #0007;transition:transform .25s}
+.fact-card.is-back{background:linear-gradient(160deg,#f4ecdc,#e8dcc2);color:#2a2219;border-color:#c9a15a}
+.fact-card:active{transform:scale(.98)}
+.fact-kind{position:absolute;top:14px;left:18px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.fact-card.is-back .fact-kind{color:#8a5a14}
+.fact-text{font:600 1.7rem/1.3 var(--serif);overflow-wrap:anywhere}
+.fact-text.is-mid{font-size:1.3rem}
+.fact-text.is-long{font:500 1.08rem/1.5 var(--serif)}
+.fact-hint{position:absolute;bottom:12px;font-size:.8rem;color:var(--dim)}
+.cards-marks{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cards-marks .btn,.cards-marks .outline-btn{min-height:48px;min-width:140px;margin:0;justify-content:center}
+.cards-result{text-align:center}
+.cards-result h2{font:600 1.8rem var(--serif);color:var(--gold);margin:10px 0 0}
+.cards-result p{color:var(--muted)}
+.formats-register{padding:22px;border:1px solid #394b4c;border-radius:14px;background:#13222a;text-align:center;color:var(--muted)}
+
+/* the topic game */
+.game{max-width:760px;margin:10px auto 0}
+.game h2{font:600 1.5rem var(--serif);margin:0 0 4px;color:var(--ink)}
+.game-hint{color:var(--muted);margin:0 0 14px}
+.order-list{list-style:none;padding:0;margin:0 0 14px;display:flex;flex-direction:column;gap:8px;counter-reset:o}
+.order-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #394b4c;border-radius:12px;background:#13222a;counter-increment:o}
+.order-list li::before{content:counter(o);font:600 1.1rem var(--serif);color:var(--gold);min-width:1.2em}
+.order-text{flex:1;line-height:1.45;overflow-wrap:anywhere}
+.order-year{font-weight:600;color:var(--gold);white-space:nowrap}
+.order-moves{display:flex;gap:4px}
+.order-moves button{width:44px;height:44px;border-radius:10px;border:1px solid #394b4c;background:#0d171d;color:var(--ink);font-size:1.1rem;cursor:pointer}
+.order-moves button:disabled{opacity:.35;cursor:default}
+.order-list li.is-right{border-color:#5fae7a;background:#173226}
+.order-list li.is-wrong{border-color:#c46a5a;background:#35201c}
+.match{display:grid;grid-template-columns:1fr 1.6fr;gap:12px}
+.match-col{display:flex;flex-direction:column;gap:8px}
+.match-term,.match-def{font:inherit;text-align:left;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid #394b4c;background:#13222a;color:var(--ink);cursor:pointer;overflow-wrap:anywhere;line-height:1.4}
+.match-term{font-weight:600}
+.match-term.is-picked{border-color:var(--gold);background:#302e25;color:var(--gold)}
+.match-term.is-done,.match-def.is-done{border-color:#5fae7a;background:#173226;color:#cfe8d6;cursor:default}
+.match-def.is-wrong{border-color:#c46a5a;background:#35201c}
+.game-result{text-align:center;margin-top:18px}
+.game-result h2{color:var(--gold)}
+.order-check,.game-next,.game-again{min-height:48px;margin:0}
+
 @media (max-width:650px){
   .formats-switch{width:100%}
   .formats-switch a{flex:1;justify-content:center;padding:8px 6px;min-height:44px;font-size:.88rem}
@@ -38,4 +85,9 @@
   .book-nav button{padding:8px 12px;font-size:.9rem}
   .book-person{width:96px;margin-left:12px}
   .book-cover{min-height:220px}
+  .fact-text{font-size:1.4rem}
+  .fact-text.is-mid{font-size:1.15rem}
+  .fact-text.is-long{font-size:1rem}
+  .match{grid-template-columns:1fr}
+  .order-list li{flex-wrap:wrap}
 }

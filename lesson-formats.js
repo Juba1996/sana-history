@@ -83,7 +83,151 @@
     build();
   }
 
-  const DRAW = {book};
+  /* cards and the game need the «Терең» file and a registered student */
+  async function withEntry(ctx, failText, then) {
+    const {lesson, box, alive} = ctx;
+    if (!full()) {
+      box.innerHTML = `<div class="formats-register"><p>${pick('Карточкалар мен ойын тіркелгеннен кейін ашылады.', 'Карточки и игра откроются после регистрации.', 'Cards and the game open after you register.')}</p>
+        <button type="button" class="btn">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button></div>`;
+      box.querySelector('.formats-register button').onclick = () => window.SANA_ONBOARD?.openAuth(true);
+      return;
+    }
+    box.innerHTML = `<p class="formats-loading">…</p>`;
+    let entry;
+    try { entry = await entryOf(lesson.id); } catch { if (alive()) box.innerHTML = `<p class="formats-note">${failText}</p>`; return; }
+    if (alive()) then(entry);
+  }
+  const earn = ref => window.SANA_COINS?.earn('game', ref);
+
+  /* ---------- fact cards ---------- */
+  function cardsView(ctx) {
+    const {lesson, box, listen} = ctx;
+    withEntry(ctx, pick('Карточкалар жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.', 'Карточки не загрузились. Проверьте интернет и обновите страницу.', 'The cards did not load.'), entry => {
+      const L = lang() === 'ru' ? 'ru' : 'kk', deck = core().cards(entry, L);
+      const KIND = {term: pick('Термин', 'Термин', 'Term'), date: pick('Дата', 'Дата', 'Date'), trap: pick('Есте сақта', 'Запомни', 'Remember')};
+      let queue, shown, known, again, turned;
+      const start = () => { queue = deck.map((_, i) => i); shown = 0; known = 0; again = new Set(); turned = false; draw(); };
+      const size = t => t.length > 90 ? ' is-long' : t.length > 40 ? ' is-mid' : '';
+      function draw() {
+        if (!queue.length) return result();
+        const c = deck[queue[0]], text = turned ? c.back : c.front;
+        box.innerHTML = `<div class="cards"><div class="cards-top"><span class="card-count">${shown + 1} / ${shown + queue.length}</span></div>
+          <button type="button" class="fact-card fact-${c.kind}${turned ? ' is-back' : ''}" aria-pressed="${turned}">
+            <span class="fact-kind">${esc(KIND[c.kind])}</span><span class="fact-text${size(text)}">${esc(text)}</span>
+            <span class="fact-hint">${turned ? '' : pick('Аудару үшін бас', 'Нажми, чтобы перевернуть', 'Tap to turn')}</span></button>
+          <div class="cards-marks"><button type="button" class="outline-btn card-no">${pick('Білмеймін', 'Не знаю', 'I don\'t know')}</button>
+          <button type="button" class="btn card-yes">${pick('Білемін', 'Знаю', 'I know')}</button></div></div>`;
+        box.querySelector('.fact-card').onclick = flip;
+        box.querySelector('.card-no').onclick = () => mark(false);
+        box.querySelector('.card-yes').onclick = () => mark(true);
+      }
+      function flip() { turned = !turned; draw(); box.querySelector('.fact-card')?.focus({preventScroll: true}); }
+      function mark(ok) {
+        if (!queue.length) return;
+        const i = queue.shift(), c = deck[i];
+        shown++; turned = false;
+        if (ok && !again.has(i)) known++;
+        if (!ok && !again.has(i)) {
+          again.add(i); queue.push(i);
+          if (c.kind === 'term') window.SANA_MISTAKES?.addTerm(lesson.id, c.n, entry);
+        }
+        draw();
+      }
+      function result() {
+        earn('cards');
+        box.innerHTML = `<div class="cards-result"><h2>${pick('Білдің', 'Знаешь', 'You knew')}: ${known} / ${deck.length}</h2>
+          <p>${pick('Білмеген терминдерді күнделікті тапсырма қайта сұрайды.', 'Незнакомые термины повторит ежедневное задание.', 'The daily homework will ask the terms you did not know.')}</p>
+          <div class="cards-marks"><button type="button" class="outline-btn cards-again">${pick('Қайтадан', 'Ещё раз', 'Again')}</button>
+          <a class="btn" href="#lesson/${esc(lesson.id)}/game">${pick('Ойынға өту', 'К игре', 'To the game')}</a></div></div>`;
+        box.querySelector('.cards-again').onclick = start;
+      }
+      listen(document, 'keydown', e => {
+        if (typing(e) || !queue.length) return;
+        if (e.key === ' ' && !(e.target.closest?.('button,a') && !e.target.closest('.fact-card'))) { e.preventDefault(); flip(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); mark(false); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); mark(true); }
+      });
+      start();
+    });
+  }
+
+  /* ---------- the topic game: «Ретімен қой», then «Сәйкестендір» ---------- */
+  function gameView(ctx) {
+    const {box} = ctx;
+    withEntry(ctx, pick('Ойын жүктелмеді. Интернетті тексеріп, бетті жаңартыңыз.', 'Игра не загрузилась. Проверьте интернет и обновите страницу.', 'The game did not load.'), entry => {
+      const L = lang() === 'ru' ? 'ru' : 'kk';
+      let score, total;
+      function start() {
+        score = 0;
+        const order = core().orderRound(entry.timeline, L);
+        total = (order ? 4 : 0) + 4;
+        order ? orderRound(order) : matchRound();
+      }
+      function orderRound(items) {
+        let shown = core().shuffle(items.map((_, i) => i));
+        while (shown.every((v, k) => v === k)) shown = core().shuffle(shown);
+        const li = i => `<li data-i="${i}"><span class="order-text">${esc(items[i].text)}</span><span class="order-year" hidden>${esc(L === 'ru' ? core().ruDate(items[i].y) : items[i].y)}</span>
+          <span class="order-moves"><button type="button" class="order-up" aria-label="${pick('Жоғары', 'Выше', 'Up')}">↑</button><button type="button" class="order-down" aria-label="${pick('Төмен', 'Ниже', 'Down')}">↓</button></span></li>`;
+        box.innerHTML = `<div class="game"><h2>${pick('Ретімен қой', 'Расставь по порядку', 'Put in order')}</h2><p class="game-hint">${pick('Ерте болғаннан кейінгіге қарай орналастыр.', 'От самого раннего к самому позднему.', 'From the earliest to the latest.')}</p>
+          <ol class="order-list">${shown.map(li).join('')}</ol><button type="button" class="btn order-check">${pick('Тексеру', 'Проверить', 'Check')}</button></div>`;
+        const list = box.querySelector('.order-list');
+        list.onclick = e => {
+          const b = e.target.closest('.order-up,.order-down'), row = b?.closest('li');
+          if (!row || list.classList.contains('is-checked')) return;
+          if (b.classList.contains('order-up') && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+          if (b.classList.contains('order-down') && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+          b.focus();
+        };
+        box.querySelector('.order-check').onclick = () => {
+          list.classList.add('is-checked');
+          [...list.children].forEach((row, k) => { const ok = +row.dataset.i === k; if (ok) score++; row.classList.add(ok ? 'is-right' : 'is-wrong'); row.querySelector('.order-year').hidden = false; row.querySelectorAll('button').forEach(b => { b.disabled = true; }); });
+          const next = document.createElement('button');
+          next.type = 'button'; next.className = 'btn game-next'; next.textContent = pick('Келесі', 'Дальше', 'Next');
+          next.onclick = matchRound;
+          box.querySelector('.order-check').replaceWith(next);
+          next.focus();
+        };
+      }
+      function matchRound() {
+        const pairs = core().matchRound(entry[L].terms), defs = core().shuffle(pairs.map((_, k) => k));
+        box.innerHTML = `<div class="game"><h2>${pick('Сәйкестендір', 'Найди пару', 'Match')}</h2><p class="game-hint">${pick('Терминді, содан кейін оның мағынасын бас.', 'Нажми термин, затем его значение.', 'Tap a term, then its meaning.')}</p>
+          <div class="match"><div class="match-col">${pairs.map(([t], k) => `<button type="button" class="match-term" data-k="${k}">${esc(t)}</button>`).join('')}</div>
+          <div class="match-col">${defs.map(k => `<button type="button" class="match-def" data-k="${k}">${esc(pairs[k][1])}</button>`).join('')}</div></div></div>`;
+        let picked = null, done = 0;
+        const missed = new Set();
+        box.querySelectorAll('.match-term').forEach(b => b.onclick = () => {
+          box.querySelectorAll('.match-term').forEach(x => x.classList.toggle('is-picked', x === b));
+          picked = b;
+        });
+        box.querySelectorAll('.match-def').forEach(b => b.onclick = () => {
+          if (!picked) return;
+          const k = picked.dataset.k;
+          if (b.dataset.k === k) {
+            if (!missed.has(k)) score++;
+            [picked, b].forEach(x => { x.disabled = true; x.classList.remove('is-picked'); x.classList.add('is-done'); });
+            picked = null;
+            if (++done === pairs.length) result();
+          } else {
+            missed.add(k);
+            b.classList.add('is-wrong');
+            setTimeout(() => b.classList.remove('is-wrong'), 700);
+          }
+        });
+      }
+      function result() {
+        earn('topic');
+        const r = document.createElement('div');
+        r.className = 'game-result';
+        r.innerHTML = `<h2>${pick('Дұрыс', 'Верно', 'Right')}: ${score} / ${total}</h2><button type="button" class="btn game-again">${pick('Қайтадан ойнау', 'Сыграть ещё', 'Play again')}</button>`;
+        box.querySelector('.game').append(r);
+        r.querySelector('.game-again').onclick = start;
+        r.scrollIntoView({block: 'nearest'});
+      }
+      start();
+    });
+  }
+
+  const DRAW = {book, cards: cardsView, game: gameView};
 
   /* the switcher and the chosen view; returns what undoes it */
   function mount({lesson, image, stage}) {
