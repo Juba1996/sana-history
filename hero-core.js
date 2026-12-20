@@ -142,7 +142,7 @@
   }
   const figureSvg = hero => `<svg class="hero-figure" viewBox="0 0 200 320" role="img" aria-hidden="true">${layers(hero)}</svg>`;
   const bustSvg = hero => `<svg class="hero-bust" viewBox="58 4 84 84" aria-hidden="true">${layers(hero)}</svg>`;
-  const VIEW = {head: '60 0 80 100', body: '40 90 120 210', feet: '60 196 80 112', extra: '40 60 120 160'};
+  const VIEW = {head: '60 0 80 100', body: '40 90 120 210', feet: '60 214 80 94', extra: '40 60 120 160'};
   function itemSvg(id) {
     const item = BY_ID.get(id);
     if (!item) return '';

@@ -13,6 +13,7 @@
 
   const SHELVES = [
     ['card', ['Тұлға карталары', 'Карточки личностей', 'Figure cards'], ['Сабақпен ашылмайтын сирек карталар.', 'Редкие карточки, которые не открываются уроками.', 'Rare cards that lessons do not unlock.']],
+    ['wear', ['Киім', 'Одежда героя', 'Hero clothes'], ['Кейіпкеріңе ұлттық киім. Әр заттың өз тарихы бар.', 'Национальная одежда для твоего героя. У каждой вещи своя история.', 'National clothes for your hero. Every item has its own story.']],
     ['pet', ['Жылқыға', 'Для коня', 'For your horse'], ['Сатып алған бұйымдар жылқыңда көрінеді.', 'Купленные вещи видны на коне.', 'Bought items show on your horse.']],
     ['frame', ['Белгі жиегі', 'Рамки значка', 'Badge frames'], ['Жоғарғы мәзірдегі белгіңе жиек.', 'Рамка для значка в шапке сайта.', 'A frame for the badge in the header.']],
     ['title', ['Атақтар', 'Титулы', 'Titles'], ['Атыңның астында көрінеді.', 'Показывается под именем.', 'Shown under your name.']],
@@ -29,8 +30,8 @@
 
   function cardHtml(item, ctx) {
     const person = window.TARIH_ATLAS?.byId.get(item.person);
-    return `<article class="shop-item shop-${item.kind}" data-item="${item.id}"><div class="shop-art">${item.kind === 'card' && person ? window.TARIH_ATLAS.imageOrSeal(person, ctx) :
-      item.kind === 'pet' ? svg(ART[item.id] || '') : item.kind === 'frame' ? `<span class="shop-frame-demo ${item.id}"></span>` : `<span class="shop-title-demo">${esc(nameOf(item))}</span>`}</div>
+    return `<article class="shop-item shop-${item.kind === 'wear' ? 'clothes' : item.kind}" data-item="${item.id}"><div class="shop-art">${item.kind === 'card' && person ? window.TARIH_ATLAS.imageOrSeal(person, ctx) :
+      item.kind === 'pet' ? svg(ART[item.id] || '') : item.kind === 'wear' ? window.SANA_HERO_CORE?.itemSvg(item.id) || '' : item.kind === 'frame' ? `<span class="shop-frame-demo ${item.id}"></span>` : `<span class="shop-title-demo">${esc(nameOf(item))}</span>`}</div>
       <div class="shop-body"><h3>${esc(nameOf(item))}</h3>${person ? `<p>${esc(person.role || '')}</p>` : ''}</div></article>`;
   }
   /* The items bought for the horse, drawn over its picture. */
@@ -53,6 +54,15 @@
       if (look.frame && have.has(look.frame)) emblem.classList.add(look.frame);
     }
     document.querySelector('.user-title')?.remove();
+    const H = window.SANA_HERO_CORE;
+    if (emblem && !emblem.classList.contains('has-hero')) emblem.dataset.plain = emblem.innerHTML;
+    if (emblem && H && look.hero && typeof look.hero === 'object') {
+      emblem.classList.add('has-hero');
+      emblem.innerHTML = H.bustSvg(H.normalize(look.hero, have));
+    } else if (emblem?.classList.contains('has-hero')) {
+      emblem.classList.remove('has-hero');
+      emblem.innerHTML = emblem.dataset.plain || '';
+    }
     const item = look.title && have.has(look.title) && catalog().find(i => i.id === look.title);
     if (item) document.querySelector('.user-name')?.insertAdjacentHTML('beforeend', `<em class="user-title">${esc(nameOf(item))}</em>`);
   }
@@ -84,12 +94,13 @@
       main.querySelector('#shop-wallet').innerHTML = `<strong id="shop-balance">${v.balance}</strong><span>Сана-коин</span>
         <small>${pick('Бүгін', 'Сегодня', 'Today')}: ${v.today?.earned || 0} / ${v.today?.cap || 100}</small>`;
       main.querySelector('#shop-shelves').innerHTML = SHELVES.map(([kind, name, lead]) => `<section class="shop-shelf" data-kind="${kind}">
-        <h2>${esc(pick(...name))}</h2><p>${esc(pick(...lead))}</p><div class="shop-grid">${catalog().filter(i => i.kind === kind).map(item => {
+        <h2>${esc(pick(...name))}</h2><p>${esc(pick(...lead))}${kind === 'wear' ? ` <a class="text-link" href="#hero">${pick('Кейіпкерім', 'Мой герой', 'My hero')} →</a>` : ''}</p><div class="shop-grid">${catalog().filter(i => i.kind === kind).map(item => {
           const mine = have.has(item.id);
           const wearable = mine && (kind === 'frame' || kind === 'title');
           const chosen = wearable && look[kind] === item.id;
+          const dress = mine && kind === 'wear' ? `<a class="outline-btn shop-choose" href="#hero">${pick('Кию', 'Надеть', 'Wear')}</a>` : '';
           const action = mine
-            ? `<span class="shop-owned">${ic('check')} ${pick('Сенде бар', 'Уже есть', 'Owned')}</span>${wearable ? `<button type="button" class="outline-btn shop-choose" data-wear-choose="${item.id}" aria-pressed="${chosen}">${chosen ? pick('Таңдалды', 'Выбрано', 'Chosen') : pick('Таңдау', 'Выбрать', 'Choose')}</button>` : ''}`
+            ? `<span class="shop-owned">${ic('check')} ${pick('Сенде бар', 'Уже есть', 'Owned')}</span>${dress}${wearable ? `<button type="button" class="outline-btn shop-choose" data-wear-choose="${item.id}" aria-pressed="${chosen}">${chosen ? pick('Таңдалды', 'Выбрано', 'Chosen') : pick('Таңдау', 'Выбрать', 'Choose')}</button>` : ''}`
             : `<button type="button" class="btn shop-buy" data-buy="${item.id}" ${v.balance < item.price || busy.has(item.id) ? 'disabled' : ''}>${pick('Сатып алу', 'Купить', 'Buy')} · ${item.price}</button>`;
           return cardHtml(item, ctx).replace('</div></article>', `</div><div class="shop-foot"><span class="shop-price">${item.price} Сана-коин</span>${action}</div></article>`);
         }).join('')}</div></section>`).join('');

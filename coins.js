@@ -5,7 +5,7 @@
 (() => {
   const R = window.SANA_COIN_RULES, catalog = window.SANA_SHOP_CATALOG;
   if (!R || !catalog) return;
-  const KEY = 'sana-coins-v1', ATLAS = 'tarih-atlas-v1';
+  const KEY = 'sana-coins-v1', ATLAS = 'tarih-atlas-v1', OWNED = 'sana-coins-owned';
   let remote = null, welcoming = false;
   const pending = new Map(); // item -> purchase id, reused if the first try never got an answer
 
@@ -38,6 +38,8 @@
   function setRemote(d) {
     if (!d || typeof d.balance !== 'number') return;
     remote = {balance: d.balance, today: d.today, streak: d.streak || 0, owned: Array.isArray(d.owned) ? d.owned : [], log: d.log || [], welcomed: Boolean(d.welcomed)};
+    /* the 3D city pages dress the hero from this list (never synced: sana-coins-… stays on the device) */
+    try { localStorage.setItem(OWNED, JSON.stringify(remote.owned)); } catch {}
     changed();
   }
   async function refresh() {
@@ -90,7 +92,7 @@
   const hasLegacy = l => l.coins > 0 || l.owned.length > 0 || positive(l.mats) || positive(l.crafted);
 
   async function onAuth() {
-    if (!signedIn()) { remote = null; changed(); return; }
+    if (!signedIn()) { remote = null; try { localStorage.removeItem(OWNED); } catch {} changed(); return; }
     await refresh();
     /* wait until the account's progress is merged into this browser, so clearing old materials cannot
        overwrite it with this device's older copy; if the page reloads for the merge, the move happens after */
