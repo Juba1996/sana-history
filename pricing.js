@@ -23,15 +23,15 @@
         ['ҰБТ режимі: сынақ тест, қателерді талдау, даталар тренажёры', 'Режим ЕНТ: пробный тест, разбор ошибок, тренажёр дат', 'UNT mode: mock tests, review of mistakes, a dates trainer'],
         ['Тұлғамен ЖИ-сұхбат (өз Gemini кілтіңмен)', 'ИИ-интервью с личностью (со своим ключом Gemini)', 'AI interviews with historical figures (with your own Gemini key)'],
         ['Google арқылы кіру: прогресс кез келген құрылғыда', 'Вход через Google: прогресс на любом устройстве', 'Sign in with Google: progress on any device']]},
-    {id: 'plus', icon: 'spark',
+    {id: 'plus', icon: 'spark', link: '#plus',
       name: ['Плюс', 'Плюс', 'Plus'], who: ['Оқушы немесе отбасы', 'Ученик или семья', 'A student or a family'],
       price: ['990 ₸', '990 ₸', '990 ₸'], per: ['айына', 'в месяц', 'per month'],
-      badge: ['Жақында', 'Скоро', 'Coming soon'],
+      badge: ['Қазір қолжетімді', 'Доступно сейчас', 'Available now'],
       items: [['Тегін жоспардағының бәрі', 'Всё из бесплатного плана', 'Everything in the free plan'],
-        ['ЖИ-сұхбат өз кілтісіз', 'ИИ-интервью без своего ключа', 'AI interviews without your own key'],
-        ['ҰБТ-ға жеке дайындық жоспары', 'Персональный план подготовки к ЕНТ', 'A personal UNT study plan'],
-        ['Аяқталған деңгейлерге сертификат', 'Сертификаты за пройденные уровни', 'Certificates for completed levels'],
-        ['Жаңа 3D қалаларға ерте қолжетімділік', 'Ранний доступ к новым 3D-городам', 'Early access to new 3D cities']]},
+        ['ЖИ-сұхбат өз кілтісіз — күніне 30 жауап', 'ИИ-интервью без своего ключа — 30 ответов в день', 'AI interviews without your own key — 30 answers a day'],
+        ['Жақында: ҰБТ-ға жеке дайындық жоспары', 'Скоро: персональный план подготовки к ЕНТ', 'Soon: a personal UNT study plan'],
+        ['Жақында: аяқталған деңгейлерге сертификат', 'Скоро: сертификаты за пройденные уровни', 'Soon: certificates for completed levels'],
+        ['Жақында: жаңа 3D қалаларға ерте қолжетімділік', 'Скоро: ранний доступ к новым 3D-городам', 'Soon: early access to new 3D cities']]},
     {id: 'center', icon: 'scroll', lead: true, try: '#ent',
       name: ['ҰБТ оқу орталығы', 'Учебный центр ЕНТ', 'UNT tutoring centre'], who: ['ҰБТ-ға дайындайтын орталықтар мен репетиторлар', 'Центры подготовки к ЕНТ и репетиторы', 'UNT prep centres and tutors'],
       price: ['500 ₸', '500 ₸', '500 ₸'], per: ['оқушыға / айына', 'за ученика в месяц', 'per student a month'],
@@ -63,6 +63,7 @@
     const title = pick('Тарифтер', 'Тарифы', 'Plans');
     const apply = plan => (plan.lead && LEAD_FORM_URL
       ? `<a class="btn plan-cta" href="${esc(LEAD_FORM_URL)}" target="_blank" rel="noopener noreferrer">${ic('external')} ${pick('Өтінім қалдыру', 'Оставить заявку', 'Apply')}</a>` : '')
+      + (plan.link ? `<a class="btn plan-cta" href="${esc(plan.link)}">${pick('Толығырақ', 'Подробнее', 'Learn more')}</a>` : '')
       + (plan.try ? `<a class="outline-btn plan-try" href="${esc(plan.try)}">${pick('ҰБТ режимін көру', 'Посмотреть режим ЕНТ', 'See the UNT mode')}</a>` : '');
     main.innerHTML = `<div class="shell inner pricing-page" data-i18n-skip>${crumbs([[pick('Жоба және дереккөздер', 'О проекте', 'About'), '#about'], [title]])}
       <div class="eyebrow">${ic('award')} SANA History</div><h1 class="page-title">${title}</h1>

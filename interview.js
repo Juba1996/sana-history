@@ -354,6 +354,9 @@
         provider_busy:['Gemini уақытша бос емес. Бір минуттан кейін қайталап көр.','Gemini временно перегружен. Попробуй через минуту.','Gemini is temporarily busy. Try again in a minute.'],
         provider_configuration:['Gemini баптауларын сайт иесі тексеруі керек. Qolda қолжетімді.','Владельцу сайта нужно проверить настройки Gemini. Qolda остаётся доступной.','The site owner needs to check the Gemini settings. Qolda is still available.'],
         incomplete_answer:['Gemini жауабы аяқталмады. Сұрақты қысқартып, қайталап көр.','Gemini не завершил ответ. Попробуй задать вопрос короче.','Gemini did not finish its answer. Try a shorter question.'],
+        plus_required:['Сайттың кілтімен сұхбат SANA Плюс жазылушыларына ашық. Өз Gemini кілтіңді енгізсең — тегін.','Беседа на ключе сайта открыта подписчикам SANA Плюс. Со своим ключом Gemini — бесплатно.','Talks on the site key are open to SANA Plus members. With your own Gemini key it is free.'],
+        daily_limit:['Бүгінгі 30 жауап таусылды. Ертең қайта сұрай аласың немесе өз кілтіңді қос.','Сегодняшние 30 ответов закончились. Продолжи завтра или подключи свой ключ.','Today\'s 30 answers are used up. Come back tomorrow or add your own key.'],
+        signed_out:['Сайттың кілтімен сұхбат үшін Google арқылы кір.','Для беседы на ключе сайта войди через Google.','Sign in with Google to talk on the site key.'],
         request_timeout:['Gemini жауабын күту уақыты аяқталды. Қайта сұрап көр.','Время ожидания Gemini истекло. Попробуй ещё раз.','Gemini took too long to respond. Please try again.']
       };
       return pick(...(messages[code]||['Жауап алынбады. Интернетті тексеріп, қайталап көр.','Не удалось получить ответ. Проверь интернет и попробуй ещё раз.','Could not get an answer. Check your connection and try again.']));
@@ -442,9 +445,12 @@
       fetch('/api/ai/status',{signal:statusController.signal,cache:'no-store'}).then(async response=>{
         if(!response.ok) throw new Error('unavailable');
         const data=await response.json();if(disposed||geminiKey.get())return;
-        cloudReady=data.configured===true;cloudMode=cloudReady?'server':null;
-        if(cloudReady) keyBox.querySelector('.gemini-key-help').insertAdjacentHTML('beforebegin',`<p class="gemini-key-optional">${pick('Сайтта ортақ кілт бар. Өз кілтің міндетті емес.','На сайте уже есть общий ключ. Свой ключ необязателен.','The site has a shared key. Your own key is optional.')}</p>`);
-        cloudMessage(cloudReady?readyMessage():onlineError('not_configured'));
+        /* the site's key answers SANA Плюс members only (server/gemini.mjs); an own key is free as before */
+        cloudReady=data.configured===true&&data.plus===true;cloudMode=cloudReady?'server':null;
+        if(data.configured===true) keyBox.querySelector('.gemini-key-help').insertAdjacentHTML('beforebegin',cloudReady
+          ?`<p class="gemini-key-optional">${pick('Сізде SANA Плюс бар: сайттың кілті жұмыс істейді. Өз кілтің міндетті емес.','У вас SANA Плюс: работает ключ сайта. Свой ключ необязателен.','You have SANA Plus: the site key works for you. Your own key is optional.')}</p>`
+          :`<p class="gemini-key-optional">${pick('Сайттың кілтімен сұхбат — SANA Плюс жазылушыларына (күніне 30 жауап). Өз Gemini кілтіңмен — тегін.','Беседа на ключе сайта — для подписчиков SANA Плюс (30 ответов в день). Со своим ключом Gemini — бесплатно.','Talks on the site key are for SANA Plus members (30 answers a day). With your own Gemini key it is free.')} <a class="text-link" href="#plus">${pick('Плюс туралы','О Плюсе','About Plus')}</a></p>`);
+        cloudMessage(cloudReady?`${readyMessage()} ${pick(`Бүгін тағы ${data.left} жауап.`,`Сегодня осталось ответов: ${data.left}.`,`${data.left} answers left today.`)}`:onlineError(data.configured===true?'plus_required':'not_configured'));
       }).catch(()=>{if(!geminiKey.get())cloudMessage(onlineError('not_configured'));});
     }
     if(provider==='gemini') {

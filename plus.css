@@ -1,0 +1,25 @@
+/* #plus — SANA Плюс */
+.plus-lead { max-width: 760px; color: var(--muted); }
+.plus-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; margin: 20px 0; }
+@media (max-width: 760px) { .plus-grid { grid-template-columns: 1fr; } }
+.plus-card, .plus-side { padding: 20px; border: 1px solid #44525a; border-radius: 14px; background: #13212a; min-width: 0; }
+.plus-price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.plus-price strong { font-size: 2.2rem; color: #f2d38b; }
+.plus-price span { color: var(--muted); }
+.plus-card h2, .plus-pay h2 { font-size: 1.15rem; margin: 14px 0 6px; }
+.plus-card ul, .plus-pay ol { padding-left: 20px; display: grid; gap: 8px; }
+.plus-soon { color: var(--muted); }
+.plus-status { margin: 0 0 10px; font-weight: 600; }
+.plus-on { color: #9fd8a6; }
+.plus-pay-text { white-space: pre-wrap; margin: 4px 0 0; padding: 10px; border-radius: 8px; background: #0d171d; overflow-wrap: anywhere; }
+.plus-email { overflow-wrap: anywhere; color: #f2d38b; }
+.plus-note { color: var(--muted); font-size: .9rem; }
+.plus-badge { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; background: #f2d38b; color: #1b1406; font-size: .7rem; font-style: normal; font-weight: 700; vertical-align: middle; }
+.adm-plus-box { margin: 14px 0; padding: 14px; border: 1px solid #44525a; border-radius: 12px; background: #13212a; }
+.adm-plus-box h3 { margin: 0 0 8px; }
+.adm-plus-box textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #44525a; background: #0d171d; color: var(--ink); }
+.adm-plus-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.adm-plus-msg { color: var(--muted); font-size: .9rem; }
+.adm-plus { font: inherit; font-size: .8rem; padding: 4px 6px; margin-right: 6px; border-radius: 7px; border: 1px solid #44525a; background: #1b2a31; color: var(--ink); }
+.adm-tag-plus { background: #3b3423; color: #f2d38b; }
+.plus-card li .text-link { display: inline; min-height: 0; padding: 0; margin: 0; }

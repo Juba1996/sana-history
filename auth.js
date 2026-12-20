@@ -108,6 +108,12 @@
     const emblem = document.querySelector('#user-button .user-emblem');
     if (emblem && state.user?.picture && !emblem.querySelector('img')) emblem.innerHTML = `<img src="${esc(state.user.picture)}" alt="" referrerpolicy="no-referrer">`;
     if (nameEl && state.user?.name && nameEl.firstChild?.nodeType === 3) nameEl.firstChild.textContent = state.user.name.split(' ')[0];
+    /* SANA Плюс (server/plus.mjs): a small badge by the name while it lasts */
+    if (nameEl) {
+      const on = state.user?.plus > Date.now(), badge = nameEl.querySelector('.plus-badge');
+      if (on && !badge) nameEl.firstChild?.after(Object.assign(document.createElement('em'), {className: 'plus-badge', textContent: 'Плюс'}));
+      if (!on && badge) badge.remove();
+    }
     if (!slot) return;
     if (!state.enabled) { slot.innerHTML = ''; return; }
     slot.innerHTML = state.user
