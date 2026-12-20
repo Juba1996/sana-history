@@ -35,3 +35,75 @@
   .cb-option{min-height:58px}
   .cb-q{font-size:1.15rem}
 }
+
+/* «Тірі сайыс» — the live battle (battle-live.js): the board on the projector and the phone */
+.cb-page.cbl-wide{max-width:1240px}
+.cb-teacher h3{margin:14px 0 8px}
+.cbl-teacher{padding:14px 16px;margin:0 0 18px;border:1px solid #6b5a2e;border-radius:12px;background:linear-gradient(120deg,#2a2210,#111c21 70%)}
+.cbl-teacher h3{margin:0 0 6px}
+.cbl-teacher p{margin:0 0 12px;color:#d4d8d6}
+.cbl-history{margin-top:14px;display:grid;gap:10px}
+.cbl-history h4{margin:0}
+.cbl-past{padding:10px 12px;border:1px solid #2d4044;border-radius:10px;background:#0f1d22}
+.cbl-past header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cbl-past header small{color:#aab4b1}
+.cbl-mini{margin:6px 0 0;padding-left:20px}
+.cbl-mini small{color:#aab4b1}
+.cbl-board,.cbl-phone{display:flex;flex-direction:column;gap:14px;padding:18px 0}
+.cbl-lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.cbl-join-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:20px;border:1px solid #6b5a2e;border-radius:16px;background:#121d22}
+.cbl-join-card p{margin:0;color:#d4d8d6}
+.cbl-code{font-size:clamp(2.6rem,7vw,4.6rem);letter-spacing:.14em;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.cbl-qr{width:min(260px,70vw);aspect-ratio:1;background:#fff;border-radius:12px;padding:6px}
+.cbl-qr svg{display:block;width:100%;height:100%}
+.cbl-url{color:#8f9b98;overflow-wrap:anywhere}
+.cbl-side h2{margin:0 0 10px}
+.cbl-players{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:40vh;overflow:auto}
+.cbl-players li{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:999px;background:#1d2d33;font-weight:600}
+.cbl-players li.cbl-none{padding:6px 12px;color:#aab4b1;font-weight:400}
+.cbl-kick{border:0;background:#33464c;color:#fff;border-radius:50%;width:26px;height:26px;line-height:1;cursor:pointer}
+.cbl-setup label{display:inline-flex;gap:8px;align-items:center;margin:0 12px 12px 0}
+.cbl-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
+.cbl-status{flex:1;color:#d8c79c;min-width:0}
+.cbl-head{display:flex;justify-content:space-between;gap:12px;color:#aab4b1;font-variant-numeric:tabular-nums}
+.cbl-head .cbl-clock{font-weight:700;color:var(--gold);min-width:2ch;text-align:right;font-size:1.3rem}
+.cbl-q{font-size:1.35rem;line-height:1.35;margin:2px 0}
+.cbl-board.is-play .cbl-q{font-size:clamp(1.5rem,2.6vw,2.3rem)}
+.cbl-board.is-play .cb-option{min-height:96px;font-size:clamp(1.05rem,1.6vw,1.45rem)}
+.cbl-options .cb-option em{font-style:normal;flex:1}
+.cbl-count{font-size:1.4rem;min-width:2ch;text-align:right}
+.cb-option.is-dim{opacity:.4}
+.cb-option.is-chosen{border-color:#fff;box-shadow:0 0 0 3px #fff3}
+.cbl-after{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.cbl-explain{margin:0;color:#d4d8d6;line-height:1.5}
+.cbl-after h3{margin:0 0 6px}
+.cbl-top{margin:0;padding-left:22px;display:grid;gap:4px}
+.cbl-top li span{margin-right:8px}
+.cbl-top li b{color:var(--gold)}
+.cbl-title{text-align:center;margin:0}
+.cbl-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;max-width:720px;margin:0 auto;width:100%}
+.cbl-podium>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:12px 12px 0 0;background:#1d2d33;text-align:center;overflow-wrap:anywhere}
+.cbl-podium .cbl-p1{min-height:180px;background:linear-gradient(#5a4718,#2a2210)}
+.cbl-podium .cbl-p2{min-height:140px}
+.cbl-podium .cbl-p3{min-height:110px}
+.cbl-podium .cbl-p1:empty,.cbl-podium .cbl-p2:empty,.cbl-podium .cbl-p3:empty{background:transparent}
+.cbl-medal{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#1b1607;font-weight:800}
+.cbl-podium small{color:#d8c79c}
+.cls-missed li a{display:block;width:fit-content;margin-top:4px}
+.cbl-wait,.cbl-over,.cbl-final{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:24px 0}
+.cbl-wait h2,.cbl-over h2,.cbl-final h2{margin:0}
+.cbl-final .cbl-top{text-align:left}
+.cbl-sent{margin:0;padding:10px 14px;border-radius:10px;background:#1d2d33;color:#d8c79c;text-align:center}
+.cbl-result{margin:0;padding:14px 16px;border-radius:12px;display:flex;flex-direction:column;gap:4px;font-size:1.05rem}
+.cbl-result b{font-size:1.5rem}
+.cbl-result.is-ok{background:#173a24;border:1px solid #2e8a4a}
+.cbl-result.is-bad{background:#3a1719;border:1px solid #b8323a}
+.cbl-place{margin:0;color:#d4d8d6}
+.cbl-phone .cls-join{display:flex;flex-wrap:wrap;gap:8px}
+.cbl-phone .cls-join input{flex:1 1 140px;min-width:0}
+@media (max-width:800px){
+  .cbl-lobby,.cbl-after{grid-template-columns:1fr}
+}
+@media (max-width:650px){
+  .cbl-board.is-play .cb-option{min-height:64px}
+}

@@ -58,7 +58,7 @@
       if (r.status === 403 || r.status === 404) { forget(); window.dispatchEvent(new CustomEvent('sana:classhomework')); return; }
       if (!r.ok) return;
       write(HW_KEY, {code: m.code, at: Date.now(), list: Array.isArray(r.data.homework) ? r.data.homework : [], mine: r.data.mine || {},
-        daybattles: Array.isArray(r.data.daybattles) ? r.data.daybattles : [], battles: r.data.battles || {}});
+        daybattles: Array.isArray(r.data.daybattles) ? r.data.daybattles : [], battles: r.data.battles || {}, live: r.data.live === true});
       window.dispatchEvent(new CustomEvent('sana:classhomework'));
     } catch {}
   }
@@ -90,7 +90,7 @@
   /* «Күн сайысы» (battle.js): the class's daily battles and this student's results, as last seen */
   function battles() {
     const data = homework();
-    return data ? {list: Array.isArray(data.daybattles) ? data.daybattles : [], mine: data.battles || {}} : null;
+    return data ? {list: Array.isArray(data.daybattles) ? data.daybattles : [], mine: data.battles || {}, live: data.live === true} : null;
   }
   function markBattle(id, result) {
     const data = homework();
@@ -266,7 +266,7 @@
           ${s.top.length ? `<ol class="cls-missed">${s.top.map(({q, n}) => `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`).join('')}</ol>` : `<p>${pick('Әзірге қате жоқ.', 'Пока ошибок нет.', 'No mistakes yet.')}</p>`}
           <p class="cls-tip">${pick('Осы сұрақтарды сабақта бірге талдауға болады.', 'Эти вопросы стоит разобрать вместе на занятии.', 'Go through these questions together in class.')}</p></section></div>` : ''}
       ${HWC()?.report ? homeworkView(c, students, data.homework || []) : ''}
-      ${window.SANA_BATTLE?.teacherSection(c, students, data.daybattles || []) || ''}
+      ${window.SANA_BATTLE?.teacherSection(c, students, data.daybattles || [], data.livebattles || []) || ''}
       <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
         ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
           <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>

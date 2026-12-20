@@ -1,5 +1,5 @@
 'use strict';
-/* «Сынып сайысы» — the class battle. This file: «Күн сайысы», the daily battle.
+/* «Сынып сайысы» — the class battle. This file: «Күн сайысы», the daily battle, and the routes; the live battle is battle-live.js.
    Teacher (class page, class.js): picks eras and a number of UNT questions, due today or tomorrow; sees the table and the hardest questions.
    Student (a class member, class.js keeps the membership): a banner on the home page and the class panel, then #classbattle/day/<id>:
    the questions one by one, 20 seconds each, played once; the server (server/classes.mjs) scores the answers with battle-core.js
@@ -25,11 +25,14 @@
 
   /* ---------- the student's banner ---------- */
   function bannerHtml() {
-    const d = C()?.battles?.();
+    const d = C()?.battles?.(), m = C()?.member?.();
     if (!d) return '';
-    const live = d.list.filter(b => b.due >= today()).slice().reverse();
-    if (!live.length) return '';
-    return `<div class="cb-banners">${live.map(b => {
+    const open = d.list.filter(b => b.due >= today()).slice().reverse();
+    const now = d.live && m ? `<a class="cb-banner is-live" href="#classbattle/live/${esc(m.code)}"><span class="cb-banner-mark" aria-hidden="true">⚔</span>
+      <span><b>${pick('Сыныпта сайыс жүріп жатыр', 'В классе идёт битва', 'A class battle is on')}</b><small>${pick('Мұғалім тірі сайысты ашты', 'Учитель открыл живую битву', 'Your teacher opened a live battle')}</small></span>
+      <span class="btn">${pick('Кіру', 'Войти', 'Join')}</span></a>` : '';
+    if (!open.length && !now) return '';
+    return `<div class="cb-banners">${now}${open.map(b => {
       const mine = d.mine[b.id];
       return `<a class="cb-banner${mine ? ' is-played' : ''}" href="#classbattle/day/${esc(b.id)}"><span class="cb-banner-mark" aria-hidden="true">⚔</span>
         <span><b>${pick('Күн сайысы', 'Битва дня', 'Battle of the day')}</b><small>${qWord(b.questions.length)} · ${mine ? `${pick('нәтижең', 'твой результат', 'your score')}: ${mine.score}/${mine.total}` : dueText(b.due)}</small></span>
@@ -55,7 +58,18 @@
     return `<h4>${pick('Сынып қиналған сұрақтар', 'Где класс ошибся', 'Where the class went wrong')}</h4><ol class="cls-missed">${items.map(({id, wrong}) => { const q = Q.get(id);
       return `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${wrong} рет қате`, `ошибок: ${wrong}`, `${wrong} wrong`)}</small></li>`; }).join('')}</ol>`;
   }
-  function teacherSection(c, students, list) {
+  function liveBlock(c, history) {
+    const item = h => `<article class="cbl-past"><header><b>${esc(new Date(h.t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}))}</b>
+        <small>${pick(`${h.players} оқушы`, `учеников: ${h.players}`, `${h.players} students`)} · ${qWord(h.total)}</small></header>
+      <ol class="cbl-mini">${(h.rows || []).slice(0, 3).map(r => `<li>${esc(r.name)} <small>${r.score} · ${r.right}/${h.total}</small></li>`).join('')}</ol>${hardestHtml(h.hardest || [])}</article>`;
+    return `<div class="cbl-teacher"><h3>${pick('Тірі сайыс', 'Живая битва', 'Live battle')}</h3>
+      <p>${pick('Сабақта: сұрақ тақтада, оқушылар телефоннан бір мезгілде жауап береді, әр сұрақтан кейін — үздік бестік. Бетті проекторда ашыңыз.',
+        'На уроке: вопрос на доске, ученики отвечают с телефонов одновременно, после каждого вопроса — лучшие пять. Откройте страницу на проекторе.',
+        'In class: the question on the board, students answer from their phones at once, the top five after each question. Open it on the projector.')}</p>
+      <a class="btn cbl-open" href="#classbattle/host/${c.code}">${pick('Тірі сайысты ашу', 'Открыть живую битву', 'Open the live battle')}</a>
+      ${history.length ? `<div class="cbl-history"><h4>${pick('Өткен сайыстар', 'Прошедшие битвы', 'Past battles')}</h4>${history.slice(0, 5).map(item).join('')}</div>` : ''}</div>`;
+  }
+  function teacherSection(c, students, list, history = []) {
     if (!B() || !ent()) return '';
     const D = ent();
     const item = b => {
@@ -65,7 +79,8 @@
         ${tableHtml(B().rank(results), b.questions.length)}${hardestHtml(B().hardest(b.questions, results))}
         <p class="cls-hw-actions"><button type="button" class="outline-btn" data-battle-act="delete" data-code="${c.code}" data-id="${esc(b.id)}">${pick('Сайысты өшіру', 'Удалить битву', 'Delete the battle')}</button></p></article>`;
     };
-    return `<section class="cls-box cb-teacher"><h2>${pick('Сынып сайысы', 'Битва класса', 'Class battle')}</h2>
+    return `<section class="cls-box cb-teacher"><h2>${pick('Сынып сайысы', 'Битва класса', 'Class battle')}</h2>${liveBlock(c, history)}
+      <h3>${pick('Күн сайысы', 'Битва дня', 'Battle of the day')}</h3>
       <form class="cb-new"><p>${pick('Күн сайысы: оқушылар сұрақтарға бір рет, әрқайсысына 20 секунд ішінде жауап береді. Кім көп және жылдам жауап берсе, сол жоғары.',
         'Битва дня: ученики отвечают на вопросы один раз, по 20 секунд на каждый. Выше тот, кто ответил верно больше и быстрее.',
         'Battle of the day: students answer once, 20 seconds a question. More right answers, then speed, decide the table.')}</p>
@@ -211,8 +226,11 @@
   function render(id, ctx) {
     const main = document.getElementById('main'), [, battleId] = location.hash.slice(1).split('/').slice(1);
     const title = pick('Сынып сайысы', 'Битва класса', 'Class battle');
-    main.innerHTML = `<div class="shell inner cb-page" data-i18n-skip>${ctx.crumbs([[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title]])}<div class="cb-out"></div></div>`;
+    const code = String(battleId || '').toUpperCase(), live = (id === 'host' || id === 'live') && /^[A-HJ-NP-Z2-9]{6}$/.test(code);
+    const crumbs = id === 'host' && live ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard'), '#class/' + code], [title]] : [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title]];
+    main.innerHTML = `<div class="shell inner cb-page${id === 'host' ? ' cbl-wide' : ''}" data-i18n-skip>${ctx.crumbs(crumbs)}<div class="cb-out"></div></div>`;
     const out = main.querySelector('.cb-out');
+    if (live && window.SANA_BATTLE_LIVE) return {title, dispose: window.SANA_BATTLE_LIVE[id === 'host' ? 'host' : 'play'](code, out)};
     if (id === 'day' && /^[a-f0-9]{16}$/.test(battleId || '')) return {title, dispose: playDay(battleId, out)};
     out.innerHTML = `<p>${pick('Сайыс табылмады.', 'Битва не найдена.', 'Battle not found.')}</p>`;
     return {title};
