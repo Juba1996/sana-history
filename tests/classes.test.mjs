@@ -221,3 +221,39 @@ test('a battle past its day cannot be played, but its table can be seen; deletin
   assert.equal((await handleClasses(req(`/api/class/${code}`, 'DELETE', undefined, {cookie}), e)).status, 200);
   assert.equal(e.ACCOUNTS.map.has('daybattle:' + code), false);
 });
+
+/* homework with the teacher's own (AI-made, checked and fixed) questions */
+const aiQ = n => Array.from({length: n}, (_, i) => ({q: `Сұрақ ${i + 1}?`, options: ['А', 'Ә', 'Б', 'В'], answer: i % 4, explain: 'Себебі мәтінде солай.'}));
+const checkTeacher = (e, sub = 't-1') => e.ACCOUNTS.put('user:' + sub, JSON.stringify({sub, teacher: Date.now()}));
+
+test('only a checked teacher sets homework with their own questions; they are validated', async () => {
+  const e = env();
+  const {cookie, code, studentId, token} = await classWithStudent(e);
+  const good = {lessons: ['stone-botai'], custom: aiQ(10), lang: 'kk', due: day(7)};
+  const refused = await setHw(e, code, cookie, good);
+  assert.equal(refused.status, 403);
+  assert.equal((await refused.json()).error, 'not_teacher');
+  assert.equal(await e.ACCOUNTS.get('hw:' + code), null);
+  await checkTeacher(e);
+  const r = await setHw(e, code, cookie, {...good, custom: [{q: '  Ботай\u0000 қонысы   қай жерде? ', options: [' Солтүстікте ', 'Оңтүстікте', 'Батыста', 'Шығыста'], answer: 0, explain: ''}, ...aiQ(4)]});
+  assert.equal(r.status, 201);
+  const {homework} = await r.json();
+  assert.deepEqual(homework.questions, ['t1', 't2', 't3', 't4', 't5']);
+  assert.equal(homework.lang, 'kk');
+  assert.deepEqual(homework.custom[0], {q: 'Ботай қонысы қай жерде?', options: ['Солтүстікте', 'Оңтүстікте', 'Батыста', 'Шығыста'], answer: 0, explain: ''});
+  const one = {q: 'Q?', options: ['a', 'b', 'c', 'd'], answer: 1, explain: ''};
+  for (const bad of [{custom: aiQ(4)}, {custom: aiQ(11)}, {custom: [...aiQ(4), {...one, answer: 4}]}, {custom: [...aiQ(4), {...one, options: ['a', 'a', 'c', 'd']}]},
+    {custom: [...aiQ(4), {...one, options: ['a', 'b', 'c']}]}, {custom: [...aiQ(4), {...one, q: 'я'.repeat(401)}]}, {custom: [...aiQ(4), {...one, q: '   '}]},
+    {custom: [...aiQ(4), {...one, options: ['a', 'b', 'c', 'д'.repeat(201)]}]}, {custom: [...aiQ(4), {...one, explain: 'е'.repeat(601)}]},
+    {lang: 'en'}, {lang: undefined}, {questions: qs(5)}, {custom: 'nope'}])
+    assert.equal((await setHw(e, code, cookie, {...good, ...bad})).status, 400, JSON.stringify(bad).slice(0, 80));
+  await e.ACCOUNTS.put('user:t-1', JSON.stringify({sub: 't-1', teacher: Date.now(), blocked: Date.now()}));
+  assert.equal((await setHw(e, code, cookie, good)).status, 403);
+  /* a student answers them like any homework */
+  const send = result => handleClasses(req(`/api/class/${code}/homework/${homework.id}/result`, 'POST', {studentId, token, result}), e);
+  assert.equal((await send({score: 4, total: 5, wrong: ['colonial-2'], lessons: []})).status, 400);
+  assert.equal((await send({score: 4, total: 5, wrong: ['t2'], lessons: ['stone-botai']})).status, 200);
+  const me = await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json();
+  assert.equal(me.homework[0].custom.length, 5);
+  assert.deepEqual(me.mine[homework.id].wrong, ['t2']);
+});

@@ -4,13 +4,15 @@
      class:<CODE>          {code, name, owner, ownerName, created}
      teacher:<sub>         [CODE, ...]
      member:<CODE>:<id>    {id, name, token (SHA-256 hex), joined, results: [...], homework: {<hw id>: {first, t, score, total, wrong, lessons}}}
-     hw:<CODE>             [{id, lessons, questions, due, created}, ...] — homework set by the teacher, newest last
+     hw:<CODE>             [{id, lessons, questions, due, created}, ...] — homework set by the teacher, newest last;
+                           with the teacher's own questions also {custom: [{q, options, answer, explain}], lang}, questions = t1…tN
      battle:<CODE>         [{id, t, total, players, rows, hardest}, ...] — finished live battles (server/battle-live.mjs), last 20
      daybattle:<CODE>      [{id, questions: [{id, order}], due, created}, ...] — «Күн сайысы» battles, newest last;
                            a student's answers are scored here (battle-core.js) and kept in member.battles[<id>]
    A student can only write to their own record, so concurrent submissions never overwrite each other. */
 import {json, fail, enabled, sameOrigin, hex, readJson, currentUser} from './accounts.mjs';
 import {lessonIds} from './course-ids.mjs';
+import {isTeacher} from './users.mjs';
 import '../coin-rules.js';
 import '../battle-core.js';
 
@@ -46,15 +48,39 @@ export function cleanResult(r) {
   return {t: Date.now(), score: r.score, total: r.total, sec: r.sec, eras, wrong};
 }
 
-/* Homework from the teacher: 1–3 lessons, 5–20 ЕНТ questions, due today … +60 days (Kazakhstan time). */
+/* The teacher's own questions (made by the AI helper, then checked and fixed): 5–10, each with four different options.
+   Text is folded to one line; it is always shown escaped. */
+const cleanText = (value, max) => {
+  if (typeof value !== 'string') return null;
+  const text = value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  return text.length <= max ? text : null;
+};
+function cleanCustom(list) {
+  if (!Array.isArray(list) || list.length < 5 || list.length > 10) return null;
+  const out = [];
+  for (const x of list) {
+    if (!x || typeof x !== 'object' || Array.isArray(x) || !Array.isArray(x.options) || x.options.length !== 4 || !int(x.answer, 0, 3)) return null;
+    const q = cleanText(x.q, 400), options = x.options.map(o => cleanText(o, 200)), explain = cleanText(x.explain ?? '', 600);
+    if (!q || options.some(o => !o) || !unique(options) || explain === null) return null;
+    out.push({q, options, answer: x.answer, explain});
+  }
+  return out;
+}
+
+/* Homework from the teacher: 1–3 lessons and either 5–20 ЕНТ questions or 5–10 of the teacher's own questions (custom, in
+   kk or ru), due today … +60 days (Kazakhstan time). */
 export function cleanHomework(body, now = Date.now()) {
-  const {lessons, questions, due} = body || {};
+  const {lessons, due} = body || {};
+  let {questions} = body || {}, custom = null;
   if (!Array.isArray(lessons) || lessons.length < 1 || lessons.length > 3 || !unique(lessons) || !lessons.every(id => typeof id === 'string' && LESSONS.has(id))) return null;
-  if (!Array.isArray(questions) || questions.length < 5 || questions.length > 20 || !unique(questions) || !questions.every(id => typeof id === 'string' && QUESTION.test(id))) return null;
+  if (body.custom !== undefined) {
+    if (questions !== undefined || !['kk', 'ru'].includes(body.lang) || !(custom = cleanCustom(body.custom))) return null;
+    questions = custom.map((_, i) => 't' + (i + 1));
+  } else if (!Array.isArray(questions) || questions.length < 5 || questions.length > 20 || !unique(questions) || !questions.every(id => typeof id === 'string' && QUESTION.test(id))) return null;
   const t = typeof due === 'string' && DAY.test(due) ? Date.parse(due + 'T00:00:00Z') : NaN;
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== due) return null;
   if (due < dayKey(now) || due > dayKey(now + 60 * 86400e3)) return null;
-  return {id: hex(crypto.getRandomValues(new Uint8Array(8))), lessons: [...lessons], questions: [...questions], due, created: now};
+  return {id: hex(crypto.getRandomValues(new Uint8Array(8))), lessons: [...lessons], questions: [...questions], ...(custom ? {custom, lang: body.lang} : {}), due, created: now};
 }
 export function cleanHomeworkResult(r, hw) {
   if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
@@ -241,7 +267,9 @@ export async function handleClasses(request, env) {
       return json({ok: true});
     }
     if (action === 'homework' && !parts[4] && request.method === 'POST') {
-      const body = await readJson(request, 4096);
+      const body = await readJson(request, 24576);
+      /* the teacher's own text goes to children only from a teacher the admin has checked */
+      if (body?.custom !== undefined && !await isTeacher(env, user.sub)) return fail('not_teacher', 403);
       const hw = cleanHomework(body);
       if (!hw) return fail('invalid_request', 400);
       const list = await homeworkOf(env, code);
