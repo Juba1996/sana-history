@@ -40,6 +40,15 @@ for (const name of ['lessons.js', 'early.js', 'late.js', 'culture.js', 'new-sect
 }
 const course = courseWindow.TARIH_COURSE;
 await fs.writeFile(path.join(root, 'server/course-ids.mjs'), '// Generated from the course. Do not edit.\nexport const lessonIds = '+JSON.stringify([...course.lessonLocation.keys()])+';\nexport const unitIds = '+JSON.stringify(course.units.map(u => u.id))+';\n');
+/* server/lesson-text.mjs: our own lesson texts, the only material the teacher's AI helpers may work from */
+const lessonText = {};
+const allLessons = new Map(course.units.flatMap(u => u.lessons).map(l => [l.id, l]));
+for (const id of course.lessonLocation.keys()) {
+  const l = allLessons.get(id);
+  if (!l || l.id !== id) throw new Error('Lesson text not found: ' + id);
+  lessonText[id] = {title: l.title, summary: l.summary || '', paragraphs: (l.paragraphs || []).filter(p => typeof p === 'string')};
+}
+await fs.writeFile(path.join(root, 'server/lesson-text.mjs'), '// Generated from the course. Do not edit.\nexport const lessonText = '+JSON.stringify(lessonText)+';\n');
 const html = await fs.readFile(path.join(output, 'index.html'), 'utf8');
 const missing = [];
 for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
