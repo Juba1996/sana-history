@@ -6,6 +6,7 @@ import { handleUsers } from './users.mjs';
 import { handleCoins } from './coins.mjs';
 
 export { CoinVault } from './coins.mjs';
+export { ClassBattle } from './battle-live.mjs';
 
 export default {
   async fetch(request, env) {

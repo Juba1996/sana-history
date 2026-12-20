@@ -5,6 +5,7 @@
      teacher:<sub>         [CODE, ...]
      member:<CODE>:<id>    {id, name, token (SHA-256 hex), joined, results: [...], homework: {<hw id>: {first, t, score, total, wrong, lessons}}}
      hw:<CODE>             [{id, lessons, questions, due, created}, ...] — homework set by the teacher, newest last
+     battle:<CODE>         [{id, t, total, players, rows, hardest}, ...] — finished live battles (server/battle-live.mjs), last 20
      daybattle:<CODE>      [{id, questions: [{id, order}], due, created}, ...] — «Күн сайысы» battles, newest last;
                            a student's answers are scored here (battle-core.js) and kept in member.battles[<id>]
    A student can only write to their own record, so concurrent submissions never overwrite each other. */
@@ -74,6 +75,12 @@ export function cleanDayBattle(body, now = Date.now()) {
   return {id: hex(crypto.getRandomValues(new Uint8Array(8))), questions: questions.map(q => ({id: q.id, order: [...q.order]})), due, created: now};
 }
 const battlesOf = async (env, code) => await env.ACCOUNTS.get('daybattle:' + code, 'json') || [];
+/* «Тірі сайыс» (server/battle-live.mjs): one Durable Object per class */
+const battle = (env, code) => env.BATTLES.get(env.BATTLES.idFromName(code));
+async function liveNow(env, code) {
+  if (!env.BATTLES) return false;
+  try { return Boolean((await (await battle(env, code).fetch(new Request('https://battle/status'))).json()).phase); } catch { return false; }
+}
 
 async function listMembers(env, code) {
   const keys = [];
@@ -130,6 +137,26 @@ export async function handleClasses(request, env) {
       return fail('not_found', 404);
     }
 
+    /* «Тірі сайыс»: a socket to the class's live battle. A browser sends its Origin with a socket, and the teacher's cookie
+       would go with any site's socket, so only the site itself may open one. A ticket makes a student; no ticket, the teacher. */
+    if (action === 'battle' && parts[4] === 'live' && !parts[5] && request.method === 'GET') {
+      if (!env.BATTLES) return fail('not_configured', 503);
+      if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return fail('upgrade_required', 426);
+      if (!sameOrigin(request)) return fail('forbidden', 403);
+      const ticket = url.searchParams.get('ticket');
+      let params;
+      if (ticket !== null) {
+        if (!TOKEN.test(ticket)) return fail('invalid_request', 400);
+        params = {code, ticket};
+      } else {
+        const user = await currentUser(request, env);
+        if (!user) return fail('signed_out', 401);
+        if (cls.owner !== user.sub) return fail('not_found', 404);
+        params = {code, host: '1'};
+      }
+      return battle(env, code).fetch(new Request('https://battle/connect?' + new URLSearchParams(params), {headers: {upgrade: 'websocket'}}));
+    }
+
     /* Student: join, send a result, leave. */
     if (action === 'join' && request.method === 'POST') {
       const body = await readJson(request, 2048);
@@ -142,15 +169,20 @@ export async function handleClasses(request, env) {
       return json({class: {code, name: cls.name, teacher: cls.ownerName}, studentId: id, token}, 201);
     }
     const studentHomework = action === 'homework' && parts[5] === 'result' && request.method === 'POST';
+    const studentTicket = action === 'battle' && parts[4] === 'ticket' && !parts[5] && request.method === 'POST';
     const studentBattle = action === 'daybattle' && ID.test(parts[4] || '') && (parts[5] === 'answers' || parts[5] === 'table') && request.method === 'POST';
-    if ((action === 'result' || action === 'leave' || action === 'me' || studentHomework || studentBattle) && request.method === 'POST') {
+    if ((action === 'result' || action === 'leave' || action === 'me' || studentHomework || studentBattle || studentTicket) && request.method === 'POST') {
       const body = await readJson(request, 8192);
       if (!ID.test(body.studentId || '') || !TOKEN.test(body.token || '')) return fail('invalid_request', 400);
       const key = `member:${code}:${body.studentId}`;
       const member = await env.ACCOUNTS.get(key, 'json');
       if (!member || member.token !== await sha(body.token)) return fail('not_member', 403);
       if (action === 'me') return json({class: {code, name: cls.name, teacher: cls.ownerName}, name: member.name, results: (member.results || []).length,
-        homework: await homeworkOf(env, code), mine: member.homework || {}, daybattles: await battlesOf(env, code), battles: member.battles || {}});
+        homework: await homeworkOf(env, code), mine: member.homework || {}, daybattles: await battlesOf(env, code), battles: member.battles || {}, live: await liveNow(env, code)});
+      if (studentTicket) {
+        if (!env.BATTLES) return fail('not_configured', 503);
+        return battle(env, code).fetch(new Request('https://battle/ticket', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code, id: member.id, name: member.name})}));
+      }
       if (studentBattle) {
         const battle = (await battlesOf(env, code)).find(b => b.id === parts[4]);
         if (!battle) return fail('not_found', 404);
@@ -192,7 +224,8 @@ export async function handleClasses(request, env) {
     if (!action && request.method === 'GET') {
       const members = await listMembers(env, code);
       return json({class: {code, name: cls.name, created: cls.created}, students: members.map(publicMember).sort((a, b) => a.name.localeCompare(b.name)),
-        homework: (await homeworkOf(env, code)).slice().reverse(), daybattles: (await battlesOf(env, code)).slice().reverse()});
+        homework: (await homeworkOf(env, code)).slice().reverse(), daybattles: (await battlesOf(env, code)).slice().reverse(),
+        livebattles: (await env.ACCOUNTS.get('battle:' + code, 'json') || []).slice().reverse()});
     }
     if (action === 'daybattle' && !parts[4] && request.method === 'POST') {
       const battle = cleanDayBattle(await readJson(request, 4096));
@@ -231,6 +264,7 @@ export async function handleClasses(request, env) {
       await env.ACCOUNTS.delete('class:' + code);
       await env.ACCOUNTS.delete('hw:' + code);
       await env.ACCOUNTS.delete('daybattle:' + code);
+      await env.ACCOUNTS.delete('battle:' + code);
       const codes = await env.ACCOUNTS.get('teacher:' + user.sub, 'json') || [];
       await env.ACCOUNTS.put('teacher:' + user.sub, JSON.stringify(codes.filter(c => c !== code)));
       return json({ok: true});
