@@ -34,7 +34,10 @@
       /* zones[0] is the city's walk-in interior: flying and the 3rd-person camera stop below its ceiling */
       const ceil = data.ceiling || 20.2, ceilingAt = (x, z) => data.zones[0].test(x, z) ? ceil : Infinity;
       player = new S.Player(engine, city.colliders, {start: [st.x, 0, st.z], yaw: st.yaw, bounds: data.bounds, ceilingAt});
-      player.avatar = S.makeAvatar(engine.scene);
+      /* the student's own hero from the site (hero-core.js); null keeps the old traveller */
+      let hero = null;
+      try { hero = window.SANA_HERO_CORE ? window.SANA_HERO_CORE.fromStorage(localStorage) : null; } catch {}
+      player.avatar = S.makeAvatar(engine.scene, hero);
       player.teleport(st.x, st.z, st.yaw);
       const at = S.eraAt && S.eraAt(); if (at) player.teleport(at[0], at[1], at[2]);
       if (S.placeTalkers) S.placeTalkers(data, city.ctx.SPOTS, city.colliders);

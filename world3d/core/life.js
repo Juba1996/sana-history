@@ -331,16 +331,85 @@
   }
 
   /* ---------- the player's own character (third-person view) + the flying carpet ---------- */
-  S.makeAvatar = function (scene) {
+  /* The student's hero from the site (hero-core.js): sex, skin and the clothes bought with Sana-coins, one simple model
+     per clothing key. Without a hero, or if anything about it fails, the old traveller walks instead. */
+  function dressHero(hero, H, G, add, M, body) {
+    const T3 = T, lin = h => new T3.Color(h).convertSRGBToLinear();
+    const metal = c => new T3.MeshStandardMaterial({color: lin(c), roughness: .38, metalness: .65});
+    const item = slot => hero.outfit[slot] ? H.item(hero.outfit[slot]) : null;
+    const skin = M(H.SKINS[hero.skin]), hair = M(0x2b1d14);
+    const parts = [];
+    const look = {leg: 0x3a2618, arm: 0xd9d0bd, heel: null, tall: false};
+    const BUILD = {
+      robe: m => { add(G.robe, M(m.color)); look.arm = m.color; if (m.trim) add(new T3.CylinderGeometry(.205, .262, .05, 12).translate(0, .06, 0), M(m.trim)); },
+      dress: m => { add(G.dress, M(m.color)); look.arm = m.color; },
+      kamzol: m => { add(G.dress, M(m.color)); look.arm = m.color; add(new T3.CylinderGeometry(.228, .208, .34, 10).translate(0, 1.1, 0), M(m.trim)); },
+      armor: m => { add(G.robe, metal(m.color)); look.arm = 0x4f5a5f; },
+      boots: m => { look.leg = m.color; },
+      tallboots: m => { look.leg = m.color; look.tall = true; },
+      heels: m => { look.leg = m.color; look.heel = m.trim; },
+      kalpak: m => { add(G.kalpak, M(m.color)); add(new T3.CylinderGeometry(.176, .176, .035, 12).translate(0, 1.59, 0), M(m.trim)); },
+      takiya: m => { add(new T3.CylinderGeometry(.11, .125, .07, 8).translate(0, 1.61, 0), M(m.color)); add(new T3.CylinderGeometry(.127, .127, .02, 8).translate(0, 1.585, 0), M(m.trim)); },
+      saukele: m => {
+        add(new T3.ConeGeometry(.12, .52, 12).translate(0, 1.86, 0), metal(m.color));
+        add(new T3.CylinderGeometry(.13, .14, .07, 12).translate(0, 1.6, 0), M(m.trim));
+        [-1, 1].forEach(s => { add(new T3.CylinderGeometry(.006, .006, .3, 4).translate(s * .135, 1.45, 0), metal(m.color)); add(new T3.SphereGeometry(.025, 6, 5).translate(s * .135, 1.29, 0), M(m.trim)); });
+      },
+      helmet: m => { add(G.helmet, metal(m.color)); add(new T3.CylinderGeometry(.008, .012, .14, 5).translate(0, 1.93, 0), metal(m.color)); },
+      tymak: m => {
+        add(new T3.SphereGeometry(.165, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 1.55, 0), M(m.color));
+        [-1, 1].forEach(s => add(new T3.BoxGeometry(.05, .2, .13).translate(s * .14, 1.46, -.01), M(m.color)));
+      },
+      borik: m => { add(G.borik, M(m.color)); add(new T3.CylinderGeometry(.178, .178, .07, 12).translate(0, 1.575, 0), M(m.trim)); },
+      bow: m => {
+        add(new T3.TorusGeometry(.36, .013, 4, 14, Math.PI).rotateZ(Math.PI / 2).translate(-.02, 1.05, -.24), M(m.color));
+        add(new T3.CylinderGeometry(.05, .045, .42, 7).rotateZ(.35).translate(.12, 1.12, -.25), M(m.color));
+      },
+      sholpy: m => {
+        const at = hero.sex === 'girl' ? [1.07, -.07, .09] : [1.38, 0, .13];
+        [-1, 1].forEach(s => add(new T3.SphereGeometry(.035, 7, 5).translate(s * at[2], at[0], at[1]), metal(m.color)));
+      },
+      belt: m => { add(G.belt, M(m.color)); add(new T3.BoxGeometry(.07, .08, .02).translate(0, .98, .216), metal(m.trim)); }
+    };
+    add(G.head, skin);
+    if (hero.sex === 'girl') [-1, 1].forEach(s => add(new T3.CylinderGeometry(.028, .022, .44, 5).translate(s * .09, 1.29, -.07), hair));
+    for (const slot of H.SLOTS) {
+      const it = item(slot), make = it && BUILD[it.model.key];
+      if (!make) continue;
+      make(it.model);
+      parts.push(it.model.key);
+    }
+    const legs = [-1, 1].map(s => {
+      const g = new T3.Group(); g.position.set(s * .1, .5, 0); body.add(g);
+      add(G.boots.clone().translate(0, -.5, 0), M(look.leg), g);
+      if (look.tall) add(new T3.CylinderGeometry(.07, .075, .34, 7).translate(0, -.29, 0), M(look.leg), g);
+      if (look.heel) add(new T3.BoxGeometry(.06, .06, .05).translate(0, -.47, -.06), metal(look.heel), g);
+      return g;
+    });
+    const arms = [-1, 1].map(s => { const g = new T3.Group(); g.position.set(s * .25, 1.3, 0); body.add(g); add(G.arm, M(look.arm), g); add(G.hand, skin, g); return g; });
+    return {legs, arms, parts};
+  }
+
+  S.makeAvatar = function (scene, hero) {
     const G = personGeos(), lin = h => new T.Color(h).convertSRGBToLinear();
     const M = c => new T.MeshStandardMaterial({color: lin(c), roughness: .8});
-    const root = new T.Group(), body = new T.Group(); root.add(body);
-    const add = (g, m, parent = body) => { const o = new T.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
-    /* a young traveller: blue shapan with gold trim, white kalpak, red sash */
-    add(G.robe, M(0x23467a)); add(G.belt, M(0xb0302a)); add(G.head, M(0xd5a27a)); add(G.kalpak, M(0xf1ece0));
-    add(new T.CylinderGeometry(.205, .262, .05, 12).translate(0, .06, 0), M(0xd9a63c));
-    const legs = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .1, .5, 0); body.add(g); add(G.boots.clone().translate(0, -.5, 0), M(0x3a2618), g); return g; });
-    const arms = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .25, 1.3, 0); body.add(g); add(G.arm, M(0x1d3a66), g); add(G.hand, M(0xd5a27a), g); return g; });
+    const root = new T.Group();
+    let body = new T.Group(); root.add(body);
+    let add = (g, m, parent = body) => { const o = new T.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
+    const H = window.SANA_HERO_CORE;
+    let legs, arms, worn = null, parts = [];
+    if (hero && H) {
+      try { ({legs, arms, parts} = dressHero(hero, H, G, add, M, body)); worn = {sex: hero.sex, skin: hero.skin, outfit: {...hero.outfit}}; }
+      catch (e) { console.warn('hero', e); root.remove(body); body = new T.Group(); root.add(body); parts = []; }
+    }
+    if (!worn) {
+      add = (g, m, parent = body) => { const o = new T.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
+      /* a young traveller: blue shapan with gold trim, white kalpak, red sash */
+      add(G.robe, M(0x23467a)); add(G.belt, M(0xb0302a)); add(G.head, M(0xd5a27a)); add(G.kalpak, M(0xf1ece0));
+      add(new T.CylinderGeometry(.205, .262, .05, 12).translate(0, .06, 0), M(0xd9a63c));
+      legs = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .1, .5, 0); body.add(g); add(G.boots.clone().translate(0, -.5, 0), M(0x3a2618), g); return g; });
+      arms = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * .25, 1.3, 0); body.add(g); add(G.arm, M(0x1d3a66), g); add(G.hand, M(0xd5a27a), g); return g; });
+    }
     /* carpet: a woven kilem with a fringe, rippling in the wind */
     const cg = new T.PlaneGeometry(2, 1.25, 16, 6); cg.rotateX(-Math.PI / 2);
     const cc = document.createElement('canvas'); cc.width = 256; cc.height = 160; const g = cc.getContext('2d');
@@ -354,7 +423,7 @@
     scene.add(root);
     let ph = 0, fly = 0, tilt = 0;
     return {
-      root, carpet,
+      root, carpet, hero: worn, parts,
       update(dt, t, speed, onGround, flying, climb) {
         fly += ((flying ? 1 : 0) - fly) * Math.min(1, dt * 4);
         const walk = Math.min(1, speed / 4.3) * (1 - fly); ph += dt * (2 + speed * 1.5);
