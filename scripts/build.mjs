@@ -39,7 +39,7 @@ for (const name of ['lessons.js', 'early.js', 'late.js', 'culture.js', 'new-sect
   new vm.Script(await fs.readFile(path.join(root, name), 'utf8'), { filename: name }).runInContext(courseContext, { timeout: 2000 });
 }
 const course = courseWindow.TARIH_COURSE;
-await fs.writeFile(path.join(root, 'server/course-ids.mjs'), '// Generated from the course. Do not edit.\nexport const lessonIds = '+JSON.stringify([...course.lessonLocation.keys()])+';\nexport const unitIds = '+JSON.stringify(course.units.map(u => u.id))+';\n');
+await fs.writeFile(path.join(root, 'server/course-ids.mjs'), '// Generated from the course. Do not edit.\nexport const lessonIds = '+JSON.stringify([...course.lessonLocation.keys()])+';\nexport const unitIds = '+JSON.stringify(course.units.map(u => u.id))+';\nexport const trackUnits = '+JSON.stringify(Object.fromEntries(course.tracks.map(t => [t.id, t.units.map(u => u.id)])))+';\n');
 /* server/lesson-text.mjs: our own lesson texts, the only material the teacher's AI helpers may work from */
 const lessonText = {};
 const allLessons = new Map(course.units.flatMap(u => u.lessons).map(l => [l.id, l]));
