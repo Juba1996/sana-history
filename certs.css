@@ -51,7 +51,7 @@
   body>*:not(main){display:none!important}
   main#main{padding:0!important;margin:0!important}
   .cert-one>*:not(.cert-sheet){display:none!important}
-  .cert-one{max-width:none!important;padding:0!important;margin:0!important}
+  .cert-one{max-width:none!important;width:100%!important;padding:0!important;margin:0!important}
   .cert-sheet{box-shadow:none;border-radius:0;max-width:none;width:100%;padding:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .cert-frame{aspect-ratio:auto;height:calc(210mm - 16mm - 6px)}
 }
