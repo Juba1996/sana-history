@@ -113,7 +113,8 @@
     {id:'learn',icon:'book',label:tr('Оқу','Учёба','Learn'),match:['path','practice','ent'],items:[
       ['#path/'+preferredTrack().id,'map',tr('Оқу жолы','Путь обучения','Learning path'),tr('Деңгейлер, сабақтар және сынақтар','Уровни, уроки и проверки','Levels, lessons and checkpoints')],
       ['#practice','compass',tr('Жаттығу алаңы','Тренировка','Practice'),tr('ЖИ ең әлсіз дағдыңды ұсынады','ИИ подбирает самый слабый навык','AI picks your weakest skill')],
-      ['#ent','scroll',tr('ҰБТ-ға дайындық','Подготовка к ЕНТ','UNT preparation'),tr('Сынақ тест және қателер дәптері','Пробный тест и тетрадь ошибок','Mock test and mistake notebook')]]},
+      ['#ent','scroll',tr('ҰБТ-ға дайындық','Подготовка к ЕНТ','UNT preparation'),tr('Сынақ тест және қателер дәптері','Пробный тест и тетрадь ошибок','Mock test and mistake notebook')],
+      ['#ent-plan','award',tr('ҰБТ жоспары','План к ЕНТ','UNT plan'),tr('Плюс: күн сайынғы жеке жоспар','Плюс: личный план на каждый день','Plus: a personal daily plan')]]},
     {id:'library',icon:'collection',label:tr('Кітапхана','Библиотека','Library'),match:['people','maps','videos','comics','library'],items:[
       ['#home/catalog','history',tr('Атлас бөлімдері','Разделы атласа','Atlas sections'),tr('Тарих, салт-дәстүр, музыка, тіл…','История, традиции, музыка, язык…','History, traditions, music, language…')],
       ['#people','people',tr('Тұлғалар','Личности','Figures'),tr('100 тұлғаның өмірбаяны','Биографии 100 личностей','Biographies of 100 figures')],

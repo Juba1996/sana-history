@@ -86,6 +86,8 @@
           <span class="ent-bar"><i style="width:${Math.round(learned / DATES.length * 100)}%"></i></span>
           <span class="btn">${pick('Жаттығуды бастау', 'Начать тренировку', 'Start training')}</span></a>
       </div>
+      <a class="ent-plan-strip" href="#ent-plan"><span class="ent-mode-icon">${ic('award')}</span><span><strong>${pick('ҰБТ-ға жеке жоспар', 'Личный план к ЕНТ', 'Personal UNT plan')} <em>${pick('Плюс', 'Плюс', 'Plus')}</em></strong>
+        <small>${pick('Күн сайын не оқу керегін сайт айтады; жоспар апта сайын әлсіз кезеңдерге қарай жаңарады.', 'Сайт говорит, что учить каждый день; план каждую неделю подстраивается под слабые периоды.', 'The site says what to study each day; every week the plan adapts to the weak periods.')}</small></span></a>
       ${notebook().length ? `<section class="ent-notebook"><div><h2>${pick('Қателер дәптері', 'Тетрадь ошибок', 'Mistakes notebook')}</h2>
         <p>${pick(`Қате жіберген ${notebook().length} сұрағың сақталды. Дұрыс жауап берген сұрақ дәптерден өшеді.`, `Сохранено вопросов с ошибками: ${notebook().length}. Вопрос пропадает из тетради, когда ответишь на него верно.`, `${notebook().length} questions you got wrong are saved. A question leaves the notebook once you answer it correctly.`)}</p></div>
         <button type="button" class="btn" data-act="notebook">${pick('Қателерді қайталау', 'Повторить ошибки', 'Practise mistakes')}</button></section>` : ''}
@@ -146,7 +148,8 @@
       <div class="ent-nav">${wrong.length ? `<button type="button" class="btn" data-act="retry">${pick(`Қателерді қайта шешу (${wrong.length})`, `Перерешать ошибки (${wrong.length})`, `Redo the mistakes (${wrong.length})`)}</button>` : ''}
         <button type="button" class="${wrong.length ? 'outline-btn' : 'btn'}" data-act="new-test">${pick('Жаңа тест', 'Новый тест', 'New test')}</button>
         ${left && !wrong.length ? `<button type="button" class="outline-btn" data-act="notebook">${pick(`Қателер дәптері (${left})`, `Тетрадь ошибок (${left})`, `Mistakes notebook (${left})`)}</button>` : ''}
-        <a class="outline-btn" href="#ent">${pick('ҰБТ бетіне', 'К разделу ЕНТ', 'Back to UNT')}</a></div>`;
+        <a class="outline-btn" href="#ent">${pick('ҰБТ бетіне', 'К разделу ЕНТ', 'Back to UNT')}</a>
+        ${mock && localStorage.getItem('sana-ent-plan-v1') ? `<a class="outline-btn" href="#ent-plan">${pick('Жоспарға оралу', 'Вернуться к плану', 'Back to the plan')}</a>` : ''}</div>`;
   }
 
   function drillView() {
@@ -215,5 +218,7 @@
     return {title: paint(), dispose: () => clearInterval(timer)};
   }
   P.register('ent', {nav: 'ent', render});
-  window.SANA_ENT = {newTest, newDrill, TEST_SIZE};
+  /* a fresh mock test from another page (the ЕНТ plan) */
+  const start = () => { test = newTest(); if (location.hash === '#ent/test' && ctxRef) paint(); else location.hash = '#ent/test'; };
+  window.SANA_ENT = {newTest, newDrill, start, TEST_SIZE};
 })();

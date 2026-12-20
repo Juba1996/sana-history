@@ -41,9 +41,9 @@
         <div class="plus-grid"><article class="plus-card"><div class="plus-price"><strong>${data?.price || 990} ₸</strong><span>${pick('айына', 'в месяц', 'a month')}</span></div>
           <h2>${pick('Қазір', 'Уже сейчас', 'Now')}</h2><ul>
             <li>${pick('Тарихи тұлғалармен ЖИ-сұхбат сайттың кілтімен — өз кілтіңсіз. Күніне 30 жауап.', 'ИИ-беседа с историческими личностями на ключе сайта — без своего ключа. 30 ответов в день.', 'AI talks with historical figures on the site key — no key of your own. 30 answers a day.')} <a class="text-link" href="#ask/abai">${pick('Сұхбатқа өту', 'К беседе', 'Go to the talk')}</a></li>
+            <li>${pick('ҰБТ-ға жеке жоспар: күн сайын бір кезеңнің сабағы, сұрақтары мен даталары; апта сайын әлсіз кезеңдерге қарай жаңарады.', 'Личный план к ЕНТ: каждый день урок, вопросы и даты одного периода; каждую неделю перестраивается под слабые периоды.', 'A personal UNT plan: each day a lesson, questions and dates of one period; rebuilt every week around the weak periods.')} <a class="text-link" href="#ent-plan">${pick('Жоспарға өту', 'К плану', 'Open the plan')}</a></li>
             <li>${pick('Мәзірде «Плюс» белгісі', 'Значок «Плюс» в меню', 'A «Plus» badge in the menu')}</li></ul>
           <h2>${pick('Жақында', 'Скоро', 'Coming soon')}</h2><ul class="plus-soon">
-            <li>${pick('ҰБТ-ға жеке дайындық жоспары', 'Личный план подготовки к ЕНТ', 'A personal UNT study plan')}</li>
             <li>${pick('Аяқталған деңгейлерге сертификат', 'Сертификаты за пройденные уровни', 'Certificates for completed levels')}</li></ul></article>
           <div class="plus-side">${statusHtml(data)}</div></div>
         <p class="plus-note">${pick('Өз Gemini кілтіңмен ЖИ-сұхбат бұрынғыдай тегін. Мектептер мен оқу орталықтарына — «Тарифтер» бетіндегі өтінім.', 'ИИ-беседа со своим ключом Gemini по-прежнему бесплатна. Для школ и учебных центров — заявка на странице «Тарифы».', 'AI talks with your own Gemini key stay free. Schools and tutoring centres apply on the Plans page.')}</p></div>`;
