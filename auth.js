@@ -139,6 +139,6 @@
   let syncDone;
   const synced = new Promise(resolve => { syncDone = resolve; });
   const ready = start();
-  window.SANA_AUTH = {mount, signIn, signOut, ready, synced, get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
+  window.SANA_AUTH = {mount, signIn, signOut, ready, synced, flush: () => push(), get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
     setProfile() { if (state.user) { state.user.profile = true; dispatchEvent(new CustomEvent('sana:authchange')); } }};
 })();

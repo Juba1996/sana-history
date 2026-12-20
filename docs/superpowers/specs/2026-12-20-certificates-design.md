@@ -5,7 +5,7 @@ Plus promised «certificates for completed levels». A student wants something t
 check that it is real. The owner approved: numbered certificates with an open check page.
 
 ## What people see
-- **#certs «Сертификаттар»** (menu): every level of both tracks («Қазақстан тарихы» 9 levels, «Дәстүр мен мәдениет» 14) and
+- **#certs «Сертификаттар»** (menu): every level of both tracks («Қазақстан тарихы» 9 levels, «Дәстүр мен мәдениет» 12) and
   one per whole track. Passed → «Алу» (or «Ашу» once issued); not passed → grey.
 - **First certificate**: the student types their name once (Google names are often Latin or a nickname). It never changes after.
 - **#cert/<CODE>** — the certificate itself, printable (A4 landscape, «Басып шығару / PDF»): name, level and track,
