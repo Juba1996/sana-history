@@ -33,7 +33,7 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
   t.after(async () => { await browser.close(); server.close(); });
 
   async function open(hash, {auth = FULL, viewport = DESK, lang = 'kk', mode = 'light', route} = {}) {
-    const page = await browser.newPage({viewport});
+    const page = await browser.newPage({viewport, reducedMotion: 'reduce'});
     const errors = [], earned = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/api/auth/me', r => r.fulfill({json: auth}));
@@ -64,6 +64,99 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
       if (c.bottom > d.top + 1) bad.push('book buttons under the bar');
     }
     return bad;
+  });
+
+  /* on a phone the book is a reader over the whole screen: nothing sideways, nothing below the screen, the bar hidden */
+  const readerFits = page => page.evaluate(() => {
+    const bad = [], r = document.querySelector('.reader'), flow = document.querySelector('.reader-flow');
+    if (!r || !flow) return ['no reader'];
+    if (document.documentElement.scrollWidth > innerWidth) bad.push('document ' + document.documentElement.scrollWidth);
+    if (flow.scrollHeight > flow.clientHeight + 1) bad.push(`below the screen ${flow.scrollHeight}>${flow.clientHeight}`);
+    const box = r.getBoundingClientRect();
+    if (box.top > 0 || box.bottom < innerHeight - 1 || box.left > 0 || box.right < innerWidth - 1) bad.push('reader is not the whole screen');
+    const hit = document.elementFromPoint(innerWidth / 2, innerHeight - 5);
+    if (!r.contains(hit)) bad.push('something covers the reader: ' + (hit?.id || hit?.className));
+    return bad;
+  });
+  const readerText = async page => {
+    const n = +(await counter(page)).split(' / ')[1], seen = [];
+    for (let i = 0; i < n; i++) {
+      seen.push(await page.evaluate(() => {
+        const flow = document.querySelector('.reader-flow'), box = document.querySelector('.reader-viewport').getBoundingClientRect(), out = [];
+        for (const el of flow.querySelectorAll('p,h2,h3,figcaption')) {
+          for (const rect of el.getClientRects()) if (rect.left >= box.left - 1 && rect.right <= box.right + 1) { out.push(el.textContent); break; }
+        }
+        return out.join(' ');
+      }));
+      if (i < n - 1) await page.locator('.book-next').click();
+    }
+    return seen.join(' ');
+  };
+
+  await t.test('on a phone the book is a reader over the whole screen', async () => {
+    const {page, errors} = await open('#lesson/saka-issyk/book', {viewport: PHONE});
+    assert.deepEqual(await readerFits(page), []);
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('reader-open')), true);
+    assert.equal(await counter(page), `1 / ${(await counter(page)).split(' / ')[1]}`);
+    const n = +(await counter(page)).split(' / ')[1];
+    await page.mouse.click(350, 420);
+    assert.equal(await counter(page), `2 / ${n}`);
+    await page.mouse.click(40, 420);
+    assert.equal(await counter(page), `1 / ${n}`);
+    await page.evaluate(() => {
+      const el = document.querySelector('.reader-flow');
+      const touch = x => new Touch({identifier: 1, target: el, clientX: x, clientY: 400});
+      el.dispatchEvent(new TouchEvent('touchstart', {touches: [touch(300)], changedTouches: [touch(300)], bubbles: true}));
+      el.dispatchEvent(new TouchEvent('touchend', {touches: [], changedTouches: [touch(120)], bubbles: true}));
+    });
+    assert.equal(await counter(page), `2 / ${n}`);
+    await page.locator('.reader-close').click();
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => location.hash), '#lesson/saka-issyk');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('reader-open')), false);
+    assert.equal(await page.locator('#tabbar').isVisible(), true);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the reader shows every paragraph and a section starts a page', async () => {
+    for (const mode of ['light', 'deep']) {
+      const {page, errors} = await open('#lesson/saka-issyk/book', {viewport: PHONE, mode});
+      const e = deepFile('saka-issyk');
+      const paras = mode === 'deep' ? e.kk.sections.flatMap(x => x.p)
+        : await page.evaluate(() => window.TARIH_COURSE.units.flatMap(u => u.lessons).find(l => l.id === 'saka-issyk').paragraphs);
+      const text = await readerText(page);
+      for (const p of paras) assert.ok(text.includes(p.slice(0, 30)), `${mode}: ${p.slice(0, 30)}`);
+      if (mode === 'deep') {
+        const starts = await page.evaluate(() => {
+          const flow = document.querySelector('.reader-flow'), w = flow.clientWidth, x0 = flow.getBoundingClientRect().left;
+          return [...flow.querySelectorAll('h2')].map(h => Math.round((h.getBoundingClientRect().left - x0) % w));
+        });
+        assert.ok(starts.every(x => Math.abs(x) < 30), 'headings start a page: ' + starts);
+      }
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  await t.test('turning the phone keeps the place in the reader', async () => {
+    const {page} = await open('#lesson/saka-issyk/book', {viewport: PHONE, mode: 'deep'});
+    for (let i = 0; i < 3; i++) await page.locator('.book-next').click();
+    await page.setViewportSize({width: 844, height: 390});
+    await page.waitForTimeout(400);
+    await page.setViewportSize({width: 390, height: 844});
+    await page.waitForTimeout(400);
+    const [at, n] = (await counter(page)).split(' / ').map(Number);
+    assert.ok(at >= 3 && at <= 5 && at <= n, 'place ' + at);
+    assert.deepEqual(await readerFits(page), []);
+    await page.close();
+  });
+
+  await t.test('on a computer the book is not a reader', async () => {
+    const {page} = await open('#lesson/saka-issyk/book');
+    assert.equal(await page.locator('.reader').count(), 0);
+    assert.equal(await page.locator('.book-cover').count(), 1);
+    await page.close();
   });
 
   await t.test('the switcher has four buttons on a deep lesson and two in English', async () => {
@@ -143,7 +236,7 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
         await page.waitForTimeout(mode === 'deep' ? 250 : 120);
         const n = +(await counter(page)).split(' / ')[1];
         for (let i = 0; i < n; i++) {
-          const b = await overflow(page);
+          const b = await readerFits(page);
           if (b.length) bad.push(`${lang} ${mode} ${id} ${i + 1}: ${b.join('; ')}`);
           if (i < n - 1) await page.locator('.book-next').click();
         }

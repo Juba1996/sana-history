@@ -78,6 +78,41 @@
 .game-result h2{color:var(--gold)}
 .order-check,.game-next,.game-again{min-height:48px;margin:0}
 
+/* the book on a phone: a reader over the whole screen; one column of .reader-flow is one page */
+html.reader-open,html.reader-open body{overflow:hidden}
+.reader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:#f4ecdc;color:#2a2219;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.reader-top{display:flex;align-items:center;gap:8px;padding:6px 8px 4px;min-height:48px}
+.reader-close{width:44px;height:44px;border:0;background:none;font-size:1.3rem;color:#5b3b12;cursor:pointer;flex:none}
+.reader-title{flex:1;min-width:0;font:600 .85rem/1.2 var(--sans);color:#7a5a2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-modes{display:flex;gap:2px;padding:2px;border-radius:9px;background:#e6dac2;flex:none}
+.reader-modes button{font:inherit;font-size:.8rem;min-height:36px;padding:4px 10px;border:0;border-radius:7px;background:none;color:#7a5a2e}
+.reader-modes button[aria-pressed="true"]{background:#5b3b12;color:#f4ecdc;font-weight:600}
+.reader-progress{height:3px;background:#e2d5b9;margin:0 14px}
+.reader-progress span{display:block;height:100%;background:#b8862f;transition:width .25s}
+.reader-viewport{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:pan-y}
+.reader-flow{height:100%;column-gap:0;column-fill:auto;transition:transform .28s ease;will-change:transform}
+@media (prefers-reduced-motion:reduce){.reader-flow,.reader-progress span{transition:none}}
+.reader-flow>p,.reader-flow>h2,.reader-flow>.reader-end{padding:0 22px}
+.reader-flow p{font:1.12rem/1.62 var(--serif);margin:0 0 .8em;overflow-wrap:anywhere;hyphens:auto}
+.reader-flow h2{break-before:column;font:600 1.4rem/1.25 var(--serif);color:#5b3b12;margin:0;padding-top:18px;padding-bottom:10px}
+.reader-flow>p:first-of-type{margin-top:18px}
+.reader-person{float:right;width:88px;margin:4px 22px 8px 12px;text-align:center}
+.reader-person img{width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #c9a15a}
+.reader-person figcaption{font:600 .78rem/1.25 var(--serif);color:#5b3b12;margin-top:4px}
+.reader-cover{height:100%;break-after:column;position:relative;display:flex;align-items:flex-end;overflow:hidden;background:#0d171d;color:var(--ink)}
+.reader-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65}
+.reader-cover div{position:relative;width:100%;padding:28px 22px 36px;background:linear-gradient(transparent,#0d171df0 40%)}
+.reader-cover h1{font:600 2rem/1.15 var(--serif);margin:0 0 8px;overflow-wrap:anywhere}
+.reader-cover p{margin:0;color:var(--gold)}
+.reader-end{break-before:column;text-align:center;padding-top:40%!important}
+.reader-end p{font:600 1.3rem var(--serif);color:#5b3b12}
+.reader-end .btn{min-height:48px}
+.reader-bottom{display:flex;align-items:center;justify-content:space-between;padding:2px 10px 6px}
+.reader-bottom button{width:48px;height:44px;border:0;border-radius:10px;background:none;font-size:1.3rem;color:#5b3b12;cursor:pointer}
+.reader-bottom button:disabled{opacity:.25}
+.reader-bottom .book-count{color:#7a5a2e;font-size:.85rem}
+
 @media (max-width:650px){
   .formats-switch{width:100%}
   .formats-switch a{flex:1;justify-content:center;padding:8px 6px;min-height:44px;font-size:.88rem}

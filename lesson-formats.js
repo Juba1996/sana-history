@@ -33,9 +33,22 @@
   }
 
   /* ---------- the book ---------- */
+  const phone = () => matchMedia('(max-width: 650px), (max-height: 500px)').matches; // a phone held either way
+  const endText = () => pick('Кітап бітті', 'Книга прочитана', 'The end of the book');
+  const toQuestions = () => pick('Сабақ сұрақтарына өту', 'К вопросам урока', 'To the lesson questions');
+
+  /* the book: pages with buttons on a computer, a reader over the whole screen on a phone */
   function book(ctx) {
-    const {lesson, image, box, listen, alive} = ctx;
-    let at = 0, pages = [];
+    const {lesson, image, box, listen, alive, later} = ctx;
+    let at = 0, pages = [], screens = 1, reader = null, onPhone = phone();
+    const questions = () => {
+      location.hash = '#lesson/' + lesson.id;
+      setTimeout(() => document.getElementById('quiz')?.scrollIntoView({block: 'start'}), 60);
+    };
+    const closeReader = () => { reader?.remove(); reader = null; document.documentElement.classList.remove('reader-open'); };
+    later(closeReader);
+
+    /* ---- a computer: one page at a time ---- */
     const draw = () => {
       const pg = pages[at], last = at === pages.length - 1;
       const body = pg.kind === 'cover'
@@ -43,26 +56,92 @@
         : `<article class="book-page">${pg.person ? `<figure class="book-person"><img src="${esc(pg.person.image)}" alt=""><figcaption>${esc(pg.person.name)}</figcaption></figure>` : ''}
             ${pg.h ? `<h2>${esc(pg.h)}</h2>` : ''}${pg.p.map(p => `<p>${esc(p)}</p>`).join('')}</article>`;
       box.innerHTML = `<div class="lbook">${body}
-        ${last ? `<div class="book-end"><p>${pick('Кітап бітті', 'Книга прочитана', 'The end of the book')}</p><button type="button" class="btn">${pick('Сабақ сұрақтарына өту', 'К вопросам урока', 'To the lesson questions')}</button></div>` : ''}
+        ${last ? `<div class="book-end"><p>${endText()}</p><button type="button" class="btn">${toQuestions()}</button></div>` : ''}
         <div class="book-nav"><button type="button" class="outline-btn book-prev" ${at ? '' : 'disabled'}>← ${pick('Алдыңғы бет', 'Назад', 'Back')}</button>
         <span class="book-count" aria-live="polite">${at + 1} / ${pages.length}</span>
         <button type="button" class="btn book-next" ${last ? 'disabled' : ''}>${pick('Келесі бет', 'Дальше', 'Next')} →</button></div></div>`;
       box.querySelector('.book-prev').onclick = () => go(at - 1);
       box.querySelector('.book-next').onclick = () => go(at + 1);
-      box.querySelector('.book-end button')?.addEventListener('click', () => {
-        location.hash = '#lesson/' + lesson.id;
-        setTimeout(() => document.getElementById('quiz')?.scrollIntoView({block: 'start'}), 60);
-      });
-      let touch = null;
-      const page = box.querySelector('.book-cover, .book-page');
-      page.addEventListener('touchstart', e => { touch = e.touches[0].clientX; }, {passive: true});
-      page.addEventListener('touchend', e => { if (touch === null) return; const dx = e.changedTouches[0].clientX - touch; touch = null; if (Math.abs(dx) > 50) go(at + (dx < 0 ? 1 : -1)); });
+      box.querySelector('.book-end button')?.addEventListener('click', questions);
     };
+
+    /* ---- a phone: the text flows into columns as wide as the screen, one column is one page ---- */
+    function drawReader() {
+      document.documentElement.classList.add('reader-open');
+      box.innerHTML = '';
+      if (!reader) { reader = document.createElement('div'); document.body.append(reader); }
+      const modes = ctx.rich && lang() !== 'en' && window.SANA_DEEP
+        ? `<span class="reader-modes">${[['light', pick('Жеңіл', 'Кратко', 'Light')], ['deep', pick('Терең', 'Подробно', 'In depth')]].map(([m, label]) =>
+          `<button type="button" data-mode="${m}" aria-pressed="${window.SANA_DEEP.mode() === m}">${label}</button>`).join('')}</span>` : '';
+      const flow = pages.map(pg => pg.kind === 'cover'
+        ? `<section class="reader-cover">${image ? `<img src="${esc(image)}" alt="">` : ''}<div><h1>${esc(pg.title)}</h1><p>${esc(pg.sub || '')}</p></div></section>`
+        : `${pg.h ? `<h2>${esc(pg.h)}</h2>` : ''}${pg.person ? `<figure class="reader-person"><img src="${esc(pg.person.image)}" alt=""><figcaption>${esc(pg.person.name)}</figcaption></figure>` : ''}${pg.p.map(p => `<p>${esc(p)}</p>`).join('')}`).join('');
+      reader.className = 'reader';
+      reader.setAttribute('role', 'dialog');
+      reader.setAttribute('aria-label', lesson.title);
+      reader.setAttribute('data-i18n-skip', '');
+      reader.innerHTML = `<div class="reader-top"><button type="button" class="reader-close" aria-label="${pick('Жабу', 'Закрыть', 'Close')}">✕</button>
+          <span class="reader-title">${esc(lesson.title)}</span>${modes}</div>
+        <div class="reader-progress"><span></span></div>
+        <div class="reader-viewport"><div class="reader-flow">${flow}<section class="reader-end"><p>${endText()}</p><button type="button" class="btn">${toQuestions()}</button></section></div></div>
+        <div class="reader-bottom"><button type="button" class="book-prev" aria-label="${pick('Алдыңғы бет', 'Назад', 'Back')}">←</button>
+          <span class="book-count" aria-live="polite"></span><button type="button" class="book-next" aria-label="${pick('Келесі бет', 'Дальше', 'Next')}">→</button></div>`;
+      reader.querySelector('.reader-close').onclick = () => { location.hash = '#lesson/' + lesson.id; };
+      reader.querySelector('.book-prev').onclick = () => go(at - 1);
+      reader.querySelector('.book-next').onclick = () => go(at + 1);
+      reader.querySelector('.reader-end button').onclick = questions;
+      reader.querySelectorAll('.reader-modes button').forEach(b => b.onclick = () => {
+        window.SANA_DEEP.setMode(b.dataset.mode);
+        window.SANA_DEEP.mount(lesson.id);
+        dispatchEvent(new CustomEvent('sana:deepmode', {detail: {mode: b.dataset.mode}}));
+      });
+      const view = reader.querySelector('.reader-viewport');
+      let touch = null, swiped = false;
+      view.addEventListener('touchstart', e => { touch = e.touches[0].clientX; swiped = false; }, {passive: true});
+      view.addEventListener('touchend', e => {
+        if (touch === null) return;
+        const dx = e.changedTouches[0].clientX - touch; touch = null;
+        if (Math.abs(dx) > 40) { swiped = true; go(at + (dx < 0 ? 1 : -1)); }
+      });
+      view.addEventListener('click', e => {
+        if (swiped) { swiped = false; return; }
+        if (e.target.closest('button,a')) return;
+        const r = view.getBoundingClientRect();
+        go(at + (e.clientX - r.left < r.width / 3 ? -1 : 1));
+      });
+      measure(0);
+    }
+    /* columns are counted again after a resize; the reader keeps its share of the book */
+    function measure(share) {
+      const flow = reader?.querySelector('.reader-flow');
+      if (!flow) return;
+      const w = reader.querySelector('.reader-viewport').clientWidth;
+      flow.style.columnWidth = w + 'px';
+      flow.style.width = w + 'px';
+      screens = Math.max(1, Math.round(flow.scrollWidth / w));
+      at = Math.max(0, Math.min(screens - 1, Math.round(share * (screens - 1))));
+      place();
+    }
+    function place() {
+      const flow = reader.querySelector('.reader-flow'), w = flow.clientWidth;
+      flow.style.transform = `translateX(${-at * w}px)`;
+      reader.querySelector('.book-count').textContent = `${at + 1} / ${screens}`;
+      reader.querySelector('.reader-progress span').style.width = `${100 * (at + 1) / screens}%`;
+      reader.querySelector('.book-prev').disabled = at === 0;
+      reader.querySelector('.book-next').disabled = at === screens - 1;
+    }
+
     const go = n => {
+      if (reader) { const next = Math.max(0, Math.min(screens - 1, n)); if (next !== at) { at = next; place(); } return; }
       const next = Math.max(0, Math.min(pages.length - 1, n));
       if (next === at) return;
       at = next; draw();
       box.querySelector('.lbook').scrollIntoView({block: 'nearest'});
+    };
+    const show = () => {
+      if (!alive() || !pages.length) return;
+      if (onPhone) drawReader();
+      else { closeReader(); at = Math.min(at, pages.length - 1); draw(); }
     };
     async function build() {
       const deep = window.SANA_DEEP?.mode() === 'deep';
@@ -70,15 +149,20 @@
       if (ctx.rich) entry = await entryOf(lesson.id).catch(() => null);
       if (!alive()) return;
       pages = core().pages({lesson, entry, lang: lang(), deep, full: full(), people: peopleOf(entry)});
-      at = Math.min(at, pages.length - 1);
-      draw();
+      at = 0;
+      show();
     }
     listen(document, 'keydown', e => {
       if (typing(e) || !pages.length) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+      else if (e.key === 'Escape' && reader) location.hash = '#lesson/' + lesson.id;
     });
-    listen(window, 'sana:deepmode', () => { at = 0; build(); });
+    listen(window, 'resize', () => {
+      if (phone() !== onPhone) { onPhone = phone(); at = 0; show(); return; }
+      if (reader) measure(screens > 1 ? at / (screens - 1) : 0);
+    });
+    listen(window, 'sana:deepmode', () => build());
     box.innerHTML = `<p class="formats-loading">…</p>`;
     build();
   }
@@ -243,7 +327,7 @@
       slot.innerHTML = switcher(lesson.id, view, rich);
       page?.classList.toggle('is-format', !!view);
       if (view) page?.setAttribute('data-format', view); else page?.removeAttribute('data-format');
-      if (view) DRAW[view]?.({lesson, image, box, listen, alive: () => on, rich});
+      if (view) DRAW[view]?.({lesson, image, box, listen, alive: () => on, rich, later: f => cleanup.push(f)});
       else box.innerHTML = '';
     };
     const hasDeep = lang() !== 'en' && window.SANA_DEEP ? window.SANA_DEEP.has(lesson.id) : Promise.resolve(false);
