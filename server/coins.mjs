@@ -7,10 +7,12 @@
      POST /api/coins/welcome    {coins, mats, crafted, owned}   once per account, at most 500 coins */
 import '../coin-rules.js';
 import '../shop-catalog.js';
+import '../teacher-ai-core.js';
 import {lessonIds, unitIds} from './course-ids.mjs';
 import {json, fail, sameOrigin, currentUser} from './accounts.mjs';
 
 const R = globalThis.SANA_COIN_RULES;
+const TA = globalThis.SANA_TEACHER_AI;
 const catalog = globalThis.SANA_SHOP_CATALOG;
 const LESSONS = new Set(lessonIds), UNITS = new Set(unitIds);
 const MAX_BODY = 4096;
@@ -33,6 +35,17 @@ export class CoinVault {
   async handle(request) {
     const action = new URL(request.url).pathname.slice(1);
     const now = Date.now();
+    /* a teacher's weekly coins for the AI helpers live in their own vault ("teacher:<sub>"), under their own key */
+    if (action.startsWith('teacher/')) {
+      const w = TA.current(await this.ctx.storage.get('teacher'), now);
+      if (action === 'teacher/view') return json(w);
+      const body = await request.json();
+      const r = action === 'teacher/spend' ? TA.spend(w, body, now) : action === 'teacher/refund' ? TA.refund(w, body, now) : null;
+      if (!r) return fail('not_found', 404);
+      if (!r.ok) return fail(r.error, r.error === 'invalid_request' ? 400 : 409);
+      await this.ctx.storage.put('teacher', r.wallet);
+      return json(r.wallet);
+    }
     const wallet = (await this.ctx.storage.get('wallet')) || R.emptyWallet();
     if (action === 'view') return json(R.view(wallet, now));
     const body = await request.json();

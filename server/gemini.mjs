@@ -3,15 +3,15 @@ import { historicalPeople } from './history-data.mjs';
 // Official REST interface and stable model verified 2026-12-02:
 // https://aistudio.google.com/docs/text-generation
 // https://aistudio.google.com/docs/models/gemini-3.8-flash
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+export const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const DEFAULT_MODEL = 'gemini-3.8-flash';
 const MAX_BYTES = 16000;
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra }
 });
 const fail = (code, status, extra) => json({ error: code }, status, extra);
-const configured = env => Boolean(env.GEMINI_API_KEY && typeof env.AI_RATE_LIMITER?.limit === 'function');
-const modelName = env => /^[a-z0-9][a-z0-9._-]{0,100}$/i.test(env.GEMINI_MODEL || '') ? env.GEMINI_MODEL : DEFAULT_MODEL;
+export const configured = env => Boolean(env.GEMINI_API_KEY && typeof env.AI_RATE_LIMITER?.limit === 'function');
+export const modelName = env => /^[a-z0-9][a-z0-9._-]{0,100}$/i.test(env.GEMINI_MODEL || '') ? env.GEMINI_MODEL : DEFAULT_MODEL;
 
 async function readJson(request) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return { error: 'invalid_content_type', status: 415 };
@@ -69,7 +69,7 @@ function systemInstruction(person, language) {
   ].join('\n');
 }
 
-function responseText(data) {
+export function responseText(data) {
   if (typeof data.output_text === 'string') return data.output_text.trim();
   return (Array.isArray(data.steps) ? data.steps : [])
     .filter(step => step.type === 'model_output')

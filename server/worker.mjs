@@ -4,6 +4,7 @@ import { handleAccounts } from './accounts.mjs';
 import { handleClasses } from './classes.mjs';
 import { handleUsers } from './users.mjs';
 import { handleCoins } from './coins.mjs';
+import { handleTeacherAi } from './teacher-ai.mjs';
 
 export { CoinVault } from './coins.mjs';
 export { ClassBattle } from './battle-live.mjs';
@@ -35,6 +36,10 @@ export default {
       }
       if (url.pathname === '/api/coins' || url.pathname.startsWith('/api/coins/')) {
         const response = await handleCoins(request,env);
+        if (response) return response;
+      }
+      if (url.pathname === '/api/teacher-ai') {
+        const response = await handleTeacherAi(request,env);
         if (response) return response;
       }
       if (url.pathname.startsWith('/api/ai/')) {

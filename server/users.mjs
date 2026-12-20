@@ -7,6 +7,7 @@
  * GET  /api/admin/users    {users:[...], total}         (signed in, email listed in ADMIN_EMAILS)
  * POST /api/admin/users/<id>/block {blocked}            block or unblock: a blocked user's sessions end and sign-in is refused
  * DELETE /api/admin/users/<id>                          delete the record, saved progress and sessions (they may register again)
+ * POST /api/admin/users/<id>/teacher {verified}        mark a checked teacher (the AI helpers, server/teacher-ai.mjs); an admin may mark themselves
  *
  * ADMIN_EMAILS is a comma-separated list kept as a Cloudflare secret, never in the repository.
  * Answers are choices from fixed lists: no free text is stored.
@@ -55,11 +56,18 @@ export const isAdmin = (env, user) => Boolean(user?.email) && adminEmails(env).h
 function meta(record) {
   const m = {n: record.name.slice(0, 60), e: record.email.slice(0, 100), c: record.created, l: record.lastSeen};
   if (record.blocked) m.b = 1;
+  if (record.teacher) m.t = 1;
   if (record.profile) Object.assign(m, {r: record.profile.role, g: record.profile.grade, re: record.profile.region, go: record.profile.goal, s: record.profile.source});
   return m;
 }
 async function save(env, record) {
   await env.ACCOUNTS.put('user:' + record.sub, JSON.stringify(record), {metadata: meta(record)});
+}
+
+/** A teacher the admin has checked: they may spend teacher coins on the AI helpers. */
+export async function isTeacher(env, sub) {
+  const record = await env.ACCOUNTS.get('user:' + sub, 'json');
+  return Boolean(record?.teacher && !record.blocked);
 }
 
 /** Records a signed-in user (on sign-in and, at most twice a day, on later visits). Returns the stored record. */
@@ -91,13 +99,22 @@ async function endSessions(env, record) {
   record.sessions = [];
 }
 
-async function adminAction(request, env, user, id, block) {
+async function adminAction(request, env, user, id, kind) {
+  const block = kind === '/block';
   if (env.ADMIN_RATE_LIMITER?.limit) {
     const {success} = await env.ADMIN_RATE_LIMITER.limit({key: 'users:' + user.sub});
     if (!success) return json({error: 'rate_limited'}, 429, {'retry-after': '60'});
   }
   const record = await env.ACCOUNTS.get('user:' + id, 'json');
   if (!record) return fail('not_found', 404);
+  if (kind === '/teacher') {
+    if (request.method !== 'POST') return fail('method_not_allowed', 405);
+    const body = await readJson(request, 256);
+    if (typeof body.verified !== 'boolean') return fail('invalid_request', 400);
+    if (body.verified) record.teacher = Date.now(); else delete record.teacher;
+    await save(env, record);
+    return json({ok: true, teacher: Boolean(record.teacher)});
+  }
   if (record.sub === user.sub || isAdmin(env, record)) return fail('protected_user', 400);
   if (block && request.method === 'POST') {
     const body = await readJson(request, 256);
@@ -116,7 +133,7 @@ async function adminAction(request, env, user, id, block) {
 
 export async function handleUsers(request, env) {
   const path = new URL(request.url).pathname;
-  const action = path.match(/^\/api\/admin\/users\/([\w-]{1,64})(\/block)?$/);
+  const action = path.match(/^\/api\/admin\/users\/([\w-]{1,64})(\/block|\/teacher)?$/);
   if (path !== '/api/profile' && path !== '/api/admin/users' && !action) return null;
   if (!env.ACCOUNTS?.get) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);
@@ -139,7 +156,7 @@ export async function handleUsers(request, env) {
       return fail('method_not_allowed', 405);
     }
     if (!isAdmin(env, user)) return fail('forbidden', 403);
-    if (action) return await adminAction(request, env, user, action[1], Boolean(action[2]));
+    if (action) return await adminAction(request, env, user, action[1], action[2] || '');
     if (request.method !== 'GET') return fail('method_not_allowed', 405);
     const users = [];
     let cursor;
@@ -149,7 +166,7 @@ export async function handleUsers(request, env) {
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && users.length < MAX_LIST);
     users.sort((a, b) => (b.c || 0) - (a.c || 0));
-    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
+    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), teacher: Boolean(m.t), admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
       region: m.re || null, goal: m.go || null, source: m.s || null})), total: users.length});
   } catch (error) {
     return fail(error.status ? error.message : 'unavailable', error.status || 503);
