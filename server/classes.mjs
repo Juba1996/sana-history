@@ -5,17 +5,20 @@
      teacher:<sub>         [CODE, ...]
      member:<CODE>:<id>    {id, name, token (SHA-256 hex), joined, results: [...], homework: {<hw id>: {first, t, score, total, wrong, lessons}}}
      hw:<CODE>             [{id, lessons, questions, due, created}, ...] — homework set by the teacher, newest last
+     daybattle:<CODE>      [{id, questions: [{id, order}], due, created}, ...] — «Күн сайысы» battles, newest last;
+                           a student's answers are scored here (battle-core.js) and kept in member.battles[<id>]
    A student can only write to their own record, so concurrent submissions never overwrite each other. */
 import {json, fail, enabled, sameOrigin, hex, readJson, currentUser} from './accounts.mjs';
 import {lessonIds} from './course-ids.mjs';
 import '../coin-rules.js';
+import '../battle-core.js';
 
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 const ID = /^[a-f0-9]{16}$/;
 const TOKEN = /^[a-f0-9]{64}$/;
 const ERAS = new Set(['ancient', 'medieval', 'khanate', 'colonial', 'soviet', 'independent']);
-const MAX_CLASSES = 20, MAX_MEMBERS = 80, MAX_RESULTS = 40, MAX_HOMEWORK = 30;
+const MAX_CLASSES = 20, MAX_MEMBERS = 80, MAX_RESULTS = 40, MAX_HOMEWORK = 30, MAX_BATTLES = 30, BATTLE_SIZES = [5, 10, 15];
 const QUESTION = /^(ancient|medieval|khanate|colonial|soviet|independent)-\d{1,3}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LESSONS = new Set(lessonIds);
@@ -63,6 +66,18 @@ export function cleanHomeworkResult(r, hw) {
 }
 const homeworkOf = async (env, code) => await env.ACCOUNTS.get('hw:' + code, 'json') || [];
 
+/* «Күн сайысы»: 5, 10 or 15 distinct UNT questions, each with an order of its four options; due today or tomorrow */
+export function cleanDayBattle(body, now = Date.now()) {
+  const {questions, due} = body || {};
+  if (!Array.isArray(questions) || !BATTLE_SIZES.includes(questions.length)) return null;
+  const ok = q => q && typeof q === 'object' && typeof q.id === 'string' && QUESTION.test(q.id) && Array.isArray(q.order) && q.order.length === 4
+    && [...q.order].sort().join() === '0,1,2,3' && q.order.every(Number.isInteger);
+  if (!questions.every(ok) || !unique(questions.map(q => q.id))) return null;
+  if (due !== dayKey(now) && due !== dayKey(now + 86400e3)) return null;
+  return {id: hex(crypto.getRandomValues(new Uint8Array(8))), questions: questions.map(q => ({id: q.id, order: [...q.order]})), due, created: now};
+}
+const battlesOf = async (env, code) => await env.ACCOUNTS.get('daybattle:' + code, 'json') || [];
+
 async function listMembers(env, code) {
   const keys = [];
   let cursor;
@@ -74,7 +89,7 @@ async function listMembers(env, code) {
   const records = await Promise.all(keys.map(k => env.ACCOUNTS.get(k, 'json')));
   return records.filter(Boolean);
 }
-const publicMember = m => ({id: m.id, name: m.name, joined: m.joined, results: m.results || [], homework: m.homework || {}});
+const publicMember = m => ({id: m.id, name: m.name, joined: m.joined, results: m.results || [], homework: m.homework || {}, battles: m.battles || {}});
 
 export async function handleClasses(request, env) {
   const url = new URL(request.url);
@@ -130,14 +145,31 @@ export async function handleClasses(request, env) {
       return json({class: {code, name: cls.name, teacher: cls.ownerName}, studentId: id, token}, 201);
     }
     const studentHomework = action === 'homework' && parts[5] === 'result' && request.method === 'POST';
-    if ((action === 'result' || action === 'leave' || action === 'me' || studentHomework) && request.method === 'POST') {
+    const studentBattle = action === 'daybattle' && ID.test(parts[4] || '') && (parts[5] === 'answers' || parts[5] === 'table') && request.method === 'POST';
+    if ((action === 'result' || action === 'leave' || action === 'me' || studentHomework || studentBattle) && request.method === 'POST') {
       const body = await readJson(request, 8192);
       if (!ID.test(body.studentId || '') || !TOKEN.test(body.token || '')) return fail('invalid_request', 400);
       const key = `member:${code}:${body.studentId}`;
       const member = await env.ACCOUNTS.get(key, 'json');
       if (!member || member.token !== await sha(body.token)) return fail('not_member', 403);
       if (action === 'me') return json({class: {code, name: cls.name, teacher: cls.ownerName}, name: member.name, results: (member.results || []).length,
-        homework: await homeworkOf(env, code), mine: member.homework || {}});
+        homework: await homeworkOf(env, code), mine: member.homework || {}, daybattles: await battlesOf(env, code), battles: member.battles || {}});
+      if (studentBattle) {
+        const battle = (await battlesOf(env, code)).find(b => b.id === parts[4]);
+        if (!battle) return fail('not_found', 404);
+        if (parts[5] === 'table') {
+          const rows = (await listMembers(env, code)).filter(m => m.battles?.[battle.id])
+            .map(m => ({name: m.name, score: m.battles[battle.id].score, total: m.battles[battle.id].total, sec: m.battles[battle.id].sec, me: m.id === member.id}));
+          return json({rows: globalThis.SANA_BATTLE_CORE.rank(rows)});
+        }
+        if (member.battles?.[battle.id]) return fail('already_played', 409);
+        if (battle.due < dayKey(Date.now())) return fail('too_late', 410);
+        const scored = globalThis.SANA_BATTLE_CORE.score(battle.questions, body.answers);
+        if (!scored) return fail('invalid_request', 400);
+        member.battles = {...(member.battles || {}), [battle.id]: {...scored, t: Date.now()}};
+        await env.ACCOUNTS.put(key, JSON.stringify(member));
+        return json({result: scored});
+      }
       if (studentHomework) {
         const hw = (await homeworkOf(env, code)).find(h => h.id === parts[4]);
         if (!hw) return fail('not_found', 404);
@@ -163,7 +195,20 @@ export async function handleClasses(request, env) {
     if (!action && request.method === 'GET') {
       const members = await listMembers(env, code);
       return json({class: {code, name: cls.name, created: cls.created}, students: members.map(publicMember).sort((a, b) => a.name.localeCompare(b.name)),
-        homework: (await homeworkOf(env, code)).slice().reverse()});
+        homework: (await homeworkOf(env, code)).slice().reverse(), daybattles: (await battlesOf(env, code)).slice().reverse()});
+    }
+    if (action === 'daybattle' && !parts[4] && request.method === 'POST') {
+      const battle = cleanDayBattle(await readJson(request, 4096));
+      if (!battle) return fail('invalid_request', 400);
+      const list = await battlesOf(env, code);
+      if (list.length >= MAX_BATTLES) return fail('too_many_battles', 409);
+      await env.ACCOUNTS.put('daybattle:' + code, JSON.stringify([...list, battle]));
+      return json({daybattle: battle}, 201);
+    }
+    if (action === 'daybattle' && ID.test(parts[4] || '') && !parts[5] && request.method === 'DELETE') {
+      const list = await battlesOf(env, code);
+      await env.ACCOUNTS.put('daybattle:' + code, JSON.stringify(list.filter(b => b.id !== parts[4])));
+      return json({ok: true});
     }
     if (action === 'homework' && !parts[4] && request.method === 'POST') {
       const body = await readJson(request, 4096);
@@ -188,6 +233,7 @@ export async function handleClasses(request, env) {
       await Promise.all(members.map(m => env.ACCOUNTS.delete(`member:${code}:${m.id}`)));
       await env.ACCOUNTS.delete('class:' + code);
       await env.ACCOUNTS.delete('hw:' + code);
+      await env.ACCOUNTS.delete('daybattle:' + code);
       const codes = await env.ACCOUNTS.get('teacher:' + user.sub, 'json') || [];
       await env.ACCOUNTS.put('teacher:' + user.sub, JSON.stringify(codes.filter(c => c !== code)));
       return json({ok: true});

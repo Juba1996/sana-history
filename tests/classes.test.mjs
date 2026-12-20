@@ -146,3 +146,78 @@ test('deleting homework or the class removes it', async () => {
   assert.equal((await handleClasses(req(`/api/class/${code}`, 'DELETE', undefined, {cookie}), e)).status, 200);
   assert.equal(e.ACCOUNTS.map.has('hw:' + code), false);
 });
+
+/* «Күн сайысы»: the daily class battle */
+const battleQs = (n, era = 'soviet') => Array.from({length: n}, (_, i) => ({id: `${era}-${i + 1}`, order: [(i % 4), ...[0, 1, 2, 3].filter(k => k !== i % 4)]}));
+const rightOf = q => q.order.indexOf(0);
+const setBattle = (e, code, cookie, body) => handleClasses(req(`/api/class/${code}/daybattle`, 'POST', body, {cookie}), e);
+const play = (e, code, id, body) => handleClasses(req(`/api/class/${code}/daybattle/${id}/answers`, 'POST', body), e);
+const table = (e, code, id, body) => handleClasses(req(`/api/class/${code}/daybattle/${id}/table`, 'POST', body), e);
+
+test('a teacher starts a daily battle; it is validated', async () => {
+  const e = env();
+  const {cookie, code, studentId, token} = await classWithStudent(e);
+  const good = {questions: battleQs(10), due: day(0)};
+  const r = await setBattle(e, code, cookie, good);
+  assert.equal(r.status, 201);
+  const {daybattle} = await r.json();
+  assert.match(daybattle.id, /^[a-f0-9]{16}$/);
+  assert.deepEqual([daybattle.questions, daybattle.due], [good.questions, good.due]);
+  assert.equal((await setBattle(e, code, cookie, {...good, due: day(1)})).status, 201, 'tomorrow is fine');
+  for (const bad of [{questions: battleQs(4)}, {questions: battleQs(11)}, {questions: [...battleQs(9), battleQs(1)[0]]},
+    {questions: battleQs(10).map((q, i) => i ? q : {...q, id: 'mars-1'})}, {questions: battleQs(10).map((q, i) => i ? q : {...q, order: [0, 0, 1, 2]})},
+    {questions: battleQs(10).map((q, i) => i ? q : {...q, order: [0, 1, 2]})}, {due: day(-1)}, {due: day(2)}])
+    assert.equal((await setBattle(e, code, cookie, {...good, ...bad})).status, 400, JSON.stringify(bad));
+  assert.equal((await setBattle(e, code, undefined, good)).status, 401);
+  assert.equal((await setBattle(e, code, await session(e, 't-2', 'Basqa'), good)).status, 404);
+  const view = await (await handleClasses(req(`/api/class/${code}`, 'GET', undefined, {cookie}), e)).json();
+  assert.equal(view.daybattles.length, 2);
+  assert.equal(view.daybattles[1].id, daybattle.id, 'newest first');
+  const me = await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json();
+  assert.equal(me.daybattles.length, 2);
+  assert.deepEqual(me.battles, {});
+  for (let i = 2; i < 30; i++) assert.equal((await setBattle(e, code, cookie, good)).status, 201);
+  assert.equal((await setBattle(e, code, cookie, good)).status, 409);
+});
+
+test('a student plays a daily battle once; the server scores it; the class sees the table', async () => {
+  const e = env();
+  const {cookie, code, studentId, token} = await classWithStudent(e);
+  const second = await (await handleClasses(req(`/api/class/${code}/join`, 'POST', {name: 'Әли'}), e)).json();
+  const qs5 = battleQs(5);
+  const {daybattle} = await (await setBattle(e, code, cookie, {questions: qs5, due: day(0)})).json();
+  const answers = qs5.map((q, i) => ({choice: i < 3 ? rightOf(q) : (rightOf(q) + 1) % 4, sec: 5}));
+  assert.equal((await play(e, code, daybattle.id, {studentId, token: 'f'.repeat(64), answers})).status, 403);
+  assert.equal((await play(e, code, 'a'.repeat(16), {studentId, token, answers})).status, 404);
+  assert.equal((await play(e, code, daybattle.id, {studentId, token, answers: answers.slice(1)})).status, 400);
+  assert.equal((await play(e, code, daybattle.id, {studentId, token, answers, score: 5})).status, 200);
+  const stored = (await (await handleClasses(req(`/api/class/${code}/me`, 'POST', {studentId, token}), e)).json()).battles[daybattle.id];
+  assert.deepEqual([stored.score, stored.total, stored.sec, stored.wrong], [3, 5, 25, ['soviet-4', 'soviet-5']], 'a claimed score is ignored');
+  assert.equal((await play(e, code, daybattle.id, {studentId, token, answers})).status, 409, 'only once');
+  const all = qs5.map(q => ({choice: rightOf(q), sec: 8}));
+  assert.equal((await play(e, code, daybattle.id, {studentId: second.studentId, token: second.token, answers: all})).status, 200);
+  const t = await (await table(e, code, daybattle.id, {studentId, token})).json();
+  assert.deepEqual(t.rows.map(r => [r.name, r.score, r.place, r.me]), [['Әли', 5, 1, false], ['Дана', 3, 2, true]]);
+  assert.equal('id' in t.rows[0] || 'token' in t.rows[0], false, 'no ids or tokens in the table');
+  assert.equal((await table(e, code, daybattle.id, {studentId, token: 'f'.repeat(64)})).status, 403);
+  const view = await (await handleClasses(req(`/api/class/${code}`, 'GET', undefined, {cookie}), e)).json();
+  assert.equal(view.students.find(s => s.name === 'Әли').battles[daybattle.id].score, 5);
+});
+
+test('a battle past its day cannot be played, but its table can be seen; deleting removes it', async () => {
+  const e = env();
+  const {cookie, code, studentId, token} = await classWithStudent(e);
+  const {daybattle} = await (await setBattle(e, code, cookie, {questions: battleQs(5), due: day(0)})).json();
+  const list = JSON.parse(e.ACCOUNTS.map.get('daybattle:' + code));
+  list[0].due = day(-1);
+  e.ACCOUNTS.map.set('daybattle:' + code, JSON.stringify(list));
+  const answers = battleQs(5).map(() => ({choice: 0, sec: 3}));
+  assert.equal((await play(e, code, daybattle.id, {studentId, token, answers})).status, 410);
+  assert.equal((await table(e, code, daybattle.id, {studentId, token})).status, 200);
+  assert.equal((await handleClasses(req(`/api/class/${code}/daybattle/${daybattle.id}`, 'DELETE', undefined, {cookie: await session(e, 't-2', 'B')}), e)).status, 404);
+  assert.equal((await handleClasses(req(`/api/class/${code}/daybattle/${daybattle.id}`, 'DELETE', undefined, {cookie}), e)).status, 200);
+  assert.equal((await play(e, code, daybattle.id, {studentId, token, answers})).status, 404);
+  await setBattle(e, code, cookie, {questions: battleQs(5), due: day(0)});
+  assert.equal((await handleClasses(req(`/api/class/${code}`, 'DELETE', undefined, {cookie}), e)).status, 200);
+  assert.equal(e.ACCOUNTS.map.has('daybattle:' + code), false);
+});
