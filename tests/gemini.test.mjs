@@ -4,9 +4,20 @@ import { createGeminiHandler } from '../server/gemini.mjs';
 
 const ORIGIN='https://sana-history.example';
 const people={abai:{id:'abai',name:'Абай',role:'Ақын',period:'1845–1904',bio:'Абай білім мен еңбекті қадірлеген.',voiceFacts:'Оқу диалогі үшін берілген сайт материалы.',source:{url:'https://example.org/abai',label:'Site reference'}}};
-const env={GEMINI_API_KEY:'test-secret-never-in-body',AI_RATE_LIMITER:{limit:async()=>({success:true})}};
+class MemoryKV { map=new Map(); async get(k,type){const v=this.map.get(k);return v===undefined?null:type==='json'?JSON.parse(v):v;} async put(k,v){this.map.set(k,v);} async delete(k){this.map.delete(k);} }
+const SID='c'.repeat(64), FREE='d'.repeat(64);
+/* the site's key answers SANA Плюс members only (server/users.mjs plusUntil) */
+function accounts(plus=Date.now()+30*864e5){
+  const kv=new MemoryKV();
+  kv.map.set('session:'+SID,JSON.stringify({sub:'plus-1',name:'Плюс',email:'plus@example.com'}));
+  kv.map.set('user:plus-1',JSON.stringify({sub:'plus-1',name:'Плюс',email:'plus@example.com',plus}));
+  kv.map.set('session:'+FREE,JSON.stringify({sub:'free-1',name:'Тегін',email:'free@example.com'}));
+  kv.map.set('user:free-1',JSON.stringify({sub:'free-1',name:'Тегін',email:'free@example.com'}));
+  return kv;
+}
+const env={GEMINI_API_KEY:'test-secret-never-in-body',AI_RATE_LIMITER:{limit:async()=>({success:true})},ACCOUNTS:accounts()};
 const valid={personId:'abai',question:'Расскажи о себе.',language:'ru',history:[]};
-const post=(body=valid,headers={},signal)=>new Request(ORIGIN+'/api/ai/interview',{method:'POST',headers:{Origin:ORIGIN,'Content-Type':'application/json',...headers},body:typeof body==='string'?body:JSON.stringify(body),signal});
+const post=(body=valid,headers={},signal)=>new Request(ORIGIN+'/api/ai/interview',{method:'POST',headers:{Origin:ORIGIN,'Content-Type':'application/json',cookie:'sana_session='+SID,...headers},body:typeof body==='string'?body:JSON.stringify(body),signal});
 const mockResponse=(answer='Это учебная реконструкция ответа.')=>Response.json({status:'completed',steps:[{type:'thought',content:[{type:'text',text:'This must never be returned.'}]},{type:'model_output',content:[{type:'text',text:answer}]}]});
 
 test('status reports unavailable without key or limiter and never reveals the key',async()=>{
@@ -87,11 +98,11 @@ test('missing configuration and failing rate-limit binding fail closed',async()=
   assert.equal(calls,0);
 });
 
-test('rate limit identity comes from Cloudflare header, not submitted JSON',async()=>{
+test('rate limit identity is the signed-in account, not submitted JSON',async()=>{
   let key;const handle=createGeminiHandler({people,fetchImpl:async()=>mockResponse()});
   const settings={...env,AI_RATE_LIMITER:{limit:async input=>{key=input.key;return{success:true};}}};
   const res=await handle(post({...valid,ip:'attacker-selected'},{'CF-Connecting-IP':'192.0.2.5'}),settings);
-  assert.equal(res.status,200);assert.equal(key,'interview:192.0.2.5');
+  assert.equal(res.status,200);assert.equal(key,'interview:plus-1','the limit follows the account, not the address');
 });
 
 test('upstream errors are sanitized',async()=>{
@@ -138,4 +149,25 @@ test('unsupported paths pass through and provider model is configurable',async()
   let body;const handle=createGeminiHandler({people,fetchImpl:async(url,options)=>{body=JSON.parse(options.body);return mockResponse();}});
   assert.equal(await handle(new Request(ORIGIN+'/api/comics'),env),null);
   await handle(post(),{...env,GEMINI_MODEL:'gemini-3.1-flash-lite'});assert.equal(body.model,'gemini-3.1-flash-lite');
+});
+
+test('the site key answers SANA Плюс members only, 30 answers a Kazakhstan day',async()=>{
+  let calls=0;const handle=createGeminiHandler({people,fetchImpl:async()=>{calls++;return mockResponse();}});
+  const e={...env,ACCOUNTS:accounts()};
+  const status=async cookie=>(await handle(new Request(ORIGIN+'/api/ai/status',{headers:cookie?{cookie}:{}}),e)).json();
+  assert.deepEqual(await status(),{configured:true,provider:'gemini',model:'gemini-3.8-flash',plus:false,left:0});
+  assert.deepEqual((await status('sana_session='+FREE)).plus,false);
+  assert.deepEqual([(await status('sana_session='+SID)).plus,(await status('sana_session='+SID)).left],[true,30]);
+  const signedOut=await handle(post(valid,{cookie:''}),e);
+  assert.deepEqual([signedOut.status,(await signedOut.json()).error],[401,'signed_out']);
+  const free=await handle(post(valid,{cookie:'sana_session='+FREE}),e);
+  assert.deepEqual([free.status,(await free.json()).error],[403,'plus_required']);
+  const expired={...e,ACCOUNTS:accounts(Date.now()-1000)};
+  assert.equal((await handle(post(),expired)).status,403);
+  assert.equal(calls,0,'refused before the provider');
+  for(let i=0;i<30;i++) assert.equal((await handle(post(),e)).status,200);
+  const over=await handle(post(),e);
+  assert.deepEqual([over.status,(await over.json()).error],[429,'daily_limit']);
+  assert.equal(calls,30);
+  assert.equal((await status('sana_session='+SID)).left,0);
 });

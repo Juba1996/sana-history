@@ -1,4 +1,18 @@
 import { historicalPeople } from './history-data.mjs';
+import { currentUser } from './accounts.mjs';
+import { plusUntil } from './users.mjs';
+
+/* The site's own key answers SANA Плюс members only (server/users.mjs), DAILY answers a Kazakhstan day each.
+   A visitor with their own key talks to Gemini from the browser and never comes here. */
+const DAILY = 30;
+const kzDay = now => new Date(now + 5 * 3600e3).toISOString().slice(0, 10);
+const countKey = (sub, now = Date.now()) => `aiq:${sub}:${kzDay(now)}`;
+async function plusMember(request, env) {
+  if (!env.ACCOUNTS?.get) return { user: null, plus: false };
+  const user = await currentUser(request, env).catch(() => null);
+  return { user, plus: user ? await plusUntil(env, user.sub) > 0 : false };
+}
+const usedToday = async (env, sub) => Number(await env.ACCOUNTS.get(countKey(sub))) || 0;
 
 // Official REST interface and stable model verified 2026-12-02:
 // https://aistudio.google.com/docs/text-generation
@@ -83,7 +97,9 @@ export function createGeminiHandler({ people = historicalPeople, fetchImpl = (..
     if (!['/api/ai/status', '/api/ai/interview'].includes(url.pathname)) return null;
     if (url.pathname === '/api/ai/status') {
       if (request.method !== 'GET') return fail('method_not_allowed', 405, { Allow: 'GET' });
-      return json({ configured: configured(env), provider: 'gemini', model: modelName(env) });
+      const { user, plus } = await plusMember(request, env).catch(() => ({ plus: false }));
+      const left = plus ? Math.max(0, DAILY - await usedToday(env, user.sub).catch(() => 0)) : 0;
+      return json({ configured: configured(env), provider: 'gemini', model: modelName(env), plus, left });
     }
     if (request.method !== 'POST') return fail('method_not_allowed', 405, { Allow: 'POST' });
     if (request.headers.get('Origin') !== url.origin || request.headers.get('Sec-Fetch-Site') === 'cross-site') return fail('origin_not_allowed', 403);
@@ -98,9 +114,17 @@ export function createGeminiHandler({ people = historicalPeople, fetchImpl = (..
     if (body.history !== undefined && (!Array.isArray(body.history) || body.history.length > 4)) return fail('invalid_history', 400);
     const history = body.history || [];
     if (history.some(turn => !turn || typeof turn.question !== 'string' || turn.question.length > 400 || typeof turn.answer !== 'string' || turn.answer.length > 1600)) return fail('invalid_history', 400);
+    let member, used;
     try {
-      // Cloudflare supplies CF-Connecting-IP; do not accept a client-selected identity in JSON.
-      const limit = await env.AI_RATE_LIMITER.limit({ key: 'interview:' + (request.headers.get('CF-Connecting-IP') || 'local') });
+      member = await plusMember(request, env);
+      if (!member.user) return fail('signed_out', 401);
+      if (!member.plus) return fail('plus_required', 403);
+      used = await usedToday(env, member.user.sub);
+    } catch { return fail('temporarily_unavailable', 503); }
+    if (used >= DAILY) return fail('daily_limit', 429);
+    try {
+      // the identity is the signed-in account, never a value from the JSON body
+      const limit = await env.AI_RATE_LIMITER.limit({ key: 'interview:' + member.user.sub });
       if (!limit.success) return fail('rate_limited', 429, { 'Retry-After': '60' });
     } catch { return fail('temporarily_unavailable', 503); }
     const person = people[body.personId];
@@ -134,6 +158,7 @@ export function createGeminiHandler({ people = historicalPeople, fetchImpl = (..
       if (data.status !== 'completed') return fail(data.status === 'incomplete' ? 'incomplete_answer' : 'provider_unavailable', 502);
       const answer = responseText(data);
       if (answer.length < 2 || answer.length > 5000) return fail('empty_answer', 502);
+      await env.ACCOUNTS.put(countKey(member.user.sub), String(used + 1), { expirationTtl: 2 * 86400 }).catch(() => {});
       return json({ answer, provider:'gemini', model:modelName(env), sources:approvedSources(person), reconstruction:true });
     } catch {
       return fail(upstreamController.signal.aborted ? 'request_timeout' : 'provider_unavailable', upstreamController.signal.aborted ? 504 : 502);

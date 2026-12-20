@@ -8,6 +8,7 @@
  * POST /api/admin/users/<id>/block {blocked}            block or unblock: a blocked user's sessions end and sign-in is refused
  * DELETE /api/admin/users/<id>                          delete the record, saved progress and sessions (they may register again)
  * POST /api/admin/users/<id>/teacher {verified}        mark a checked teacher (the AI helpers, server/teacher-ai.mjs); an admin may mark themselves
+ * POST /api/admin/users/<id>/plus {months: 0|1|3|12}  SANA Плюс paid by hand: adds calendar months after the current end (0 switches it off)
  *
  * ADMIN_EMAILS is a comma-separated list kept as a Cloudflare secret, never in the repository.
  * Answers are choices from fixed lists: no free text is stored.
@@ -57,6 +58,7 @@ function meta(record) {
   const m = {n: record.name.slice(0, 60), e: record.email.slice(0, 100), c: record.created, l: record.lastSeen};
   if (record.blocked) m.b = 1;
   if (record.teacher) m.t = 1;
+  if (record.plus) m.p = record.plus;
   if (record.profile) Object.assign(m, {r: record.profile.role, g: record.profile.grade, re: record.profile.region, go: record.profile.goal, s: record.profile.source});
   return m;
 }
@@ -69,6 +71,14 @@ export async function isTeacher(env, sub) {
   const record = await env.ACCOUNTS.get('user:' + sub, 'json');
   return Boolean(record?.teacher && !record.blocked);
 }
+
+/** The end of the user's SANA Плюс (ms), or 0: none, ended, or the user is blocked. */
+export async function plusUntil(env, sub, now = Date.now()) {
+  const record = await env.ACCOUNTS.get('user:' + sub, 'json');
+  return activePlus(record, now);
+}
+export const activePlus = (record, now = Date.now()) => record && !record.blocked && record.plus > now ? record.plus : 0;
+const PLUS_MONTHS = [0, 1, 3, 12];
 
 /** Records a signed-in user (on sign-in and, at most twice a day, on later visits). Returns the stored record. */
 export async function touchUser(env, session, now = Date.now()) {
@@ -115,6 +125,19 @@ async function adminAction(request, env, user, id, kind) {
     await save(env, record);
     return json({ok: true, teacher: Boolean(record.teacher)});
   }
+  if (kind === '/plus') {
+    if (request.method !== 'POST') return fail('method_not_allowed', 405);
+    const {months} = await readJson(request, 256);
+    if (!PLUS_MONTHS.includes(months)) return fail('invalid_request', 400);
+    if (!months) delete record.plus;
+    else {
+      const end = new Date(Math.max(Date.now(), record.plus || 0));
+      end.setUTCMonth(end.getUTCMonth() + months);
+      record.plus = end.getTime();
+    }
+    await save(env, record);
+    return json({ok: true, plus: activePlus(record)});
+  }
   if (record.sub === user.sub || isAdmin(env, record)) return fail('protected_user', 400);
   if (block && request.method === 'POST') {
     const body = await readJson(request, 256);
@@ -133,7 +156,7 @@ async function adminAction(request, env, user, id, kind) {
 
 export async function handleUsers(request, env) {
   const path = new URL(request.url).pathname;
-  const action = path.match(/^\/api\/admin\/users\/([\w-]{1,64})(\/block|\/teacher)?$/);
+  const action = path.match(/^\/api\/admin\/users\/([\w-]{1,64})(\/block|\/teacher|\/plus)?$/);
   if (path !== '/api/profile' && path !== '/api/admin/users' && !action) return null;
   if (!env.ACCOUNTS?.get) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);
@@ -166,7 +189,7 @@ export async function handleUsers(request, env) {
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && users.length < MAX_LIST);
     users.sort((a, b) => (b.c || 0) - (a.c || 0));
-    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), teacher: Boolean(m.t), admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
+    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), teacher: Boolean(m.t), plus: !m.b && m.p > Date.now() ? m.p : 0, admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
       region: m.re || null, goal: m.go || null, source: m.s || null})), total: users.length});
   } catch (error) {
     return fail(error.status ? error.message : 'unavailable', error.status || 503);

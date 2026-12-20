@@ -3,6 +3,7 @@ import { handleGemini } from './gemini.mjs';
 import { handleAccounts } from './accounts.mjs';
 import { handleClasses } from './classes.mjs';
 import { handleUsers } from './users.mjs';
+import { handlePlus } from './plus.mjs';
 import { handleCoins } from './coins.mjs';
 import { handleTeacherAi } from './teacher-ai.mjs';
 
@@ -28,6 +29,10 @@ export default {
       }
       if (url.pathname === '/api/profile' || url.pathname === '/api/admin/users' || url.pathname.startsWith('/api/admin/users/')) {
         const response = await handleUsers(request,env);
+        if (response) return response;
+      }
+      if (url.pathname === '/api/plus' || url.pathname === '/api/admin/plus-text') {
+        const response = await handlePlus(request,env);
         if (response) return response;
       }
       if (url.pathname === '/api/class' || url.pathname.startsWith('/api/class/')) {
