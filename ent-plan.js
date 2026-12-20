@@ -164,7 +164,7 @@
     const acc = C.accuracy(mine, answers(plan, today));
     return `<section class="ep-box ep-progress"><h2>${pick('Прогресс', 'Прогресс', 'Progress')}</h2>
       ${mine.length ? `<h3>${pick('Сынақ тесттер', 'Пробные тесты', 'Mock tests')}</h3><div class="ent-chart ep-chart" role="img" aria-label="${esc(pick('Сынақ тесттердің нәтижелері', 'Результаты пробных тестов', 'Mock test scores'))}">
-        ${mine.map(r => `<span title="${r.score}/${r.total}"><i style="height:${Math.max(4, Math.round(r.score / r.total * 100))}%"></i><b>${r.score}</b><small>${esc(H.dayText(dayKey(r.t), lang()))}</small></span>`).join('')}</div>` : ''}
+        ${mine.map(r => `<span title="${r.score}/${r.total}"><i style="height:${Math.max(4, Math.round(r.score / r.total * 100))}%"></i><b>${r.score}</b><small>${dayKey(r.t).slice(8)}.${dayKey(r.t).slice(5, 7)}</small></span>`).join('')}</div>` : ''}
       <h3>${pick('Кезеңдер', 'Периоды', 'Periods')}</h3><div class="ep-eras">${C.ERAS.map(era => {
         const {ok, n} = acc[era], pct = n ? Math.round(ok / n * 100) : null;
         return `<div class="ep-era-row"><span>${eraName(era)}</span><span class="ent-bar">${pct === null ? '' : `<i class="ep-${C.level(ok / n)}" style="width:${Math.max(3, pct)}%"></i>`}</span><b>${pct === null ? `<small class="ep-none">${pick('әлі жоқ', 'пока нет', 'none yet')}</small>` : pct + '%'}</b></div>`;
