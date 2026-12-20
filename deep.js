@@ -73,7 +73,7 @@
     }
     const m = mode();
     el.innerHTML = toggle(m) + (m === 'deep' ? `<div class="deep-body" aria-busy="true"><p class="deep-loading">…</p></div>` : '');
-    el.querySelectorAll('.deep-toggle button').forEach(b => b.onclick = () => { setMode(b.dataset.mode); mount(id); });
+    el.querySelectorAll('.deep-toggle button').forEach(b => b.onclick = () => { setMode(b.dataset.mode); mount(id); dispatchEvent(new CustomEvent('sana:deepmode', {detail: {mode: b.dataset.mode}})); });
     if (m === 'light') { reading()?.removeAttribute('hidden'); return; }
     reading()?.setAttribute('hidden', '');
     let entry;

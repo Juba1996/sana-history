@@ -365,7 +365,7 @@
     setTimeout(()=>{const note=document.querySelector('.completion-note');if(note)note.textContent=tr('Сыйлығың: 10 Сана-коин және 10 тәжірибе ұпайы.','Награда: 10 Сана-коинов и 10 очков опыта.','Reward: 10 Sana-coins and 10 experience points.');},0);
     return true;
   }
-  function lesson(c,l){
+  function lesson(c,l,stage){
     l=window.SANA_I18N?.lesson(l)||l;
     const {track,unit,index}=course.lessonLocation.get(l.id);
     const sourceList=course.sourcesFor(l);
@@ -377,8 +377,8 @@
     el('main').innerHTML=`<div class="inner shell lesson-page">${crumbs([[c.name,sectionUrl],[l.title]])}
       <div class="lesson-layout"><div><article class="reading">${banner}<div class="reading-content">
         <div class="eyebrow">${ic('book')}${esc(c.name)} · ${esc(l.period)}</div><h1>${esc(l.title)}</h1>
-        <p class="lead">${esc(l.summary)}</p><div class="read-meta">${ic('time')} Шамамен ${Math.max(3,Math.ceil(wordCount/110)+2)} минут <span>·</span> 2 тапсырма</div>
-        <div id="deep-slot" data-lesson="${esc(l.id)}" data-i18n-skip></div><div class="prose" id="reading-text">${l.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+        <p class="lead">${esc(l.summary)}</p><div class="read-meta">${ic('time')} Шамамен ${Math.max(3,Math.ceil(wordCount/110)+2)} минут <span>·</span> 2 тапсырма</div><div id="formats-slot" data-i18n-skip></div>
+        <div id="deep-slot" data-lesson="${esc(l.id)}" data-i18n-skip></div><div class="prose" id="reading-text">${l.paragraphs.map(p=>`<p>${esc(p)}</p>`).join('')}</div><div id="formats-view" data-i18n-skip></div>
         ${window.TARIH_DISCOVERY.continuation(l.id,context())}<div class="source-list">${sourceList.map(source=>`<a class="source" href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${ic('external')}${esc(source.label)}</a>`).join('')}</div>
       </div></article>
       ${l.id==='silk-road'?silkRoadRoute():''}${l.id==='aral-from-space'?window.TARIH_DISCOVERY.aralFigures(context()):''}${['dombra','dina','kobyz-sybyzgy','zhetigen'].includes(l.id)?window.TARIH_DISCOVERY.soundPanel(context()):''}
@@ -402,6 +402,7 @@
       const tabs=el('wardrobe-tabs');parts.forEach(([name,desc],i)=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{[...tabs.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));el('garment').textContent=desc;};tabs.append(b);if(i===0)b.click();});
     }
     journey.lessonQuiz(el('quiz'),l,c,context(),award,materials[meta[c.id][2]]);window.SANA_LESSON_REVIEW?.attach(el('quiz'),[['main',l],[l.activity?'activity':'practice',l.activity||l.practice]].map(([which,q])=>({which,q,lesson:l})));
+    return window.SANA_FORMATS?.mount({lesson:l,image:c.id==='people'&&l.id==='abylai'?img('hero'):artFor(c,l),stage}); // book, fact cards, topic game
   }
   const stops=[
     ['Чанъань','Керуен жолының шығысындағы астана','Чанъань Хань және Таң әулеттерінің астанасы болған. Жібек секілді бағалы тауар бірнеше саудагердің қолынан өтіп, алыс аймақтарға жеткен.'],
@@ -463,7 +464,7 @@
     else if(view==='maps'){header('maps');dispose=window.TARIH_MAP_LIBRARY.render(context(),id);title='Тарихи карталар';}
     else if(view==='about'){header('about');window.TARIH_PRACTICE.about(context());title='Жоба және дереккөздер';}
     else if(view==='section'&&c){header(c.id==='people'?'people':'library');library(c,stage);title=c.name;}
-    else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header(c.id==='people'?'people':'path');lesson(c,l);title=l.title;}
+    else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header(c.id==='people'?'people':'path');dispose=lesson(c,l,stage)||(()=>{});title=l.title;}
     else if(view==='collection'){header(view);el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header(['battle','territory','chess','forks'].includes(view)?'games':def.nav||'practice');const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
     else{header(view==='home'&&id==='catalog'?'library':'home');home();}
