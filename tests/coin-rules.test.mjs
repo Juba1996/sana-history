@@ -208,3 +208,7 @@ test('fact cards and the topic game are games; a term from the cards is a mistak
   for (const ref of ['term:nope:2', 'term:saka-issyk:x', 'term:saka-issyk:', 'term:saka-issyk:100'])
     assert.equal(R.earn(w, {reason: 'mistake', ref}, ctx()).error, 'unknown_ref', ref);
 });
+
+test('the class battle pays game coins', () => {
+  for (const ref of ['battle-day', 'battle-live']) assert.equal(R.earn(R.emptyWallet(), {reason: 'game', ref}, {now: T0, lessonIds, unitIds}).ok, true, ref);
+});

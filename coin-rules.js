@@ -4,7 +4,7 @@
 (() => {
   const RULES = Object.freeze({lesson: 10, unit: 30, game: 5, gameDailyMax: 20, dailyCap: 100, streakBonus: 50, streakEvery: 7, welcomeCap: 500, logSize: 20,
     homework: 15, mistake: 3, mistakeDailyMax: 15});
-  const GAMES = Object.freeze(['daily', 'quest', 'legend', 'duel', 'costume', 'ask', 'interview', 'cards', 'topic']);
+  const GAMES = Object.freeze(['daily', 'quest', 'legend', 'duel', 'costume', 'ask', 'interview', 'cards', 'topic', 'battle-day', 'battle-live']);
   const MATERIAL_VALUE = Object.freeze({wood: 1, supplies: 2, linen: 3, leather: 4, iron: 6, yew: 9, steel: 12, silk: 18, livestock: 36});
   const RECIPE_COST = Object.freeze({
     case: {leather: 2, wood: 1}, box: {wood: 2, iron: 1}, tapestry: {silk: 1, linen: 1, yew: 1},
