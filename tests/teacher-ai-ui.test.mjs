@@ -35,7 +35,7 @@ test('the teacher AI page', {skip: !chromium && 'playwright is not installed'}, 
   t.after(async () => { await browser.close(); server.close(); });
 
   async function open(hash, {status = {verified: true, configured: true, balance: 200, week: '2026-12-21', costs: {plan: 20, simple: 10, quiz: 15}},
-    signedIn = true, admin = false, answer = null, viewport = {width: 1280, height: 900}} = {}) {
+    signedIn = true, admin = false, answer = null, viewport = {width: 1280, height: 900}, recent = null, classes = [{code: 'ABCDEF', name: '9 А', created: 1}]} = {}) {
     const page = await browser.newPage({viewport});
     const errors = [], posts = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -53,12 +53,20 @@ test('the teacher AI page', {skip: !chromium && 'playwright is not installed'}, 
     await page.route('**/api/admin/users', r => r.fulfill({json: {users: [
       {id: '222', name: 'Айгүл', email: 'aigul@example.com', created: 1, lastSeen: 2, role: 'teacher', teacher: false, blocked: false, admin: false}], total: 1}}));
     await page.route('**/api/admin/users/222/teacher', r => { posts.push(r.request().postDataJSON()); r.fulfill({json: {ok: true, teacher: true}}); });
-    await page.addInitScript(() => {
+    await page.route('**/api/class**', r => {
+      const q = r.request();
+      if (q.method() === 'GET') return r.fulfill({json: {teacher: {name: 'Мұғалім'}, classes}});
+      posts.push({path: new URL(q.url()).pathname, body: q.postDataJSON()});
+      const body = q.postDataJSON();
+      r.fulfill({status: 201, json: {homework: {id: 'd'.repeat(16), ...body, questions: body.custom.map((_, i) => 't' + (i + 1))}}});
+    });
+    await page.addInitScript(recent => {
       if (sessionStorage.getItem('t')) return;
       sessionStorage.setItem('t', '1');
       localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
       localStorage.setItem('sana-language', 'kk');
-    });
+      if (recent) localStorage.setItem('sana-teacher-ai-v1', JSON.stringify(recent));
+    }, recent);
     await page.goto(base + hash);
     await page.waitForTimeout(1000);
     return {page, errors, posts};
@@ -112,6 +120,60 @@ test('the teacher AI page', {skip: !chromium && 'playwright is not installed'}, 
     const {page, errors} = await open('#teacher-ai', {signedIn: false});
     await page.waitForSelector('.tai-page .tai-note');
     assert.match(await page.locator('.tai-note').innerText(), /Google/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  const day = offset => new Date(Date.now() + 5 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
+  const QUIZ = [{tool: 'quiz', lesson: 'saukele', language: 'kk', at: 1, result: {questions: Array.from({length: 10}, (_, i) =>
+    ({q: `Сәукеле сұрағы ${i + 1}?`, options: [`А${i}`, `Ә${i}`, `Б${i}`, `В${i}`], answer: i % 4, explain: `Түсініктеме ${i + 1}`}))}}];
+
+  await t.test('the teacher fixes the AI questions and sets them to a class', async () => {
+    const {page, errors, posts} = await open('#teacher-ai', {recent: QUIZ});
+    await page.click('.tai-result .tai-assign');
+    await page.waitForSelector('.tai-hw #tai-hw-class option[value="ABCDEF"]', {state: 'attached'});
+    assert.equal(await page.locator('.tai-hw input[name="due"]').inputValue(), day(7));
+    const items = page.locator('.tai-hw-q');
+    assert.equal(await items.count(), 10);
+    await items.nth(9).locator('input[type="checkbox"]').uncheck();
+    await items.nth(0).locator('.tai-fix').click();
+    await items.nth(0).locator('textarea[name="q"]').fill('Сәукеле <b>кімдер</b> киген?');
+    await items.nth(0).locator('input[name="o1"]').fill('Қалыңдық');
+    await items.nth(0).locator('input[name="answer"][value="1"]').check();
+    await page.click('.tai-hw-send');
+    await page.waitForFunction(() => /9 А/.test(document.querySelector('.tai-hw-msg')?.textContent || ''));
+    const sent = posts.find(p => p.path === '/api/class/ABCDEF/homework');
+    assert.ok(sent, 'sent to the class');
+    assert.deepEqual([sent.body.lessons, sent.body.lang, sent.body.due, sent.body.custom.length], [['saukele'], 'kk', day(7), 9]);
+    assert.deepEqual(sent.body.custom[0], {q: 'Сәукеле <b>кімдер</b> киген?', options: ['А0', 'Қалыңдық', 'Б0', 'В0'], answer: 1, explain: 'Түсініктеме 1'});
+    assert.equal(sent.body.custom[8].q, 'Сәукеле сұрағы 9?');
+    assert.equal(await page.locator('.tai-hw b').count(), 0, 'what the teacher typed stays text');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('sana-teacher-ai-v1'))[0].result.questions[0].q), 'Сәукеле сұрағы 1?', 'the saved AI result is unchanged');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('fewer than five questions or empty text are not sent', async () => {
+    const {page, errors, posts} = await open('#teacher-ai', {recent: QUIZ});
+    await page.click('.tai-result .tai-assign');
+    await page.waitForSelector('.tai-hw-q');
+    await page.locator('.tai-hw-q').nth(0).locator('.tai-fix').click();
+    await page.locator('.tai-hw-q').nth(0).locator('textarea[name="q"]').fill('   ');
+    await page.click('.tai-hw-send');
+    assert.match(await page.locator('.tai-hw-msg').innerText(), /1/);
+    for (let i = 1; i < 7; i++) await page.locator('.tai-hw-q').nth(i).locator('input[type="checkbox"]').uncheck();
+    await page.locator('.tai-hw-q').nth(0).locator('input[type="checkbox"]').uncheck();
+    await page.click('.tai-hw-send');
+    assert.match(await page.locator('.tai-hw-msg').innerText(), /5/);
+    assert.equal(posts.filter(p => p.path).length, 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('without a class the teacher is sent to make one', async () => {
+    const {page, errors} = await open('#teacher-ai', {recent: QUIZ, classes: []});
+    await page.click('.tai-result .tai-assign');
+    await page.waitForSelector('.tai-hw a[href="#class"]');
     assert.deepEqual(errors, []);
     await page.close();
   });

@@ -56,19 +56,63 @@
     } else r.questions.forEach((q, n) => out.push(`${n + 1}. ${q.q}`, ...q.options.map((o, i) => `   ${'ABCD'[i]}) ${o}${i === q.answer ? ' ✓' : ''}`), '   ' + q.explain, ''));
     return out.join('\n');
   }
-  function resultHtml(item, ic) {
+  function resultHtml(item, ic, extra = '') {
     return `<article class="tai-result"><header><div><span class="eyebrow">${esc(pick(...TOOLS[item.tool][0]))}</span><h2>${esc(titleOf(item.lesson))}</h2></div>
       <div class="tai-actions"><button type="button" class="outline-btn tai-copy">${pick('Көшіру', 'Копировать', 'Copy')}</button>
-      <button type="button" class="outline-btn tai-print">${pick('Басып шығару', 'Печать', 'Print')}</button></div></header>
+      <button type="button" class="outline-btn tai-print">${pick('Басып шығару', 'Печать', 'Print')}</button>
+      ${item.tool === 'quiz' ? `<button type="button" class="btn tai-assign">${pick('Сыныпқа беру', 'Задать классу', 'Set to a class')}</button>` : ''}</div></header>
       <p class="tai-ai-mark">${pick('ИИ жасаған — тексеріп барып қолданыңыз. Мазмұны тек сайттағы сабақ мәтініне сүйенеді.', 'Сделано ИИ — проверьте перед использованием. Опирается только на текст урока на сайте.', 'Made by AI — check it before use. It uses only the lesson text on this site.')}</p>
-      <div class="tai-body">${bodyHtml(item.tool, item.result)}</div></article>`;
+      <div class="tai-body">${bodyHtml(item.tool, item.result)}</div>${extra}</article>`;
+  }
+
+  /* «Сыныпқа беру»: the ten questions go to a class as homework (server/classes.mjs, custom questions). The teacher unticks
+     the ones not wanted (at least 5 stay) and fixes the rest; the fixes live in the open form only, the saved result stays as the AI wrote it. */
+  const MIN_Q = 5;
+  const dayAt = n => window.SANA_COIN_RULES?.dayKey(Date.now() + n * 86400e3) || new Date(Date.now() + 5 * 3600e3 + n * 86400e3).toISOString().slice(0, 10);
+  const newAssign = item => ({classes: null, code: '', due: dayAt(7), msg: '', sending: false,
+    items: item.result.questions.map(q => ({on: true, open: false, q: q.q, options: [...q.options], answer: q.answer, explain: q.explain || ''}))});
+  function assignHtml(a) {
+    const head = `<h3>${pick('Сыныпқа үй тапсырмасы', 'Домашнее задание классу', 'Homework for a class')}</h3>`;
+    if (a.classes === null) return `<section class="tai-hw">${head}<p>${pick('Сыныптар жүктеліп жатыр…', 'Загрузка классов…', 'Loading classes…')}</p></section>`;
+    if (a.classes.error) return `<section class="tai-hw">${head}<p>${a.classes.error === 401 ? pick('Алдымен Google арқылы кіріңіз.', 'Сначала войдите через Google.', 'Sign in with Google first.')
+      : pick('Сыныптар жүктелмеді. Кейінірек қайталаңыз.', 'Не удалось загрузить классы. Попробуйте позже.', 'Could not load your classes. Try again later.')}</p></section>`;
+    if (!a.classes.length) return `<section class="tai-hw">${head}<p>${pick('Алдымен сынып ашыңыз — оқушылар код арқылы қосылады.', 'Сначала создайте класс — ученики войдут по коду.', 'Make a class first — students join with its code.')}
+      <a class="text-link" href="#class">${pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard')}</a></p></section>`;
+    const editor = (it) => `<form class="tai-hw-edit">
+        <label>${pick('Сұрақ', 'Вопрос', 'Question')}<textarea name="q" rows="2" maxlength="400">${esc(it.q)}</textarea></label>
+        <fieldset><legend>${pick('Жауаптар — дұрысын белгілеңіз', 'Ответы — отметьте верный', 'Options — mark the right one')}</legend>
+        ${it.options.map((o, k) => `<label class="tai-hw-opt"><input type="radio" name="answer" value="${k}" ${k === it.answer ? 'checked' : ''} aria-label="${pick('Дұрыс жауап', 'Верный ответ', 'Right answer')} ${'ABCD'[k]}">
+          <input type="text" name="o${k}" value="${esc(o)}" maxlength="200" aria-label="${pick('Жауап', 'Ответ', 'Option')} ${'ABCD'[k]}"></label>`).join('')}</fieldset>
+        <label>${pick('Түсініктеме', 'Пояснение', 'Explanation')}<textarea name="explain" rows="2" maxlength="600">${esc(it.explain)}</textarea></label></form>`;
+    return `<section class="tai-hw">${head}
+      <div class="tai-hw-fields"><label>${pick('Сынып', 'Класс', 'Class')}<select id="tai-hw-class">${a.classes.map(c => `<option value="${esc(c.code)}" ${c.code === a.code ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+        <label>${pick('Мерзімі', 'Срок', 'Due')}<input type="date" name="due" value="${esc(a.due)}" min="${dayAt(0)}" max="${dayAt(60)}"></label></div>
+      <p class="tai-hw-hint">${pick('Керек емес сұрақтың белгісін алыңыз (кемінде 5 қалсын). Қатесі болса — «Түзету».', 'Снимите галочку с ненужных вопросов (оставьте не меньше 5). Если есть ошибка — «Исправить».', 'Untick the questions you do not want (keep at least 5). Fix mistakes with “Fix”.')}</p>
+      <ol class="tai-hw-list">${a.items.map((it, i) => `<li class="tai-hw-q${it.on ? '' : ' tai-off'}" data-i="${i}">
+        <label class="tai-hw-pick"><input type="checkbox" ${it.on ? 'checked' : ''}><span class="tai-hw-text">${esc(it.q)}</span></label>
+        <span class="tai-hw-right">✓ ${esc(it.options[it.answer])}</span>
+        <button type="button" class="outline-btn tai-fix" aria-expanded="${it.open}">${it.open ? pick('Жабу', 'Свернуть', 'Close') : pick('Түзету', 'Исправить', 'Fix')}</button>
+        ${it.open ? editor(it) : ''}</li>`).join('')}</ol>
+      <button type="button" class="btn tai-hw-send" ${a.sending ? 'disabled' : ''}>${pick('Тапсырма беру', 'Задать', 'Set homework')}</button>
+      <p class="tai-hw-msg" role="status" aria-live="polite">${esc(a.msg)}</p></section>`;
+  }
+  /* what is wrong with the ticked questions, or null when they can go */
+  function assignProblem(a) {
+    const on = a.items.map((it, i) => ({it, n: i + 1})).filter(x => x.it.on);
+    for (const {it, n} of on) {
+      const opts = it.options.map(o => o.trim());
+      if (!it.q.trim() || opts.some(o => !o)) return pick(`${n}-сұрақ: мәтіні немесе жауабы бос.`, `Вопрос ${n}: пустой текст или ответ.`, `Question ${n}: empty text or option.`);
+      if (new Set(opts).size !== 4) return pick(`${n}-сұрақ: жауаптар қайталанады.`, `Вопрос ${n}: ответы повторяются.`, `Question ${n}: two options are the same.`);
+    }
+    if (on.length < MIN_Q) return pick(`Кемінде ${MIN_Q} сұрақ қалдырыңыз.`, `Оставьте не меньше ${MIN_Q} вопросов.`, `Keep at least ${MIN_Q} questions.`);
+    return null;
   }
 
   function render(id, ctx) {
     const {ic, crumbs} = ctx;
     const main = document.getElementById('main');
     const title = pick('ИИ көмекші', 'ИИ-помощник', 'AI helper');
-    let status = null, busy = '', message = '', shown = read()[0] || null, alive = true;
+    let status = null, busy = '', message = '', shown = read()[0] || null, alive = true, assign = null;
     const groups = lessons();
     let lesson = groups[0]?.lessons[0]?.id || '', language = window.SANA_I18N?.lang === 'ru' ? 'ru' : 'kk';
 
@@ -102,18 +146,89 @@
         <div class="tai-tools">${Object.entries(TOOLS).map(([tool, [name, text]]) => `<button type="button" class="tai-tool" data-tool="${tool}" ${!ready || busy || balance < costs[tool] ? 'disabled' : ''}>
           <b>${esc(pick(...name))}</b><span>${esc(pick(...text))}</span><em>${costs[tool]} ${pick('монета', 'монет', 'coins')}</em></button>`).join('')}</div>
         <p class="tai-status" role="status" aria-live="polite">${esc(busy ? pick('ИИ жазып жатыр… бір минутқа дейін күтіңіз.', 'ИИ пишет… подождите до минуты.', 'The AI is writing… up to a minute.') : message)}</p>
-        ${shown ? resultHtml(shown, ic) : ''}
+        ${shown ? resultHtml(shown, ic, assign ? assignHtml(assign) : '') : ''}
         ${recent.length ? `<section class="tai-recent"><h2>${pick('Соңғы нәтижелер', 'Последние результаты', 'Recent results')}</h2><div>${recent.map((r, i) =>
           `<button type="button" class="outline-btn" data-recent="${i}">${esc(pick(...TOOLS[r.tool][0]))} · ${esc(titleOf(r.lesson))}</button>`).join('')}</div></section>` : ''}</div>`;
       main.querySelector('#tai-lesson').onchange = e => { lesson = e.target.value; };
       main.querySelector('#tai-lang').onchange = e => { language = e.target.value; };
       main.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => run(b.dataset.tool));
-      main.querySelectorAll('[data-recent]').forEach(b => b.onclick = () => { shown = read()[Number(b.dataset.recent)] || null; message = ''; draw(); main.querySelector('.tai-result')?.scrollIntoView({block: 'start'}); });
+      main.querySelectorAll('[data-recent]').forEach(b => b.onclick = () => { shown = read()[Number(b.dataset.recent)] || null; message = ''; assign = null; draw(); main.querySelector('.tai-result')?.scrollIntoView({block: 'start'}); });
       main.querySelector('.tai-copy')?.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(plainText(shown)); message = pick('Көшірілді.', 'Скопировано.', 'Copied.'); } catch { message = pick('Көшіру мүмкін болмады.', 'Не удалось скопировать.', 'Could not copy.'); }
         main.querySelector('.tai-status').textContent = message;
       });
       main.querySelector('.tai-print')?.addEventListener('click', () => { document.body.classList.add('tai-printing'); window.print(); });
+      main.querySelector('.tai-assign')?.addEventListener('click', openAssign);
+      bindAssign();
+    }
+    /* the form is redrawn in place, so the rest of the page (and what the teacher typed) stays */
+    function redrawAssign() {
+      const box = main.querySelector('.tai-hw');
+      if (box && assign) { box.outerHTML = assignHtml(assign); bindAssign(); }
+    }
+    async function openAssign() {
+      if (assign) { main.querySelector('.tai-hw')?.scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+      assign = newAssign(shown);
+      draw();
+      main.querySelector('.tai-hw')?.scrollIntoView({block: 'start', behavior: 'smooth'});
+      const a = assign;
+      try {
+        const r = await fetch('/api/class', {cache: 'no-store', credentials: 'same-origin'});
+        a.classes = r.ok ? ((await r.json()).classes || []) : {error: r.status};
+      } catch { a.classes = {error: 0}; }
+      a.code = a.classes[0]?.code || '';
+      if (assign === a) redrawAssign();
+    }
+    function bindAssign() {
+      const box = main.querySelector('.tai-hw');
+      if (!box || !assign) return;
+      const a = assign;
+      box.querySelector('#tai-hw-class')?.addEventListener('change', e => { a.code = e.target.value; });
+      box.querySelector('input[name="due"]')?.addEventListener('change', e => { a.due = e.target.value; });
+      box.querySelectorAll('.tai-hw-q').forEach(li => {
+        const it = a.items[Number(li.dataset.i)];
+        li.querySelector('.tai-hw-pick input').addEventListener('change', e => { it.on = e.target.checked; li.classList.toggle('tai-off', !it.on); });
+        li.querySelector('.tai-fix').addEventListener('click', () => { it.open = !it.open; redrawAssign(); });
+        const form = li.querySelector('.tai-hw-edit');
+        if (!form) return;
+        form.addEventListener('submit', e => e.preventDefault());
+        form.addEventListener('input', () => {
+          it.q = form.elements.namedItem('q').value;
+          it.options = [0, 1, 2, 3].map(k => form.elements.namedItem('o' + k).value);
+          it.answer = Number(form.querySelector('input[name="answer"]:checked')?.value ?? it.answer);
+          it.explain = form.elements.namedItem('explain').value;
+          li.querySelector('.tai-hw-text').textContent = it.q;
+          li.querySelector('.tai-hw-right').textContent = '✓ ' + it.options[it.answer];
+        });
+      });
+      box.querySelector('.tai-hw-send')?.addEventListener('click', () => sendAssign(a));
+    }
+    async function sendAssign(a) {
+      if (a.sending) return;
+      const say = text => { a.msg = text; const m = main.querySelector('.tai-hw-msg'); if (m) m.textContent = text; };
+      const problem = assignProblem(a);
+      if (problem) return say(problem);
+      const cls = a.classes.find(c => c.code === a.code);
+      if (!cls) return say(pick('Сыныпты таңдаңыз.', 'Выберите класс.', 'Choose a class.'));
+      const custom = a.items.filter(it => it.on).map(it => ({q: it.q.trim(), options: it.options.map(o => o.trim()), answer: it.answer, explain: it.explain.trim()}));
+      a.sending = true; say('…'); main.querySelector('.tai-hw-send').disabled = true;
+      let r = null;
+      try {
+        r = await fetch(`/api/class/${encodeURIComponent(cls.code)}/homework`, {method: 'POST', cache: 'no-store', credentials: 'same-origin',
+          headers: {'content-type': 'application/json'}, body: JSON.stringify({lessons: [shown.lesson], custom, lang: shown.language, due: a.due})});
+      } catch {}
+      a.sending = false;
+      if (assign !== a) return;
+      const btn = main.querySelector('.tai-hw-send');
+      if (btn) btn.disabled = false;
+      say(r?.ok ? pick(`Берілді: «${cls.name}». Оқушылар оны «Бүгінгі тапсырма» ішінде көреді. Басқа сыныпқа да беруге болады.`,
+          `Задано классу «${cls.name}». Ученики увидят его в «Задании на сегодня». Можно задать и другому классу.`,
+          `Set to «${cls.name}». Students see it in “Today's homework”. You can set it to another class too.`)
+        : r?.status === 403 ? pick('Тек тексерілген мұғалім бере алады.', 'Задавать могут только проверенные учителя.', 'Only a checked teacher can set these.')
+        : r?.status === 409 ? pick('Тапсырма саны шегіне жетті (30). Сынып бетінде ескілерін өшіріңіз.', 'Достигнут лимит заданий (30). Удалите старые на странице класса.', 'Homework limit reached (30). Delete old ones on the class page.')
+        : r?.status === 400 ? pick('Тексеріңіз: мерзімі бүгіннен 60 күнге дейін, мәтіндер тым ұзын емес.', 'Проверьте: срок — до 60 дней вперёд, тексты не слишком длинные.', 'Check the due date (up to 60 days ahead) and the text length.')
+        : r?.status === 401 ? pick('Алдымен Google арқылы кіріңіз.', 'Сначала войдите через Google.', 'Sign in with Google first.')
+        : pick('Тапсырма берілмеді. Интернетті тексеріп, қайталаңыз.', 'Не удалось задать. Проверьте интернет и повторите.', 'Could not set it. Check the connection and try again.'));
     }
     async function load() {
       try {
@@ -134,7 +249,7 @@
       if (r?.ok && data?.result) {
         const item = {tool, lesson, language, at: Date.now(), result: data.result};
         try { localStorage.setItem(KEY, JSON.stringify([item, ...read()].slice(0, KEEP))); } catch {}
-        shown = item; status = {...status, balance: data.balance};
+        shown = item; assign = null; status = {...status, balance: data.balance};
         message = pick('Дайын. Тексеріп барып қолданыңыз.', 'Готово. Проверьте перед использованием.', 'Done. Check it before use.');
       } else {
         const e = data?.error;
