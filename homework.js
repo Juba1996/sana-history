@@ -30,7 +30,7 @@
     const fresh = next && !state.completed.includes(next.id) ? next.id : null; // all finished, or a level test is next
     const hw = core().build({day, nextLessonId: fresh, lessonLocked: false, completed: state.completed,
       unitOfLesson: id => course().lessonLocation.get(id)?.unit.id || null,
-      lessonMistakes: window.SANA_MISTAKES?.lessonKeys() || [], entMistakes: Object.keys(read(ENT_KEY, {})),
+      lessonMistakes: window.SANA_MISTAKES?.lessonKeys() || [], entMistakes: Object.keys(read(ENT_KEY, {})), termReady,
       lessons: lessons(), entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era}))});
     write(KEY, hw);
     return hw;
@@ -70,6 +70,12 @@
     return true;
   }
 
+  /* a term from the fact cards can be asked: not in English (Терең has none), the lesson is in the course and its terms were kept */
+  const termLang = () => { const l = window.SANA_I18N?.lang || 'kk'; return l === 'en' ? null : l; };
+  function termReady(key) {
+    const m = /^term:([\w-]+):(\d{1,2})$/.exec(key), lang = termLang();
+    return !!(m && lang && lessons().has(m[1]) && window.SANA_MISTAKES?.terms(m[1])?.[lang]?.[+m[2]]);
+  }
   /* the question as the student sees it now; null when it is no longer in the course */
   function question(item, day) {
     if (item.kind === 'lesson') {
@@ -81,13 +87,19 @@
       return {text: ui(q.question), options: q.options.map((o, i) => ({text: ui(o), i})), correct: q.correct,
         explanation: ui(q.explanation || ''), from: t.title, link: '#lesson/' + raw.id};
     }
+    if (item.kind === 'term') {
+      const lang = termLang(), raw = lessons().get(item.ref), terms = lang && window.SANA_MISTAKES?.terms(item.ref)?.[lang];
+      const q = raw && terms && window.SANA_FORMATS_CORE?.termQuestion(terms, item.n, lang, core().seeded(day + item.key));
+      if (!q) return null;
+      return {...q, explanation: '', from: lessonTitle(item.ref), link: '#lesson/' + item.ref + '/cards'};
+    }
     const q = entById(item.ref);
     if (!q) return null;
     const order = core().shuffle(q.a.map((_, i) => i), core().seeded(day + item.key));
     return {text: pick(...q.q), options: order.map(i => ({text: pick(...q.a[i]), i})), correct: 0,
       explanation: q.x ? pick(...q.x) : '', from: pick('ҰБТ', 'ЕНТ', 'UNT'), link: ''};
   }
-  const isMistake = item => item.kind === 'lesson' || Object.prototype.hasOwnProperty.call(read(ENT_KEY, {}), item.ref);
+  const isMistake = item => item.kind === 'lesson' || item.kind === 'term' || Object.prototype.hasOwnProperty.call(read(ENT_KEY, {}), item.ref);
 
   function keep(hw, item, right) {
     hw.answers[item.key] = right;

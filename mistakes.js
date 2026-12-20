@@ -18,7 +18,16 @@
     delete all[ent ? ent[1] : key];
     write(k, all);
   }
+  /* a term the student did not know on a fact card: the key, and the lesson's terms in kk and ru so the homework can ask it */
+  const TERMS = 'sana-term-cache';
+  function addTerm(lessonId, n, entry) {
+    const cache = read(TERMS);
+    cache[lessonId] = {kk: entry?.kk?.terms || [], ru: entry?.ru?.terms || []};
+    write(TERMS, cache);
+    add(`term:${lessonId}:${n}`);
+  }
+  const terms = lessonId => { const t = read(TERMS)[lessonId]; return t && Array.isArray(t.kk) && Array.isArray(t.ru) ? t : null; };
   const lessonKeys = () => Object.entries(read(KEY)).sort((a, b) => (Number(a[1]) || 0) - (Number(b[1]) || 0)).map(([k]) => k);
 
-  window.SANA_MISTAKES = {add, remove, lessonKeys};
+  window.SANA_MISTAKES = {add, addTerm, terms, remove, lessonKeys};
 })();

@@ -4,7 +4,7 @@
 (() => {
   const RULES = Object.freeze({lesson: 10, unit: 30, game: 5, gameDailyMax: 20, dailyCap: 100, streakBonus: 50, streakEvery: 7, welcomeCap: 500, logSize: 20,
     homework: 15, mistake: 3, mistakeDailyMax: 15});
-  const GAMES = Object.freeze(['daily', 'quest', 'legend', 'duel', 'costume', 'ask', 'interview']);
+  const GAMES = Object.freeze(['daily', 'quest', 'legend', 'duel', 'costume', 'ask', 'interview', 'cards', 'topic']);
   const MATERIAL_VALUE = Object.freeze({wood: 1, supplies: 2, linen: 3, leather: 4, iron: 6, yew: 9, steel: 12, silk: 18, livestock: 36});
   const RECIPE_COST = Object.freeze({
     case: {leather: 2, wood: 1}, box: {wood: 2, iron: 1}, tapestry: {silk: 1, linen: 1, yew: 1},
@@ -13,7 +13,7 @@
   const DAY = 86400e3;
   const KZ_OFFSET = 5 * 3600e3; // Kazakhstan: UTC+5
   const PURCHASE_ID = /^[\w-]{8,64}$/;
-  const MISTAKE = /^(lesson:([\w-]+):(main|practice)|ent:(ancient|medieval|khanate|colonial|soviet|independent)-\d{1,3})$/;
+  const MISTAKE = /^(lesson:([\w-]+):(main|practice)|term:([\w-]+):\d{1,2}|ent:(ancient|medieval|khanate|colonial|soviet|independent)-\d{1,3})$/;
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
   const dayKey = now => new Date(now + KZ_OFFSET).toISOString().slice(0, 10);
@@ -41,7 +41,8 @@
     if (reason === 'game') return GAMES.includes(ref);
     if (reason === 'homework') return ref === dayKey(now);
     const m = MISTAKE.exec(ref);
-    return !!m && (!m[2] || lessonIds.has(m[2]));
+    const lesson = m && (m[2] || m[4]);
+    return !!m && (!lesson || lessonIds.has(lesson));
   }
   /* homework of the day, or a mistake fixed today: both count toward the daily cap */
   function task(w, reason, ref, now) {

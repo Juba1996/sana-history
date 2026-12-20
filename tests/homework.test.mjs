@@ -117,6 +117,27 @@ test('mistakes notebook', () => {
   assert.deepEqual([...M.lessonKeys()], []);
 });
 
+test('an unknown term from the cards is a mistake when its terms are kept', () => {
+  const lessonMistakes = ['term:saka-issyk:1', 'lesson:stone-botai:main', 'term:saka-issyk:3'];
+  const hw = H.build(input({lessonMistakes, termReady: k => k === 'term:saka-issyk:1'}));
+  assert.deepEqual(hw.items.slice(0, 2).map(i => i.key), ['term:saka-issyk:1', 'lesson:stone-botai:main']);
+  assert.deepEqual([hw.items[0].kind, hw.items[0].ref, hw.items[0].n], ['term', 'saka-issyk', 1]);
+  assert.ok(!hw.items.some(i => i.key === 'term:saka-issyk:3'));
+  assert.ok(!H.build(input({lessonMistakes})).items.some(i => i.kind === 'term'), 'without termReady terms are skipped');
+});
+
+test('a term goes to the notebook with the lesson\'s terms kept', () => {
+  const store = new Map();
+  const localStorage = {getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k)};
+  const M = load(['mistakes.js'], {localStorage, Date}).SANA_MISTAKES;
+  const entry = {kk: {terms: [['Оба', 'қорған']]}, ru: {terms: [['Курган', 'насыпь']]}};
+  M.addTerm('saka-issyk', 0, entry);
+  assert.deepEqual(Object.keys(JSON.parse(store.get('sana-mistakes-v1'))), ['term:saka-issyk:0']);
+  assert.deepEqual(JSON.parse(store.get('sana-term-cache')), {'saka-issyk': {kk: [['Оба', 'қорған']], ru: [['Курган', 'насыпь']]}});
+  assert.deepEqual(JSON.parse(JSON.stringify(M.terms('saka-issyk'))), {kk: [['Оба', 'қорған']], ru: [['Курган', 'насыпь']]});
+  assert.equal(M.terms('nope'), null);
+});
+
 test('a wrong answer in a lesson goes to the notebook', () => {
   const src = fs.readFileSync(new URL('../lesson-review.js', import.meta.url), 'utf8');
   assert.match(src, /SANA_MISTAKES\?\.add\('lesson:' \+ item\.lesson\.id \+ ':' \+ item\.which\)/);

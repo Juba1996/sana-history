@@ -199,3 +199,12 @@ test('homework and mistakes share the daily cap of 100', () => {
   const m = R.earn(h.wallet, {reason: 'mistake', ref: 'ent:soviet-12'}, ctx());
   assert.equal(m.ok, true); assert.equal(m.added, 0);
 });
+
+test('fact cards and the topic game are games; a term from the cards is a mistake key', () => {
+  const w = R.emptyWallet();
+  assert.equal(R.earn(w, {reason: 'game', ref: 'cards'}, ctx()).added, 5);
+  assert.equal(R.earn(w, {reason: 'game', ref: 'topic'}, ctx()).added, 5);
+  assert.equal(R.earn(w, {reason: 'mistake', ref: 'term:saka-issyk:2'}, ctx()).added, 3);
+  for (const ref of ['term:nope:2', 'term:saka-issyk:x', 'term:saka-issyk:', 'term:saka-issyk:100'])
+    assert.equal(R.earn(w, {reason: 'mistake', ref}, ctx()).error, 'unknown_ref', ref);
+});

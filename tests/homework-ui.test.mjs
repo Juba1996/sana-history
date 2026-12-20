@@ -167,6 +167,23 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
     await page.close();
   });
 
+  await t.test('an unknown term from the cards comes back as a question', async () => {
+    const terms = JSON.parse(fs.readFileSync(path.join(dist, 'deep', 'saka-issyk.json'), 'utf8'));
+    const cache = {'saka-issyk': {kk: terms.kk.terms, ru: terms.ru.terms}};
+    const {page, errors} = await open('#homework', {'sana-mistakes-v1': {'term:saka-issyk:1': 1, 'term:nope:1': 2, 'term:usun-kangju:0': 3}, 'sana-term-cache': cache});
+    const text = await page.locator('#hw-quiz').innerText();
+    assert.ok(text.includes(`«${terms.kk.terms[1][0]}» деген не?`), text);
+    assert.equal(await page.locator('.hw-option').count(), 3);
+    await page.locator('.hw-option', {hasText: terms.kk.terms[1][1]}).click();
+    await page.locator('#hw-check').click();
+    await page.waitForTimeout(300);
+    const left = await stored(page, 'sana-mistakes-v1');
+    assert.ok(!('term:saka-issyk:1' in left), JSON.stringify(left));
+    assert.equal(await balance(page), 3);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
   await t.test('a wrong lesson answer is remembered', async () => {
     const {page, errors} = await open('#lesson/saka-issyk');
     await page.locator('#quiz input[value="0"]').check();

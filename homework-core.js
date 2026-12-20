@@ -7,6 +7,7 @@
   const UNIT_ERA = Object.freeze({ancient: 'ancient', turkic: 'medieval', medieval: 'medieval', 'khanate-era': 'khanate',
     imperial: 'colonial', modern: 'soviet', republic: 'independent'});
   const LESSON_KEY = /^lesson:([\w-]+):(main|practice)$/;
+  const TERM_KEY = /^term:([\w-]+):(\d{1,2})$/; // a term not known on a fact card (lesson-formats.js)
 
   /* the same day always gives the same order */
   function seeded(text) {
@@ -26,11 +27,13 @@
   }
   const choice = q => !!q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.correct) && !q.type;
 
-  function build({day, nextLessonId, lessonLocked, completed = [], unitOfLesson, lessonMistakes = [], entMistakes = [], lessons, entQuestions = []}) {
+  function build({day, nextLessonId, lessonLocked, completed = [], unitOfLesson, lessonMistakes = [], entMistakes = [], lessons, entQuestions = [], termReady = () => false}) {
     const items = [];
     const bank = new Map(entQuestions.map(q => [q.id, q]));
     for (const key of lessonMistakes) {
       if (items.length >= SIZE) break;
+      const t = TERM_KEY.exec(key);
+      if (t) { if (lessons.has(t[1]) && termReady(key)) items.push({key, kind: 'term', ref: t[1], n: +t[2]}); continue; }
       const m = LESSON_KEY.exec(key), lesson = m && lessons.get(m[1]);
       if (!lesson || !choice(m[2] === 'main' ? lesson : lesson.practice)) continue;
       items.push({key, kind: 'lesson', ref: m[1], which: m[2]});
