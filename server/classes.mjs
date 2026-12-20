@@ -18,7 +18,7 @@ const CODE = /^[A-HJ-NP-Z2-9]{6}$/;
 const ID = /^[a-f0-9]{16}$/;
 const TOKEN = /^[a-f0-9]{64}$/;
 const ERAS = new Set(['ancient', 'medieval', 'khanate', 'colonial', 'soviet', 'independent']);
-const MAX_CLASSES = 20, MAX_MEMBERS = 80, MAX_RESULTS = 40, MAX_HOMEWORK = 30, MAX_BATTLES = 30, BATTLE_SIZES = [5, 10, 15];
+const MAX_CLASSES = 20, MAX_MEMBERS = 80, MAX_RESULTS = 40, MAX_HOMEWORK = 30, MAX_BATTLES = 30;
 const QUESTION = /^(ancient|medieval|khanate|colonial|soviet|independent)-\d{1,3}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LESSONS = new Set(lessonIds);
@@ -69,10 +69,7 @@ const homeworkOf = async (env, code) => await env.ACCOUNTS.get('hw:' + code, 'js
 /* «Күн сайысы»: 5, 10 or 15 distinct UNT questions, each with an order of its four options; due today or tomorrow */
 export function cleanDayBattle(body, now = Date.now()) {
   const {questions, due} = body || {};
-  if (!Array.isArray(questions) || !BATTLE_SIZES.includes(questions.length)) return null;
-  const ok = q => q && typeof q === 'object' && typeof q.id === 'string' && QUESTION.test(q.id) && Array.isArray(q.order) && q.order.length === 4
-    && [...q.order].sort().join() === '0,1,2,3' && q.order.every(Number.isInteger);
-  if (!questions.every(ok) || !unique(questions.map(q => q.id))) return null;
+  if (!globalThis.SANA_BATTLE_CORE.validQuestions(questions)) return null;
   if (due !== dayKey(now) && due !== dayKey(now + 86400e3)) return null;
   return {id: hex(crypto.getRandomValues(new Uint8Array(8))), questions: questions.map(q => ({id: q.id, order: [...q.order]})), due, created: now};
 }
