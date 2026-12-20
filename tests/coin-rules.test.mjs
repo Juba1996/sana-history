@@ -145,7 +145,8 @@ test('rules never change the wallet passed in', () => {
 test('catalog ids are unique and prices follow the spec', () => {
   const ids = catalog.map(i => i.id);
   assert.equal(new Set(ids).size, ids.length);
-  const kinds = {card: p => [60, 100, 150].includes(p), pet: p => p >= 80 && p <= 200, frame: p => p === 100, title: p => p === 50};
+  const kinds = {card: p => [60, 100, 150].includes(p), pet: p => p >= 80 && p <= 200, frame: p => p === 100, title: p => p === 50,
+    wear: p => p >= 60 && p <= 200};
   for (const item of catalog) {
     assert.ok(kinds[item.kind]?.(item.price), item.id);
     for (const l of ['kk', 'ru', 'en']) assert.ok(item.name[l], item.id + ' ' + l);
@@ -211,4 +212,11 @@ test('fact cards and the topic game are games; a term from the cards is a mistak
 
 test('the class battle pays game coins', () => {
   for (const ref of ['battle-day', 'battle-live']) assert.equal(R.earn(R.emptyWallet(), {reason: 'game', ref}, {now: T0, lessonIds, unitIds}).ok, true, ref);
+});
+
+test('clothes for the hero are bought like any other look', () => {
+  const r = R.buy({...R.emptyWallet(), balance: 150}, {item: 'wear-tymak', id: 'buy-tymak-1'}, {catalog});
+  assert.equal(r.ok, true);
+  assert.equal(r.wallet.balance, 50);
+  assert.deepEqual(r.wallet.owned, ['wear-tymak']);
 });
