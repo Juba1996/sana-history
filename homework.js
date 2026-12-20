@@ -93,13 +93,21 @@
       if (!q) return null;
       return {...q, explanation: '', from: lessonTitle(item.ref), link: '#lesson/' + item.ref + '/cards'};
     }
+    if (item.kind === 'custom') {
+      /* the teacher's own question, in the language the teacher made it in */
+      const c = item.q;
+      if (!c || !Array.isArray(c.options)) return null;
+      const order = core().shuffle(c.options.map((_, i) => i), core().seeded(day + item.key));
+      return {text: c.q, options: order.map(i => ({text: c.options[i], i})), correct: c.answer, explanation: c.explain || '',
+        from: pick('Мұғалім', 'Учитель', 'Teacher'), link: ''};
+    }
     const q = entById(item.ref);
     if (!q) return null;
     const order = core().shuffle(q.a.map((_, i) => i), core().seeded(day + item.key));
     return {text: pick(...q.q), options: order.map(i => ({text: pick(...q.a[i]), i})), correct: 0,
       explanation: q.x ? pick(...q.x) : '', from: pick('ҰБТ', 'ЕНТ', 'UNT'), link: ''};
   }
-  const isMistake = item => item.kind === 'lesson' || item.kind === 'term' || Object.prototype.hasOwnProperty.call(read(ENT_KEY, {}), item.ref);
+  const isMistake = item => item.kind !== 'custom' && (item.kind === 'lesson' || item.kind === 'term' || Object.prototype.hasOwnProperty.call(read(ENT_KEY, {}), item.ref));
 
   function keep(hw, item, right) {
     hw.answers[item.key] = right;
@@ -153,7 +161,7 @@
   }
   function teacherCardHtml(a, state) {
     const st = tStatus(a, state), rec = teacherRec(a.id), cls = read('sana-auth-class', {});
-    const n = a.questions.filter(id => Object.prototype.hasOwnProperty.call(rec.answers, 'ent:' + id)).length;
+    const n = a.questions.filter(id => Object.prototype.hasOwnProperty.call(rec.answers, core().keyOf(a, id))).length;
     const lessonsDone = a.lessons.filter(id => state.completed.includes(id)).length;
     const mark = ok => `<span class="hw-mark${ok ? ' hw-ok' : ''}" aria-hidden="true">${ok ? '✓' : '○'}</span>`;
     const late = Date.now() > core().dueEnd(a.due);

@@ -196,16 +196,22 @@
   function homeworkView(c, students, list) {
     const D = window.SANA_ENT_DATA, byId = new Map((D?.QUESTIONS || []).map(q => [q.id, q]));
     const STATE = {done: ['Орындады', 'Сделал', 'Done'], questions: ['Тек сұрақтар', 'Только вопросы', 'Questions only'], none: ['Бастамады', 'Не начал', 'Not started']};
+    /* a missed question with its right answer: from the ЕНТ bank, or the teacher's own (hw.custom) */
+    const missedLine = (hw, id, n) => {
+      const own = Array.isArray(hw.custom) ? hw.custom[hw.questions.indexOf(id)] : null, q = own ? null : byId.get(id);
+      if (!own && !q) return '';
+      const [text, right] = own ? [own.q, own.options[own.answer]] : [p(q.q), p(q.a[0])];
+      return `<li><b>${esc(text)}</b><span>✓ ${esc(right)}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`;
+    };
     const item = hw => {
       const r = HWC().report(hw, students);
       return `<article class="cls-hw-item"><header><div><h3>${hw.lessons.map(id => esc(lessonById(id) ? lessonName(lessonById(id)) : id)).join(' · ')}</h3>
-          <small>${pick('Мерзімі', 'Срок', 'Due')}: ${fmtDate(Date.parse(hw.due + 'T12:00:00Z'))} · ${hw.questions.length} ${pick('сұрақ', 'вопросов', 'questions')}</small></div>
+          <small>${pick('Мерзімі', 'Срок', 'Due')}: ${fmtDate(Date.parse(hw.due + 'T12:00:00Z'))} · ${hw.questions.length} ${pick('сұрақ', 'вопросов', 'questions')}${hw.custom ? ` · <span class="cls-ai-tag">${pick('ИИ сұрақтары', 'Вопросы ИИ', 'AI questions')}</span>` : ''}</small></div>
           <p class="cls-hw-done"><b>${r.done}/${students.length}</b> ${pick('орындады', 'сделали', 'done')}</p></header>
         ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Күйі', 'Статус', 'Status')}</th><th>${pick('Нәтиже', 'Результат', 'Score')}</th></tr></thead>
           <tbody>${r.rows.map(x => `<tr class="cls-hw-${x.state}"><th scope="row">${esc(x.name)}</th><td>${p(STATE[x.state])}${x.late ? ` <span class="cls-late">${pick('кеш тапсырды', 'сдал после срока', 'late')}</span>` : ''}</td>
             <td>${x.score === null ? '—' : `${x.score}/${x.total}`}</td></tr>`).join('')}</tbody></table></div>` : ''}
-        ${r.missed.length ? `<h4>${pick('Жиі қате жіберілген сұрақтар', 'Чаще всего ошибались', 'Most often wrong')}</h4><ol class="cls-missed">${r.missed.filter(m => byId.has(m.id)).map(({id, n}) => { const q = byId.get(id);
-          return `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`; }).join('')}</ol>` : ''}
+        ${r.missed.length ? `<h4>${pick('Жиі қате жіберілген сұрақтар', 'Чаще всего ошибались', 'Most often wrong')}</h4><ol class="cls-missed">${r.missed.map(({id, n}) => missedLine(hw, id, n)).join('')}</ol>` : ''}
         <p class="cls-hw-actions"><button type="button" class="outline-btn" data-class-act="delete-hw" data-code="${c.code}" data-id="${esc(hw.id)}">${pick('Тапсырманы өшіру', 'Удалить задание', 'Delete the homework')}</button></p></article>`;
     };
     return `<section class="cls-box cls-hw"><h2>${pick('Үй тапсырмасы', 'Домашнее задание', 'Homework')}</h2>

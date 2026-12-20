@@ -170,6 +170,16 @@ test('teacher status needs every lesson and every answer', () => {
   assert.equal(H.teacherStatus(assignment, {'ent:ancient-1': true}, ['stone-botai', 'bronze-steppe']).done, false);
 });
 
+const own = {...assignment, questions: ['t1', 't2'], lang: 'kk',
+  custom: [{q: 'Q1?', options: ['a', 'b', 'c', 'd'], answer: 2, explain: ''}, {q: 'Q2?', options: ['e', 'f', 'g', 'h'], answer: 0, explain: 'x'}]};
+
+test('the teacher\'s own questions are kept under their own keys', () => {
+  assert.deepEqual(H.teacherItems(own)[1], {key: 'ai:t2', kind: 'custom', ref: 't2', q: own.custom[1]});
+  const st = H.teacherStatus(own, {'ai:t1': true, 'ai:t2': false, 'ent:t1': false}, ['stone-botai', 'bronze-steppe']);
+  assert.deepEqual(st, {lessonsDone: true, questionsDone: true, done: true, score: 1, wrong: ['t2']});
+  assert.equal(H.teacherStatus(own, {'ent:t1': true, 'ent:t2': true}, []).questionsDone, false);
+});
+
 test('the due day ends at Kazakhstan midnight', () => {
   assert.equal(H.dueEnd('2026-12-25'), Date.UTC(2026, 11, 25, 19)); // 26 Dec 00:00 in Kazakhstan
 });

@@ -66,12 +66,15 @@
     const pool = entQuestions.filter(q => !eras.size || eras.has(q.era));
     return shuffle(pool, rand).slice(0, count).map(q => q.id);
   }
-  const teacherItems = hw => hw.questions.map(id => ({key: 'ent:' + id, kind: 'ent', ref: id}));
+  /* ЕНТ questions are answered under «ent:<id>»; the teacher's own questions (hw.custom, ids t1…tN) under «ai:<id>» */
+  const keyOf = (hw, id) => (Array.isArray(hw.custom) ? 'ai:' : 'ent:') + id;
+  const teacherItems = hw => hw.questions.map((id, i) => Array.isArray(hw.custom)
+    ? {key: keyOf(hw, id), kind: 'custom', ref: id, q: hw.custom[i]} : {key: keyOf(hw, id), kind: 'ent', ref: id});
   function teacherStatus(hw, answers = {}, completed = []) {
     const lessonsDone = hw.lessons.every(id => completed.includes(id));
-    const questionsDone = hw.questions.every(id => has(answers, 'ent:' + id));
-    const score = hw.questions.filter(id => answers['ent:' + id] === true).length;
-    const wrong = hw.questions.filter(id => answers['ent:' + id] === false);
+    const questionsDone = hw.questions.every(id => has(answers, keyOf(hw, id)));
+    const score = hw.questions.filter(id => answers[keyOf(hw, id)] === true).length;
+    const wrong = hw.questions.filter(id => answers[keyOf(hw, id)] === false);
     return {lessonsDone, questionsDone, done: lessonsDone && questionsDone, score, wrong};
   }
   /* the last moment of the due day in Kazakhstan (UTC+5) */
@@ -96,5 +99,5 @@
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']};
   const dayText = (day, lang = 'kk') => `${Number(day.slice(8, 10))} ${(MONTHS[lang] || MONTHS.kk)[Number(day.slice(5, 7)) - 1]}`;
 
-  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle, pickQuestions, teacherItems, teacherStatus, dueEnd, report, dayText});
+  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle, pickQuestions, keyOf, teacherItems, teacherStatus, dueEnd, report, dayText});
 })();

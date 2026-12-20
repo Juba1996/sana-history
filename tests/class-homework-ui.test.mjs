@@ -229,6 +229,43 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.close();
   });
 
+  /* homework with the teacher's own questions (from the AI helper, checked and fixed) */
+  const OWN = {id: 'c'.repeat(16), lessons: ['stone-botai'], questions: ['t1', 't2', 't3', 't4', 't5'], lang: 'kk', due: day(3), created: Date.now(),
+    custom: Array.from({length: 5}, (_, i) => ({q: i ? `Мұғалім сұрағы ${i + 1}?` : 'Ботай <img src=x onerror="window.hacked=1"> қайда?',
+      options: [`Дұрыс ${i + 1}`, `Қате А${i}`, `Қате Ә${i}`, `Қате Б${i}`], answer: 0, explain: 'Мәтінде солай жазылған.'}))};
+
+  await t.test('a student answers the teacher\'s own questions', async () => {
+    const {page, errors, calls} = await open('#homework/' + OWN.id, {store: student(), classApi: me([OWN])});
+    const quiz = page.locator('#hw-quiz');
+    assert.match(await quiz.innerText(), /Ботай <img src=x onerror="window.hacked=1"> қайда\?/);
+    assert.match(await quiz.innerText(), /Мұғалім/);
+    for (let i = 0; i < 5; i++) {
+      await page.locator('.hw-option', {hasText: i === 1 ? `Қате А${i}` : `Дұрыс ${i + 1}`}).click();
+      await page.locator('#hw-check').click();
+      await page.locator('#hw-next').click();
+    }
+    await page.waitForTimeout(500);
+    const sent = calls.filter(c => c.path.endsWith(`/homework/${OWN.id}/result`));
+    assert.equal(sent.length, 1);
+    assert.deepEqual([sent[0].body.result.score, sent[0].body.result.total, sent[0].body.result.wrong], [4, 5, ['t2']]);
+    assert.equal(await page.evaluate(() => window.hacked), undefined);
+    assert.equal(await page.evaluate(() => localStorage.getItem('sana-ent-mistakes')), null, 'not in the ЕНТ notebook');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the teacher sees the most missed of their own questions', async () => {
+    const students = [
+      {id: '1'.repeat(16), name: 'Әли', joined: 1, results: [], homework: {[OWN.id]: {first: 1, t: 1, score: 4, total: 5, wrong: ['t2'], lessons: ['stone-botai']}}}];
+    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([OWN], students)});
+    const text = await page.locator('.cls-hw-item').innerText();
+    assert.match(text, /ИИ сұрақтары/);
+    assert.match(text, /Мұғалім сұрағы 2\?/);
+    assert.match(text, /Дұрыс 2/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
   await t.test('the teacher deletes homework', async () => {
     const {page, errors, calls} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW])});
     await page.locator('[data-class-act="delete-hw"]').click();
