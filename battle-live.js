@@ -211,7 +211,7 @@
         <p>${pick('Сайысқа қатысу үшін атыңды жазып, сыныпқа кір.', 'Чтобы участвовать, напиши имя и войди в класс.', 'Write your name and join the class to play.')}</p>
         <div><form class="cls-join"><input name="code" maxlength="6" autocomplete="off" spellcheck="false" value="${code}" aria-label="${pick('Сынып коды', 'Код класса', 'Class code')}" required>
           <input name="student" maxlength="40" autocomplete="off" placeholder="${pick('Атың және тегіңнің бірінші әрпі', 'Имя и первая буква фамилии', 'First name and last initial')}" aria-label="${pick('Атың', 'Твоё имя', 'Your name')}" required>
-          <button class="btn">${pick('Кіру', 'Войти', 'Join')}</button></form><p class="cls-msg" role="status"></p></div>`);
+          ${window.SANA_CLASS?.agree?.() || ''}<button class="btn">${pick('Кіру', 'Войти', 'Join')}</button></form><p class="cls-msg" role="status"></p></div>`);
       return () => {};
     }
     let answered = null; // {round, k, choice}: shown until the server's view arrives

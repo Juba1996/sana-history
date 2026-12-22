@@ -108,6 +108,14 @@
     write(PENDING, [...read(PENDING, []), result]);
     flush();
   }
+  /* a tick under every join form: a child's name and results go to the teacher (#privacy) */
+  const agree = () => `<label class="cls-agree"><input type="checkbox" name="agree" required><span>${pick('Атым мен нәтижелерім мұғалімге көрінетініне келісемін. 18-ге толмасам, ата-анам да келісті.', 'Согласен, что учитель увидит моё имя и результаты. Если мне нет 18, родители тоже согласны.', 'I agree that the teacher sees my name and results. If I am under 18, my parents agree too.')} <a href="#privacy">${pick('Толығырақ', 'Подробнее', 'More')}</a></span></label>`;
+  async function leave() {
+    const m = member();
+    if (!m) return;
+    try { await api(`/${m.code}/leave`, 'POST', {studentId: m.studentId, token: m.token}); } catch {}
+    forget();
+  }
   function panel(ic) {
     const m = member();
     if (m) return `<section class="cls-panel cls-joined" data-i18n-skip><div><h2>${ic('people')} ${pick('Сен сыныптасың', 'Ты в классе', 'You are in a class')}: «${esc(m.className)}»</h2>
@@ -118,7 +126,7 @@
         <p>${pick('Мұғалім берген кодты енгіз — сынақ тесттерінің нәтижелері оған көрінеді.', 'Введи код от учителя — он увидит результаты твоих пробных тестов.', 'Enter the code from your teacher so they can see your mock-test results.')}</p>
         <form class="cls-join"><input name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="${pick('Код', 'Код', 'Code')}" aria-label="${pick('Сынып коды', 'Код класса', 'Class code')}" required>
           <input name="student" maxlength="40" autocomplete="off" placeholder="${pick('Атың және тегіңнің бірінші әрпі', 'Имя и первая буква фамилии', 'First name and last initial')}" aria-label="${pick('Атың', 'Твоё имя', 'Your name')}" required>
-          <button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join')}</button></form><p class="cls-msg" role="status"></p></div>
+          ${agree()}<button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join')}</button></form><p class="cls-msg" role="status"></p></div>
       <div class="cls-role"><h2>${ic('award')} ${pick('Мен мұғаліммін', 'Я учитель', "I'm a teacher")}</h2>
         <p>${pick('Сынып құрып, кодты оқушыларға бер. Әр оқушының нәтижесін, сыныптың әлсіз тақырыптарын және жиі қате жіберілетін сұрақтарды көресің.', 'Создай класс и раздай код ученикам. Увидишь результаты каждого ученика, слабые темы класса и вопросы, в которых чаще всего ошибаются.', 'Create a class and give the code to students. You will see each student’s results, the class’s weak topics and the questions most often answered wrongly.')}</p>
         <a class="btn" href="#class">${pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard')}</a></div></section>`;
@@ -129,9 +137,10 @@
     e.preventDefault();
     const msg = form.parentElement.querySelector('.cls-msg'), code = form.elements.namedItem('code').value.trim().toUpperCase(), name = form.elements.namedItem('student').value.trim();
     if (!/^[A-Z0-9]{6}$/.test(code)) { msg.textContent = pick('Код 6 таңбадан тұрады.', 'Код состоит из 6 символов.', 'The code has 6 characters.'); return; }
+    if (!form.elements.namedItem('agree')?.checked) { msg.textContent = pick('Алдымен келісім белгісін қойыңыз.', 'Сначала поставьте галочку согласия.', 'Please tick the consent box first.'); return; }
     form.querySelector('button').disabled = true; msg.textContent = '…';
     try {
-      const r = await api(`/${code}/join`, 'POST', {name});
+      const r = await api(`/${code}/join`, 'POST', {name, consent: true});
       if (r.ok) { write(KEY, {code, studentId: r.data.studentId, token: r.data.token, name, className: r.data.class.name, teacher: r.data.class.teacher}); rerender(); refreshHomework(); return; }
       msg.textContent = r.status === 404 ? pick('Мұндай сынып табылмады. Кодты тексер.', 'Класс не найден. Проверь код.', 'Class not found. Check the code.')
         : r.status === 409 ? pick('Сынып толы.', 'Класс заполнен.', 'The class is full.')
@@ -147,8 +156,7 @@
     if (act === 'leave') {
       const m = member();
       if (!m || !confirm(pick('Сыныптан шығасың ба? Мұғалім жаңа нәтижелеріңді көрмейді.', 'Выйти из класса? Учитель перестанет видеть новые результаты.', 'Leave the class? Your teacher will stop seeing new results.'))) return;
-      try { await api(`/${m.code}/leave`, 'POST', {studentId: m.studentId, token: m.token}); } catch {}
-      forget(); rerender();
+      await leave(); rerender();
     }
     if (act === 'signin') window.SANA_AUTH?.signIn();
     if (act === 'remove') {
@@ -292,7 +300,8 @@
     if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); window.SANA_BATTLE?.bindTeacher(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
       ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
-      <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form></section>`;
+      <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form>
+      <p class="prv-note">${pick('18-ге толмаған оқушылардың ата-анасынан келісім алыңыз:', 'Возьмите согласие родителей учеников младше 18 лет:', 'Get consent from the parents of students under 18:')} <a class="text-link" href="#privacy/parent">${pick('басып шығаратын парақ', 'лист для печати', 'a sheet to print')}</a></p></section>`;
     out.insertAdjacentHTML('beforeend', `<section class="cls-box"><h2>${pick('ИИ көмекші', 'ИИ-помощник', 'AI helper')}</h2><p>${pick('ҚМЖ жобасы, жеңілдетілген мәтін және жаңа сұрақтар — сайттағы сабақ мәтіні бойынша.', 'Черновик КСП, упрощённый текст и новые вопросы — по тексту урока на сайте.', 'A lesson plan draft, a simpler text and new questions — from the lesson text on this site.')}</p><a class="btn" href="#teacher-ai">${pick('Ашу', 'Открыть', 'Open')}</a></section>`);
     out.insertAdjacentHTML('beforeend', slidesView());
     bindSlides(out);
@@ -339,7 +348,7 @@
     return {title};
   }
   P.register('class', {nav: 'ent', render});
-  window.SANA_CLASS = {submit, panel, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework,
+  window.SANA_CLASS = {submit, panel, agree, leave, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework,
     member, api, battles, markBattle, rerender};
   setTimeout(flush, 3000);
   if (member()) { refreshHomework(); flushHomework(); }

@@ -167,6 +167,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.evaluate(() => document.getElementById('main').insertAdjacentHTML('afterbegin', window.SANA_CLASS.panel(() => '')));
     await page.locator('.cls-join input[name="code"]').fill('ABCDEF');
     await page.locator('.cls-join input[name="student"]').fill('Дана');
+    await page.locator('.cls-join input[name="agree"]').check();
     await page.locator('.cls-join button').click();
     await page.waitForTimeout(1200);
     assert.match(await page.locator('#homework-card').innerText(), /Мұғалімнің тапсырмасы/);

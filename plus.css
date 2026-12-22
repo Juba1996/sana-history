@@ -31,3 +31,5 @@
 .adm-ending li { overflow-wrap: anywhere; } .adm-ending span { color: var(--muted); }
 .adm-ending em { font-style: normal; color: #f2d38b; } .adm-ending em.adm-ended { color: #f0a29a; }
 .adm-table .adm-act { white-space: normal; min-width: 225px; } .adm-table .adm-act > * { margin-block: 3px; }
+.adm-who { display: grid; gap: 10px; } .adm-who label { display: grid; gap: 4px; color: var(--muted); }
+.adm-who input { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #44525a; background: #0d171d; color: var(--ink); }

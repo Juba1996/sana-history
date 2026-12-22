@@ -46,7 +46,9 @@
   .cert-for{font-size:3.9cqw;max-width:none}.cert-meta{font-size:3.4cqw}.cert-meta dt{font-size:2.8cqw}.cert-note{font-size:2.8cqw}}
 
 @media print{
-  @page{size:A4 landscape;margin:0}
+  /* a named page, so that nothing else on the site prints sideways */
+  @page cert{size:A4 landscape;margin:0}
+  .cert-one{page:cert}
   html,body{background:#fff!important}
   body>*:not(main){display:none!important}
   main#main{padding:0!important;margin:0!important}

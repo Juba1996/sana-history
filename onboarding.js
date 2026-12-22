@@ -10,6 +10,7 @@
   const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const write = patch => { try { localStorage.setItem(KEY, JSON.stringify({...read(), ...patch})); } catch {} };
   const needsProfile = () => Boolean(window.SANA_AUTH?.user && !window.SANA_AUTH.user.profile);
+  const needsConsent = () => window.SANA_AUTH?.user?.consent === false;
   let gate = null, authKnown = false, authOpen = false;
 
   const LANGS = [['kk', 'Қазақша', 'Сәлем!'], ['ru', 'Русский', 'Привет!'], ['en', 'English', 'Hello!']];
@@ -48,32 +49,56 @@
     authOpen = true;
     shell(`<h1>${fromLock ? pick('Бұл тіркелгеннен кейін ашылады', 'Это откроется после регистрации', 'This opens after you register') : pick('Тіркелу', 'Регистрация', 'Register')}<small>${pick('Google арқылы кіріп, қысқа сауалнаманы толтырыңыз — сайттың барлық материалы ашылады. Прогресің аккаунтта сақталады.', 'Войдите через Google и ответьте на короткую анкету — откроется весь материал сайта. Прогресс сохранится в аккаунте.', 'Sign in with Google and answer a short questionnaire to open all the material. Your progress is saved to your account.')}</small></h1>
       <button type="button" class="auth-google ob-google">${GOOGLE}${pick('Google арқылы кіру', 'Войти через Google', 'Sign in with Google')}</button>
+      <p class="ob-privacy">${pick('Google бізге атыңызды, поштаңызды және суретіңізді береді.', 'Google передаст нам ваше имя, почту и фото.', 'Google gives us your name, email and picture.')} <a href="#privacy">${pick('Деректерді қорғау', 'Защита данных', 'Data protection')}</a></p>
       <div class="ob-or"><span>${pick('немесе', 'или', 'or')}</span></div>
       <div class="ob-class"><b>${pick('Мен оқушымын — мұғалімнен сынып коды бар', 'Я ученик — у меня есть код класса от учителя', 'I’m a student with a class code from my teacher')}</b>
         <form class="cls-join ob-join"><input name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="${pick('Сынып коды', 'Код класса', 'Class code')}" aria-label="${pick('Сынып коды', 'Код класса', 'Class code')}" required>
           <input name="student" maxlength="40" autocomplete="off" placeholder="${pick('Атың және тегіңнің бірінші әрпі', 'Имя и первая буква фамилии', 'First name and last initial')}" aria-label="${pick('Атың', 'Твоё имя', 'Your name')}" required>
-          <button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join the class')}</button></form><p class="cls-msg" role="status"></p></div>
+          ${window.SANA_CLASS?.agree?.() || ''}<button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join the class')}</button></form><p class="cls-msg" role="status"></p></div>
       <button type="button" class="ob-back">← ${pick('Демоға оралу', 'Вернуться к демо', 'Back to the demo')}</button>`);
     gate.querySelector('.ob-google').addEventListener('click', () => window.SANA_AUTH.signIn());
     gate.querySelector('.ob-back').onclick = () => { closeGate(); maybeTour(); };
+  }
+
+  /* consent, once per account, before anything but the Google name and email is kept (server/privacy.mjs) */
+  function consentStep() {
+    shell(`<h1>${pick('Деректеріңіз туралы', 'О ваших данных', 'About your data')}<small>${pick('Бір рет сұраймыз.', 'Спрашиваем один раз.', 'We ask this once.')}</small></h1>
+      <form class="ob-consent"><ul><li>${pick('Сақтаймыз: атыңыз, поштаңыз, сынып, мақсат және оқу прогресі.', 'Храним: имя, почту, класс, цель и прогресс в учёбе.', 'We keep: your name, email, grade, goal and learning progress.')}</li>
+        <li>${pick('Деректер Қазақстаннан тыс Cloudflare серверлерінде тұрады. Оларды сатпаймыз, жарнама жоқ.', 'Данные лежат на серверах Cloudflare за пределами Казахстана. Мы их не продаём, рекламы нет.', 'The data is on Cloudflare servers outside Kazakhstan. We do not sell it and show no ads.')}</li>
+        <li>${pick('Бәрін кез келген уақытта өзіңіз өшіре аласыз.', 'Всё можно удалить самому в любой момент.', 'You can delete everything yourself at any time.')}</li></ul>
+        <label class="ob-by"><input type="radio" name="by" value="self"><span>${pick('Маған 18 толды, келісемін', 'Мне есть 18, я согласен', 'I am 18 or older and I agree')}</span></label>
+        <label class="ob-by"><input type="radio" name="by" value="parent"><span>${pick('Маған 18 толған жоқ: ата-анам немесе қамқоршым оқып, келісті', 'Мне нет 18: родитель или опекун прочитал и согласен', 'I am under 18: my parent or guardian has read this and agrees')}</span></label>
+        <p class="ob-links"><a href="#privacy">${pick('Толық оқу', 'Прочитать полностью', 'Read in full')}</a><a href="#privacy/parent">${pick('Ата-анаға арналған парақ', 'Лист для родителя', 'Sheet for a parent')}</a></p>
+        <button class="btn">${pick('Жалғастыру', 'Продолжить', 'Continue')}</button><p class="ob-msg" role="status"></p></form>
+      <button type="button" class="ob-back">${pick('Келіспеймін', 'Не согласен', 'I do not agree')}</button>`);
+    const form = gate.querySelector('.ob-consent'), msg = gate.querySelector('.ob-msg'), button = form.querySelector('.btn');
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const by = form.elements.namedItem('by').value;
+      if (!by) { msg.textContent = pick('Екеуінің бірін таңдаңыз.', 'Выберите один из двух вариантов.', 'Choose one of the two.'); return; }
+      button.disabled = true; msg.textContent = '…';
+      if (await window.SANA_AUTH.consent(by)) return;
+      button.disabled = false; msg.textContent = pick('Сақталмады. Интернетті тексеріп, қайталап көріңіз.', 'Не сохранилось. Проверьте интернет и попробуйте снова.', 'Not saved. Check your connection and try again.');
+    };
+    /* a new account that says no is erased at once; an older one is only signed out and can be deleted on #privacy */
+    gate.querySelector('.ob-back').onclick = async () => {
+      if (window.SANA_AUTH.user?.profile || !await window.SANA_AUTH.erase({keepLocal: true})) await window.SANA_AUTH.signOut();
+      closeGate();
+    };
   }
 
   /* the short questionnaire: fixed choices only, nothing typed in */
   const Q = () => ({
     role: [pick('Кім боласыз?', 'Кто вы?', 'Who are you?'), [['student', pick('Оқушы', 'Ученик', 'School student')], ['teacher', pick('Мұғалім', 'Учитель', 'Teacher')], ['university', pick('Студент', 'Студент', 'University student')], ['parent', pick('Ата-ана', 'Родитель', 'Parent')], ['other', pick('Басқа', 'Другое', 'Other')]]],
     grade: [pick('Қай сыныпта оқисыз?', 'В каком вы классе?', 'Which grade are you in?'), ['5', '6', '7', '8', '9', '10', '11'].map(g => [g, g])],
-    goal: [pick('Сайт не үшін керек?', 'Для чего вам сайт?', 'What do you need the site for?'), [['ent', pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')], ['school', pick('Мектеп сабағына көмек', 'Помощь со школьными уроками', 'Help with school lessons')], ['interest', pick('Тарихқа қызығамын', 'Интерес к истории', 'Interest in history')], ['teaching', pick('Сабақ беремін', 'Веду уроки', 'Teaching')]]],
-    region: [pick('Қай өңірден?', 'Из какого региона?', 'Which region are you from?'), [['astana', 'Астана'], ['almaty-city', pick('Алматы қаласы', 'г. Алматы', 'Almaty city')], ['shymkent', 'Шымкент'], ['abai', pick('Абай облысы', 'Абайская обл.', 'Abai Region')], ['akmola', pick('Ақмола облысы', 'Акмолинская обл.', 'Akmola Region')], ['aktobe', pick('Ақтөбе облысы', 'Актюбинская обл.', 'Aktobe Region')], ['almaty', pick('Алматы облысы', 'Алматинская обл.', 'Almaty Region')], ['atyrau', pick('Атырау облысы', 'Атырауская обл.', 'Atyrau Region')], ['east-kz', pick('Шығыс Қазақстан облысы', 'Восточно-Казахстанская обл.', 'East Kazakhstan')], ['zhambyl', pick('Жамбыл облысы', 'Жамбылская обл.', 'Zhambyl Region')], ['zhetysu', pick('Жетісу облысы', 'Область Жетысу', 'Zhetysu Region')], ['west-kz', pick('Батыс Қазақстан облысы', 'Западно-Казахстанская обл.', 'West Kazakhstan')], ['karaganda', pick('Қарағанды облысы', 'Карагандинская обл.', 'Karaganda Region')], ['kostanay', pick('Қостанай облысы', 'Костанайская обл.', 'Kostanay Region')], ['kyzylorda', pick('Қызылорда облысы', 'Кызылординская обл.', 'Kyzylorda Region')], ['mangystau', pick('Маңғыстау облысы', 'Мангистауская обл.', 'Mangystau Region')], ['pavlodar', pick('Павлодар облысы', 'Павлодарская обл.', 'Pavlodar Region')], ['north-kz', pick('Солтүстік Қазақстан облысы', 'Северо-Казахстанская обл.', 'North Kazakhstan')], ['turkistan', pick('Түркістан облысы', 'Туркестанская обл.', 'Turkistan Region')], ['ulytau', pick('Ұлытау облысы', 'Область Улытау', 'Ulytau Region')], ['abroad', pick('Қазақстаннан тыс', 'За пределами Казахстана', 'Outside Kazakhstan')]]],
-    source: [pick('Сайт туралы қайдан білдіңіз? (міндетті емес)', 'Откуда узнали о сайте? (необязательно)', 'How did you hear about the site? (optional)'), [['teacher', pick('Мұғалімнен', 'От учителя', 'From a teacher')], ['friend', pick('Достан', 'От друзей', 'From a friend')], ['social', pick('Әлеуметтік желіден', 'Из соцсетей', 'Social media')], ['search', pick('Интернеттен іздеп', 'Через поиск', 'Search engine')], ['event', pick('Іс-шарадан', 'На мероприятии', 'At an event')], ['other', pick('Басқа', 'Другое', 'Other')]]]
+    goal: [pick('Сайт не үшін керек?', 'Для чего вам сайт?', 'What do you need the site for?'), [['ent', pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')], ['school', pick('Мектеп сабағына көмек', 'Помощь со школьными уроками', 'Help with school lessons')], ['interest', pick('Тарихқа қызығамын', 'Интерес к истории', 'Interest in history')], ['teaching', pick('Сабақ беремін', 'Веду уроки', 'Teaching')]]]
   });
   function profileStep() {
     const q = Q(), name = (window.SANA_AUTH.user.name || '').split(' ')[0];
     const chips = (field, list) => `<div class="ob-chips" role="radiogroup">${list.map(([v, t]) => `<label class="ob-chip"><input type="radio" name="${field}" value="${v}"><span>${t}</span></label>`).join('')}</div>`;
     const field = (f, body, hidden) => `<fieldset class="ob-field" data-f="${f}" ${hidden ? 'hidden' : ''}><legend>${q[f][0]}</legend>${body}</fieldset>`;
-    shell(`<h1>${pick(`Сәлем${name ? ', ' + window.SANA_I18N.escape(name) : ''}!`, `Здравствуйте${name ? ', ' + window.SANA_I18N.escape(name) : ''}!`, `Hello${name ? ', ' + window.SANA_I18N.escape(name) : ''}!`)}<small>${pick('Тіркелуді аяқтау үшін 4 қысқа сұраққа жауап беріңіз. Жауаптар тек платформаны жақсарту үшін қолданылады.', 'Чтобы завершить регистрацию, ответьте на 4 коротких вопроса. Ответы нужны только для улучшения платформы.', 'Answer 4 short questions to finish registering. The answers are used only to improve the platform.')}</small></h1>
+    shell(`<h1>${pick(`Сәлем${name ? ', ' + window.SANA_I18N.escape(name) : ''}!`, `Здравствуйте${name ? ', ' + window.SANA_I18N.escape(name) : ''}!`, `Hello${name ? ', ' + window.SANA_I18N.escape(name) : ''}!`)}<small>${pick('Тіркелуді аяқтау үшін қысқа сұрақтарға жауап беріңіз. Жауаптар тек платформаны жақсарту үшін қолданылады.', 'Чтобы завершить регистрацию, ответьте на короткие вопросы. Ответы нужны только для улучшения платформы.', 'Answer 4 short questions to finish registering. The answers are used only to improve the platform.')}</small></h1>
       <form class="ob-profile">${field('role', chips('role', q.role[1]))}${field('grade', chips('grade', q.grade[1]), true)}${field('goal', chips('goal', q.goal[1]))}
-        ${field('region', `<select name="region" required><option value="">${pick('Таңдаңыз', 'Выберите', 'Choose')}</option>${q.region[1].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`)}
-        ${field('source', `<select name="source"><option value="">—</option>${q.source[1].map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`)}
         <button class="btn ob-save">${pick('Тіркелуді аяқтау', 'Завершить регистрацию', 'Finish registration')}</button><p class="ob-msg" role="status"></p></form>
       <button type="button" class="ob-back">${pick('Басқа аккаунтпен кіру', 'Войти другим аккаунтом', 'Use another account')}</button>`);
     const form = gate.querySelector('.ob-profile'), msg = gate.querySelector('.ob-msg');
@@ -81,8 +106,8 @@
     form.onsubmit = async e => {
       e.preventDefault();
       const v = n => form.elements[n]?.value || '';
-      const body = {role: v('role'), goal: v('goal'), region: v('region'), source: v('source') || undefined, grade: v('role') === 'student' ? v('grade') : undefined};
-      if (!body.role || !body.goal || !body.region || (body.role === 'student' && !body.grade)) { msg.textContent = pick('Барлық міндетті сұраққа жауап беріңіз.', 'Ответьте на все обязательные вопросы.', 'Please answer all the required questions.'); return; }
+      const body = {role: v('role'), goal: v('goal'), grade: v('role') === 'student' ? v('grade') : undefined};
+      if (!body.role || !body.goal || (body.role === 'student' && !body.grade)) { msg.textContent = pick('Барлық міндетті сұраққа жауап беріңіз.', 'Ответьте на все обязательные вопросы.', 'Please answer all the required questions.'); return; }
       form.querySelector('.ob-save').disabled = true; msg.textContent = '…';
       try {
         const r = await fetch('/api/profile', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), cache: 'no-store'});
@@ -98,15 +123,19 @@
     gate.querySelector('.ob-back').onclick = async () => { await window.SANA_AUTH.signOut(); closeGate(); };
   }
 
+  /* the data page can be read before answering */
+  const reading = () => /^#privacy\b/.test(location.hash);
   function next() {
     if (!read().lang) return languageStep();
     if (!authKnown) return shell(`<p class="ob-wait">…</p>`);
+    if (needsConsent()) return reading() ? closeGate() : consentStep();
     if (needsProfile()) return profileStep();
     if (authOpen && !window.SANA_ACCESS?.full()) return;
     closeGate(); maybeTour();
   }
   function openAuth(fromLock) {
     if (window.SANA_ACCESS?.full()) return;
+    if (needsConsent()) return consentStep();
     if (needsProfile()) return profileStep();
     if (!window.SANA_AUTH?.enabled) return;
     authStep(fromLock);
@@ -209,9 +238,13 @@
     ticker = setInterval(place, 150);
     setTimeout(() => layer && show(0), 60);
   }
-  function maybeTour() { if (!read().tour && !layer) setTimeout(tour, 250); }
+  function maybeTour() { if (!read().tour && !layer && !reading()) setTimeout(tour, 250); }
 
-  addEventListener('sana:authchange', () => { if (authKnown && read().lang && (needsProfile() || gate)) next(); });
+  addEventListener('sana:authchange', () => { if (authKnown && read().lang && (needsConsent() || needsProfile() || gate)) next(); });
+  addEventListener('hashchange', () => {
+    if (gate && reading() && read().lang) closeGate();
+    else if (authKnown && read().lang && needsConsent() && !gate) next();
+  });
   addEventListener('hashchange', () => { if (gate && authOpen && window.SANA_ACCESS?.full()) { closeGate(); maybeTour(); } });
   addEventListener('sana:languagechange', () => { if (layer) { steps = STEPS(); show(at); } else if (gate && read().lang && authKnown && !authOpen) next(); });
 

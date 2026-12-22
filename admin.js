@@ -8,7 +8,7 @@
   const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const day = t => t ? new Date(t).toLocaleDateString({kk: 'kk-KZ', ru: 'ru-RU', en: 'en-GB'}[window.SANA_I18N?.lang] || 'ru-RU', {day: '2-digit', month: '2-digit', year: 'numeric'}) : '—';
-  let users = null, filter = '', plusText = null, plusMsg = '';
+  let users = null, filter = '', plusText = null, plusMsg = '', who = null, whoMsg = '';
 
   function labels() {
     const q = window.SANA_ONBOARD?.choices?.() || {};
@@ -35,8 +35,8 @@
     const done = users.filter(u => u.role).length, week = users.filter(u => Date.now() - u.created < 7 * 864e5).length;
     const active = users.filter(u => Date.now() - u.lastSeen < 7 * 864e5).length, blocked = users.filter(u => u.blocked).length;
     root.innerHTML = `<div class="adm-stats"><div><b>${users.length}</b><span>${pick('тіркелген', 'зарегистрировано', 'registered')}</span></div><div><b>${done}</b><span>${pick('сауалнама толтырды', 'заполнили анкету', 'filled in the questionnaire')}</span></div><div><b>${week}</b><span>${pick('соңғы 7 күнде тіркелді', 'новых за 7 дней', 'new in the last 7 days')}</span></div><div><b>${active}</b><span>${pick('7 күнде кірді', 'заходили за 7 дней', 'active in the last 7 days')}</span></div><div><b>${blocked}</b><span>${pick('бұғатталған', 'заблокировано', 'blocked')}</span></div></div>
-      <div class="adm-groups"><div><h3>${pick('Кім', 'Кто', 'Who')}</h3>${counts(users, 'role', L)}</div><div><h3>${pick('Мақсат', 'Цель', 'Goal')}</h3>${counts(users, 'goal', L)}</div><div><h3>${pick('Сынып', 'Класс', 'Grade')}</h3>${counts(users.filter(u => u.role === 'student'), 'grade', L)}</div><div><h3>${pick('Өңір', 'Регион', 'Region')}</h3>${counts(users, 'region', L)}</div><div><h3>${pick('Қайдан білді', 'Откуда узнали', 'Heard from')}</h3>${counts(users, 'source', L)}</div></div>
-      ${endingBox()}${plusBox()}
+      <div class="adm-groups"><div><h3>${pick('Кім', 'Кто', 'Who')}</h3>${counts(users, 'role', L)}</div><div><h3>${pick('Мақсат', 'Цель', 'Goal')}</h3>${counts(users, 'goal', L)}</div><div><h3>${pick('Сынып', 'Класс', 'Grade')}</h3>${counts(users.filter(u => u.role === 'student'), 'grade', L)}</div>${users.some(u => u.region) ? `<div><h3>${pick('Өңір', 'Регион', 'Region')}</h3>${counts(users, 'region', L)}</div>` : ''}${users.some(u => u.source) ? `<div><h3>${pick('Қайдан білді', 'Откуда узнали', 'Heard from')}</h3>${counts(users, 'source', L)}</div>` : ''}</div>
+      ${endingBox()}${oldAnswersBox()}${whoBox()}${plusBox()}
       <div class="adm-tools"><input type="search" class="adm-search" value="${esc(filter)}" placeholder="${pick('Аты, пошта немесе өңір', 'Имя, почта или регион', 'Name, email or region')}" aria-label="${pick('Іздеу', 'Поиск', 'Search')}"><button type="button" class="outline-btn adm-csv">${ic('collection')}${pick('CSV жүктеу', 'Скачать CSV', 'Download CSV')}</button><button type="button" class="outline-btn adm-reload">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div>
       <div class="adm-wrap"><table class="adm-table"><thead><tr><th>${pick('Аты', 'Имя', 'Name')}</th><th>Email</th><th>${pick('Тіркелді', 'Регистрация', 'Registered')}</th><th>${pick('Соңғы кіру', 'Последний вход', 'Last seen')}</th><th>${pick('Кім', 'Кто', 'Who')}</th><th>${pick('Сынып', 'Класс', 'Grade')}</th><th>${pick('Мақсат', 'Цель', 'Goal')}</th><th>${pick('Өңір', 'Регион', 'Region')}</th><th>${pick('Қайдан', 'Откуда', 'Source')}</th><th>${pick('Әрекет', 'Действия', 'Actions')}</th></tr></thead>
       <tbody>${list.map(u => `<tr${u.blocked ? ' class="adm-blocked"' : ''}><td>${esc(u.name || '—')}${u.admin ? ` <span class="adm-tag">${pick('әкімші', 'админ', 'admin')}</span>` : ''}${u.blocked ? ` <span class="adm-tag adm-tag-off">${pick('бұғатталған', 'заблокирован', 'blocked')}</span>` : ''}${u.plus > Date.now() ? ` <span class="adm-tag adm-tag-plus">${pick(`Плюс · ${day(u.plus)} дейін`, `Плюс до ${day(u.plus)}`, `Plus until ${day(u.plus)}`)}</span>` : ''}</td><td>${esc(u.email)}</td><td>${day(u.created)}</td><td>${day(u.lastSeen)}</td><td>${u.role ? esc(L.role?.[u.role] || u.role) : `<span class="adm-none">${pick('сауалнама жоқ', 'нет анкеты', 'no answers')}</span>`}</td><td>${esc(u.grade || '')}</td><td>${esc(L.goal?.[u.goal] || u.goal || '')}</td><td>${esc(L.region?.[u.region] || u.region || '')}</td><td>${esc(L.source?.[u.source] || u.source || '')}</td><td class="adm-act">${actions(u)}</td></tr>`).join('') || `<tr><td colspan="10">${pick('Ешкім табылмады', 'Никого не найдено', 'Nobody found')}</td></tr>`}</tbody></table></div>`;
@@ -50,7 +50,52 @@
       text.oninput = () => { plusText = text.value; };
       root.querySelector('.adm-plus-save').onclick = () => savePlusText(root);
     }
+    const whoForm = root.querySelector('.adm-who');
+    if (whoForm) {
+      whoForm.oninput = () => { who = {operator: whoForm.elements.namedItem('operator').value, contact: whoForm.elements.namedItem('contact').value}; };
+      whoForm.onsubmit = e => { e.preventDefault(); saveWho(root); };
+    }
+    const old = root.querySelector('.adm-old-drop');
+    if (old) old.onclick = () => dropOld(root, ic, old);
     root.querySelector('.adm-reload').onclick = () => { users = null; load(root, ic); };
+  }
+  /* who answers for the data: shown on #privacy; typed here, never kept in the repository */
+  function whoBox() {
+    return `<form class="adm-plus-box adm-who"><h3>${pick('Деректерге жауапты тұлға', 'Ответственный за данные', 'Responsible for the data')}</h3>
+      <p class="adm-note">${pick('«Деректерді қорғау» бетінде және ата-ананың келісім парағында барлығына көрінеді.', 'Это видят все на странице «Защита данных» и на листе согласия родителя.', 'Everyone sees this on the Data protection page and the parent’s consent sheet.')}</p>
+      <label>${pick('Аты-жөні немесе ұйым', 'ФИО или организация', 'Name or organisation')}<input name="operator" maxlength="200" value="${esc(who?.operator || '')}"></label>
+      <label>${pick('Хабарласу: пошта немесе Telegram', 'Связь: почта или Telegram', 'Contact: email or Telegram')}<input name="contact" maxlength="200" value="${esc(who?.contact || '')}"></label>
+      <div class="adm-plus-row"><button class="btn">${pick('Сақтау', 'Сохранить', 'Save')}</button><span class="adm-who-msg" role="status">${esc(whoMsg)}</span></div></form>`;
+  }
+  async function saveWho(root) {
+    const msg = root.querySelector('.adm-who-msg'), say = t => { whoMsg = t; msg.textContent = t; };
+    try {
+      const r = await fetch('/api/admin/privacy', {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({operator: who?.operator || '', contact: who?.contact || ''})});
+      if (!r.ok) throw new Error(String(r.status));
+      who = await r.json();
+      say(pick('Сақталды.', 'Сохранено.', 'Saved.'));
+    } catch { say(pick('Сақталмады. Қайталап көріңіз.', 'Не сохранилось. Попробуйте ещё раз.', 'Not saved. Please try again.')); }
+  }
+  /* region and «how did you hear» are no longer asked; the owner removes the old answers after taking the CSV */
+  function oldAnswersBox() {
+    const n = users.filter(u => u.region || u.source).length;
+    if (!n) return '';
+    return `<section class="adm-plus-box adm-old"><h3>${pick('Ескі жауаптар', 'Старые ответы', 'Old answers')} <b>${n}</b></h3>
+      <p class="adm-note">${pick('Өңір мен «қайдан білдіңіз» енді сұралмайды. Статистика керек болса, алдымен төмендегі CSV-ді жүктеп алыңыз, содан кейін өшіріңіз.', 'Регион и «откуда узнали» больше не спрашиваем. Если нужна статистика, сначала скачайте CSV ниже, потом удалите.', 'Region and “how did you hear” are no longer asked. If you need the statistics, download the CSV below first, then delete.')}</p>
+      <button type="button" class="outline-btn adm-old-drop">${pick('Ескі жауаптарды өшіру', 'Удалить старые ответы', 'Delete the old answers')}</button></section>`;
+  }
+  async function dropOld(root, ic, button) {
+    if (!confirm(pick('Барлық пайдаланушының өңірі мен «қайдан білді» жауабы өшіріледі. Қайтару мүмкін емес. CSV жүктеп алдыңыз ба?', 'У всех пользователей удалятся регион и «откуда узнали». Вернуть нельзя. CSV уже скачали?', 'The region and “how did you hear” answers of all users are deleted for good. Have you downloaded the CSV?'))) return;
+    button.disabled = true;
+    try {
+      for (let i = 0; i < 30; i++) {
+        const r = await fetch('/api/admin/old-answers', {method: 'DELETE', cache: 'no-store'});
+        if (!r.ok) throw new Error(String(r.status));
+        if (!(await r.json()).left) break;
+      }
+      for (const u of users) { u.region = null; u.source = null; }
+    } catch { alert(pick('Әрекет орындалмады. Қайталап көріңіз.', 'Не получилось. Попробуйте ещё раз.', 'That did not work. Please try again.')); }
+    draw(root, ic);
   }
   /* whose Plus ends within a week or ended in the last week: nobody else reminds them to pay */
   function endingBox() {
@@ -134,7 +179,7 @@
     const ask = {
       block: pick(`${who} бұғаттау керек пе? Ол сайттан шығарылады және қайта кіре алмайды.`, `Заблокировать ${who}? Пользователь выйдет из аккаунта и не сможет войти снова.`, `Block ${who}? They are signed out and cannot sign in again.`),
       unblock: pick(`${who} бұғаттан шығару керек пе?`, `Разблокировать ${who}?`, `Unblock ${who}?`),
-      delete: pick(`${who} жою керек пе? Аккаунт, сауалнама, сақталған прогресс және сертификаттар өшіріледі. Ол қайта тіркеле алады.`, `Удалить ${who}? Удалятся запись, анкета, сохранённый прогресс и сертификаты. Пользователь сможет зарегистрироваться заново.`, `Delete ${who}? Their record, answers, saved progress and certificates are removed. They can register again.`)
+      delete: pick(`${who} жою керек пе? Аккаунт, сауалнама, прогресс, монеталар, сертификаттар және (мұғалім болса) сыныптары оқушылардың нәтижелерімен бірге өшіріледі. Ол қайта тіркеле алады.`, `Удалить ${who}? Удалятся запись, анкета, прогресс, монеты, сертификаты и (если это учитель) его классы с результатами учеников. Пользователь сможет зарегистрироваться заново.`, `Delete ${who}? Their record, answers, progress, coins, certificates and (for a teacher) their classes with the students’ results are removed. They can register again.`)
     }[what];
     if (!ask || !confirm(ask)) return;
     try {
@@ -154,6 +199,7 @@
       if (r.status === 403) { root.innerHTML = `<p class="adm-note">${pick('Бұл бет тек әкімшіге ашық.', 'Эта страница доступна только администратору.', 'This page is for administrators only.')}</p>`; return; }
       if (!r.ok) throw new Error(String(r.status));
       users = (await r.json()).users || [];
+      if (!who) who = await fetch('/api/privacy', {cache: 'no-store'}).then(x => x.ok ? x.json() : null).catch(() => null);
       if (plusText === null) plusText = await fetch('/api/plus', {cache: 'no-store'}).then(x => x.ok ? x.json() : {}).then(x => x.text || '').catch(() => '');
       draw(root, ic);
     } catch { root.innerHTML = `<p class="adm-note">${pick('Тізімді жүктеу мүмкін болмады.', 'Не удалось загрузить список.', 'Could not load the list.')}</p>`; }

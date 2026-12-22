@@ -27,7 +27,7 @@
   function setSync(value) { state.sync = value; mount(); }
 
   async function push(beacon = false) {
-    if (!state.user) return;
+    if (!state.user || state.user.consent === false) return; // nothing is saved before consent (server/privacy.mjs)
     clearTimeout(timer); dirty = false;
     const body = JSON.stringify({data: snapshot(), updatedAt: Date.now()});
     if (beacon && navigator.sendBeacon) { navigator.sendBeacon('/api/progress', new Blob([body], {type: 'text/plain'})); return; }
@@ -41,7 +41,7 @@
       setSync('saved');
     } catch { dirty = true; setSync('error'); }
   }
-  function schedule() { if (!state.user || applying) return; dirty = true; clearTimeout(timer); timer = setTimeout(() => push(), 4000); }
+  function schedule() { if (!state.user || state.user.consent === false || applying) return; dirty = true; clearTimeout(timer); timer = setTimeout(() => push(), 4000); }
 
   // Watch the site's own writes; nothing else in the page needs to know about sync.
   Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === store && syncable(String(k))) schedule(); };
@@ -57,6 +57,7 @@
   }
 
   async function firstSync() {
+    if (state.user.consent === false) return 'none';
     setSync('saving');
     try {
       const r = await fetch('/api/progress', {cache: 'no-store'});
@@ -95,6 +96,34 @@
     try { await fetch('/api/auth/session', {method: 'DELETE', cache: 'no-store'}); } catch {}
     state.user = null; rawRemove.call(store, META); setSync('idle');
     dispatchEvent(new CustomEvent('sana:authchange'));
+  }
+
+  /* consent once per account (onboarding.js); then the sync that was waiting for it starts */
+  async function consent(by) {
+    try {
+      const r = await fetch('/api/account/consent', {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({by})});
+      if (!r.ok) return false;
+    } catch { return false; }
+    state.user.consent = true;
+    dispatchEvent(new CustomEvent('sana:authchange'));
+    firstSync();
+    return true;
+  }
+  /* erases the account on the server; the browser copy goes too, or the next sign-in would bring it back */
+  async function erase({keepLocal = false} = {}) {
+    clearTimeout(timer); dirty = false; applying = true;
+    try {
+      const r = await fetch('/api/account', {method: 'DELETE', cache: 'no-store'});
+      if (!r.ok) return false;
+    } catch { return false; } finally { applying = false; }
+    state.user = null;
+    if (!keepLocal) {
+      await window.SANA_CLASS?.leave?.();
+      for (const k of Object.keys(store)) if (/^(sana|tarih)-/.test(k) && k !== 'sana-language') rawRemove.call(store, k);
+    }
+    rawRemove.call(store, META); setSync('idle');
+    dispatchEvent(new CustomEvent('sana:authchange'));
+    return true;
   }
 
   const SYNC_TEXT = {
@@ -139,6 +168,6 @@
   let syncDone;
   const synced = new Promise(resolve => { syncDone = resolve; });
   const ready = start();
-  window.SANA_AUTH = {mount, signIn, signOut, ready, synced, flush: () => push(), get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
+  window.SANA_AUTH = {mount, signIn, signOut, consent, erase, ready, synced, flush: () => push(), get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
     setProfile() { if (state.user) { state.user.profile = true; dispatchEvent(new CustomEvent('sana:authchange')); } }};
 })();
