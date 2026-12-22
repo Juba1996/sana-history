@@ -101,7 +101,7 @@
       const targets=selected?game.moves({square:selected,verbose:true}):[];
       const squares=Array.from({length:8},(_,i)=>[...fileNames].map(f=>squareHtml(f+(8-i),targets,last)).join('')).join('');
       const id=identities[inspected], detail=id?`<a href="${roster[id]?'#person/'+id:rivals[id][2]}">${esc(name(id))} · ${tr('Дерек','Источник','Source')}</a>`:'';
-      return `<div class="ce-match"><header><h1>${title()}</h1><span class="ce-status" role="status">${status()}</span></header>
+      return `<div class="ce-match"><header><h1>${title()}</h1><span class="ce-status${E.outcome(game)?' is-over':''}" role="status">${status()}</span></header>
       <div class="ce-layout"><div class="ce-board-column"><div class="ce-rail"><span>♚ ${tr('Қарсылас','Соперник','Opponent')}</span><small>${levelNames[state.difficulty]}</small></div>
       <div class="ce-board" role="group" aria-label="${tr('Шахмат тақтасы','Шахматная доска','Chessboard')}">${squares}</div>
       <div class="ce-rail"><span>♔ ${tr('Ақтар · сен','Белые · ты','White · you')}</span><small>${tr('Жүріс','Ход','Move')} ${Math.floor(history.length/2)+1}</small></div></div>

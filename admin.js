@@ -206,7 +206,7 @@
   }
   function render(_, ctx) {
     const main = document.getElementById('main');
-    main.innerHTML = `<div class="shell inner adm" data-i18n-skip>${ctx.crumbs([[pick('Пайдаланушылар', 'Пользователи', 'Users')]])}<h1 class="page-title">${pick('Тіркелген пайдаланушылар', 'Зарегистрированные пользователи', 'Registered users')}</h1><div id="adm-root"></div></div>`;
+    main.innerHTML = `<div class="shell inner adm" data-i18n-skip>${ctx.crumbs([[pick('Пайдаланушылар', 'Пользователи', 'Users')]])}<h1 class="page-title">${pick('Тіркелген пайдаланушылар', 'Зарегистрированные пользователи', 'Registered users')}</h1><p class="adm-note"><a class="text-link" href="#comics-admin">${pick('Комикстер редакторы', 'Редактор комиксов', 'Comics editor')}</a></p><div id="adm-root"></div></div>`;
     const root = main.querySelector('#adm-root');
     users ? draw(root, ctx.ic) : load(root, ctx.ic);
     return {title: pick('Пайдаланушылар', 'Пользователи', 'Users')};

@@ -144,25 +144,23 @@
   /* ---------- guide: one card per menu group ---------- */
   const STEPS = () => [
     {sel: null, title: pick('Қош келдің!', 'Добро пожаловать!', 'Welcome!'),
-      text: pick('Сайт қалай құрылғанын бір минутта көрсетейік. Жоғарғы мәзір бес бөлімге топталған.', 'За минуту покажем, как устроен сайт. Верхнее меню собрано в пять разделов.', 'Here is how the site works, in a minute. The top menu is grouped into five sections.')},
+      text: pick('Сайт қалай құрылғанын бір минутта көрсетейік. Жоғарғы мәзір төрт бөлімге топталған.', 'За минуту покажем, как устроен сайт. Верхнее меню собрано в четыре раздела.', 'Here is how the site works, in a minute. The top menu is grouped into four sections.')},
     {sel: '[data-nav="learn"]', open: 'learn', title: pick('1. Оқу', '1. Учёба', '1. Learn'),
       text: pick('Оқу жолы — деңгейлер мен сабақтар, әр деңгейдің соңында сынақ. Жаттығу алаңы ең әлсіз дағдыңды ұсынады. ҰБТ — сынақ тест пен қателер дәптері.', 'Путь обучения — уровни и уроки, в конце каждого уровня проверка. Тренировка подбирает самый слабый навык. ЕНТ — пробный тест и тетрадь ошибок.', 'The learning path has levels and lessons with a checkpoint after each level. Practice picks your weakest skill. UNT has a mock test and a mistake notebook.')},
     {sel: '[data-nav="library"]', open: 'library', title: pick('2. Кітапхана', '2. Библиотека', '2. Library'),
-      text: pick('Атлас бөлімдері, 100 тұлғаның өмірбаяны, 141 карта, уақыт таспасы, бейнелер мен комикстер — бәрі осында.', 'Разделы атласа, биографии 100 личностей, 141 карта, лента времени, видео и комиксы — всё здесь.', 'Atlas sections, 100 biographies, 141 maps, the timeline, videos and comics are all here.')},
+      text: pick('Атлас бөлімдері, 100 тұлғаның өмірбаяны, 141 карта, уақыт таспасы, бейнелер — бәрі осында.', 'Разделы атласа, биографии 100 личностей, 141 карта, лента времени и видео — всё здесь.', 'Atlas sections, 100 biographies, 141 maps, the timeline and videos are all here.')},
     {sel: '[data-nav="games"]', title: pick('3. Ойындар', '3. Игры', '3. Games'),
       text: pick('Тарихи ойындар: шахмат, бекіністер, квест, сайыс және басқалары. Ойнап жүріп тарихты қайталайсың.', 'Исторические игры: шахматы, крепости, квест, дуэль и другие. Играешь — и повторяешь историю.', 'History games: chess, fortresses, a quest, duels and more. You review history as you play.')},
     {sel: '[data-nav="worlds"]', title: pick('4. 3D әлемдер', '4. 3D-миры', '4. 3D worlds'),
       text: pick('Ежелгі қалаларды 3D-де аралап, дәуірді ауыстырып көр. Мұражайлардың 3D-турлары да осында.', 'Гуляй по древним городам в 3D и переключай эпохи. Здесь же 3D-туры по музеям.', 'Walk through ancient cities in 3D and switch between periods. Museum 3D tours are here too.')},
-    {sel: '[data-nav="ask"]', title: pick('5. ЖИ-сұхбат', '5. ИИ-беседа', '5. AI chat'),
-      text: pick('Тарихи тұлғаға өз сөзіңмен сұрақ қой. Атлас кітапханашысы жауапты дереккөзімен көрсетеді.', 'Задай вопрос исторической личности своими словами. Библиотекарь атласа покажет ответ вместе с источником.', 'Ask a historical figure in your own words. The atlas librarian shows each answer with its source.')},
     {sel: '.user-wrap', title: pick('Сенің парақшаң', 'Твоя страница', 'Your page'),
-      text: pick('Ұпайлар, жинақ, шеберхана, сынып және аккаунт осында. Бұл нұсқаулықты да осы жерден қайта ашасың.', 'Здесь очки, коллекция, мастерская, класс и аккаунт. Отсюда же можно снова открыть эти подсказки.', 'Points, collection, workshop, class and account live here. You can replay this guide from here too.')},
+      text: pick('Ұпайлар, жинақ, дүкен, сынып және аккаунт осында. Бұл нұсқаулықты да осы жерден қайта ашасың.', 'Здесь очки, коллекция, магазин, класс и аккаунт. Отсюда же можно снова открыть эти подсказки.', 'Points, collection, shop, class and account live here. You can replay this guide from here too.')},
     {sel: '.sana-language', title: pick('Тіл', 'Язык', 'Language'),
       text: pick('Тілді кез келген уақытта осы жерден ауыстыра аласың. Сәтті оқу!', 'Язык можно сменить здесь в любой момент. Удачной учёбы!', 'Switch the language here at any time. Enjoy learning!')}
   ];
   /* on a phone (≤650px) the top menu is hidden: the steps point at the bottom bar, and what is not on it is in «Мәзір» */
   const onPhone = () => matchMedia('(max-width:650px)').matches;
-  const TAB = {learn: 'learn', library: 'menu', games: 'games', worlds: 'menu', ask: 'menu', '.sana-language': 'menu'};
+  const TAB = {learn: 'learn', library: 'menu', games: 'games', worlds: 'menu', '.sana-language': 'menu'};
   function phoneStep(step) {
     const id = /data-nav="(\w+)"/.exec(step.sel || '')?.[1] || step.sel;
     let tab = TAB[id];

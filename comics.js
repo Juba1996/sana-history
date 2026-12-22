@@ -40,6 +40,15 @@
     remove(number){return this.run('readwrite',store=>store.delete(number));}
   };
   const message=error=>errors[error.message]?pick(...errors[error.message]):pick('Сақтау орындалмады. Байланысты тексеріп, қайталаңыз.','Операция не завершена. Проверьте соединение и повторите.','The operation did not finish. Check your connection and retry.');
+  /* the editor's button is for the site owner; a local copy without sign-in is the owner's too */
+  const owner=()=>Boolean(window.SANA_AUTH?.user?.admin||window.SANA_AUTH?.known&&!window.SANA_AUTH.enabled);
+  /* The menu shows comics only when there is something to read: asked once a visit, kept as «comics-ready» for app.js. */
+  const mark=count=>{try{localStorage.setItem('comics-ready',count?'1':'0');}catch{}};
+  async function check(){
+    try{if(sessionStorage.getItem('comics-asked'))return;sessionStorage.setItem('comics-asked','1');}catch{return;}
+    try{const r=await fetch('/api/comics',{cache:'no-store'});if(r.ok)mark(((await r.json()).issues||[]).length);}catch{}
+  }
+  setTimeout(check,4000);
   function render(id,ctx,admin=false){
     const {esc,crumbs}=ctx,root=document.getElementById('main'),controller=new AbortController();
     const urls=new Set();let closed=false,localMode=false,issues=[],current=null,selected=[],cover=null,busy=false,dirty=false,editingNumber=1,expectedRevision=null;
@@ -65,8 +74,13 @@
     function safeUrl(file){return file.file||file.blob?fileUrl(file):/^\/api\/comics\/media\/[a-f0-9-]{36}\.(png|jpg|webp|pdf)$/.test(file.url||'')?file.url:'';}
     function thumb(file,alt='',previewPdf=false){const url=safeUrl(file);return file.type==='application/pdf'?(previewPdf?`<a class="comics-pdf" href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(pick('PDF қарау','Предпросмотр PDF','Preview PDF'))}">PDF</a>`:`<span class="comics-pdf">PDF</span>`):`<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy">`;}
     function catalogue(){
+      mark(issues.length);
+      if(!issues.length&&!owner()){
+        page(`<section class="comics-hero">${smallTitle()}<p>${pick('Алғашқы шығарылымдар дайындалып жатыр. Дайын болғанда осы жерде және мәзірде пайда болады.','Первые выпуски ещё рисуются. Когда они будут готовы, появятся здесь и в меню.','The first issues are still being drawn. They will appear here and in the menu when they are ready.')}</p><div class="comics-hero-meta"><a class="btn" href="#library">${pick('Кітапхана','Библиотека','Library')}</a></div></section>`);
+        return;
+      }
       const map=new Map(issues.map(issue=>[issue.number,issue]));
-      page(`<section class="comics-hero">${smallTitle()}<p>${pick('Қазақ хандығының қалыптасуы туралы суретті хикая. Он бес шығарылым — бір тарихи сапар.','Графическая история становления Казахского ханства. Пятнадцать выпусков — одно путешествие в прошлое.','A graphic story of the formation of the Kazakh Khanate. Fifteen issues, one journey into the past.')}</p><div class="comics-hero-meta"><span>${issues.length} / 15 ${pick('шығарылым қолжетімді','выпусков доступно','issues available')}</span><a class="outline-btn" href="#comics-admin">${pick('Комикс қосу','Добавить комикс','Add a comic')}</a></div></section>
+      page(`<section class="comics-hero">${smallTitle()}<p>${pick('Қазақ хандығының қалыптасуы туралы суретті хикая. Он бес шығарылым — бір тарихи сапар.','Графическая история становления Казахского ханства. Пятнадцать выпусков — одно путешествие в прошлое.','A graphic story of the formation of the Kazakh Khanate. Fifteen issues, one journey into the past.')}</p><div class="comics-hero-meta"><span>${issues.length} / 15 ${pick('шығарылым қолжетімді','выпусков доступно','issues available')}</span>${owner()?`<a class="outline-btn" href="#comics-admin">${pick('Комикс қосу','Добавить комикс','Add a comic')}</a>`:''}</div></section>
         <p class="comics-context">${pick('Көркем тарихи реконструкция. Деректер мен авторлық көріністер әр шығарылымның түсіндірмесінде ажыратылады.','Художественная историческая реконструкция. Факты и авторские сцены поясняются в примечаниях к каждому выпуску.','An artistic historical reconstruction. Facts and imagined scenes are distinguished in each issue’s notes.')}</p>
         <div class="comics-grid">${Array.from({length:15},(_,i)=>{
           const n=i+1,issue=map.get(n),name=issue?localized(issue.title):pick('Әзірге жүктелмеген','Пока не загружен','Not uploaded yet');

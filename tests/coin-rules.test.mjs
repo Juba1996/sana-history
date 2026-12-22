@@ -35,7 +35,7 @@ test('unknown reason or ref is refused', () => {
   const w = R.emptyWallet();
   assert.equal(R.earn(w, {reason: 'gift', ref: 'x'}, ctx()).error, 'unknown_reason');
   assert.equal(R.earn(w, {reason: 'lesson', ref: 'nope'}, ctx()).error, 'unknown_ref');
-  assert.equal(R.earn(w, {reason: 'game', ref: 'chess'}, ctx()).error, 'unknown_ref');
+  assert.equal(R.earn(w, {reason: 'game', ref: 'poker'}, ctx()).error, 'unknown_ref');
   assert.equal(R.earn(w, {reason: 'unit', ref: 'stone-botai'}, ctx()).error, 'unknown_ref');
 });
 

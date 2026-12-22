@@ -163,7 +163,7 @@ test('the live class battle in the browser', {skip: !chromium && 'playwright is 
     await phone.page.locator(`.cb-option[data-pos="${(rightPos(room) + 1) % 4}"]`).click();
     await phone.page.locator('.cbl-result').waitFor();
     assert.match(await phone.page.locator('.cbl-result').innerText(), /Қате/);
-    assert.match(await phone.page.locator('.cbl-result').innerText(), new RegExp(Q.get(wrongId).a[0][0].slice(0, 12)), 'the right answer is shown');
+    assert.match(await phone.page.locator('.cbl-result').innerText(), new RegExp(Q.get(wrongId).a[0][0].slice(0, 12).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'the right answer is shown');
     const book = await phone.page.evaluate(() => JSON.parse(localStorage.getItem('sana-ent-mistakes') || '{}'));
     assert.deepEqual(Object.keys(book), [wrongId], 'the wrong answer goes to the UNT notebook');
 

@@ -164,7 +164,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   await t.test('a student who has just joined sees the homework at once', async () => {
     const api = (m, p, b) => p.endsWith('/join') ? {status: 201, json: {class: {code: 'ABCDEF', name: '9 А', teacher: 'Айгүл'}, studentId: MEMBER.studentId, token: MEMBER.token}} : me()(m, p);
     const {page, errors} = await open('#home', {classApi: api});
-    await page.evaluate(() => document.getElementById('main').insertAdjacentHTML('afterbegin', window.SANA_CLASS.panel(() => '')));
+    await page.evaluate(() => document.getElementById('main').insertAdjacentHTML('afterbegin', '<div>' + window.SANA_CLASS.joinForm() + '</div>'));
     await page.locator('.cls-join input[name="code"]').fill('ABCDEF');
     await page.locator('.cls-join input[name="student"]').fill('Дана');
     await page.locator('.cls-join input[name="agree"]').check();

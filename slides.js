@@ -64,7 +64,7 @@
     const ids = [...new Set(idPart.split(',').filter(Boolean))].slice(0, 3);
     const lang = LANGS.includes(langPart) ? langPart : window.SANA_I18N?.lang || 'kk';
     const title = pick('Презентация', 'Презентация', 'Slides');
-    const back = ids.length === 1 && lessonById(ids[0]) ? '#lesson/' + ids[0] : '#class';
+    const back = ids.length === 1 && lessonById(ids[0]) ? '#lesson/' + ids[0] : '#class/-/slides';
     main.innerHTML = `<div class="slides-page" data-i18n-skip><p class="slides-msg">${pick('Жүктелуде…', 'Загрузка…', 'Loading…')}</p></div>`;
     const page = main.firstElementChild;
     let alive = true, at = 0, slides = [];

@@ -5,7 +5,7 @@
   const language = () => window.SANA_I18N?.lang || 'kk';
   const providerKey = 'sana-interview-provider';
   let providerChoice;
-  function selectedProvider() { if(providerChoice)return providerChoice;try { return localStorage.getItem(providerKey)==='gemini'?'gemini':'qolda'; } catch { return 'qolda'; } }
+  function selectedProvider() { if(providerChoice)return providerChoice;try { return (localStorage.getItem(providerKey)||(window.SANA_AUTH?.user?.plus>Date.now()?'gemini':''))==='gemini'?'gemini':'qolda'; } catch { return 'qolda'; } }
   const model = {
     size: 2075617856,
     file: 'Qolda-Q3_K_M.gguf',
@@ -202,6 +202,7 @@
           await candidate.loadModel([weights], {n_ctx:2048, n_batch:128, n_threads:Math.min(4,navigator.hardwareConcurrency || 1), n_gpu_layers});
           signal.throwIfAborted();
           engine = candidate;
+          document.getElementById('ask-way')?.setAttribute('hidden','');
           return engine;
         } catch (error) {
           await candidate.exit().catch(()=>{});
@@ -271,6 +272,8 @@
     root.innerHTML = `<div class="shell inner ask-page interview">${crumbs([[title]])}
       <h1 class="page-title" data-i18n-skip>${title}</h1><p class="ask-intro" data-i18n-skip>${pick('Сұрағыңды өз сөзіңмен қой. ЖИ тұлғаның атынан жауап құрастырады. Бұл — тарихи дерекке сүйенген оқу диалогі.','Задавай вопросы своими словами. ИИ составляет ответ от лица исторического персонажа, опираясь на материалы сайта.','Ask in your own words. AI composes a reply in the voice of a historical figure using the site materials.')}</p>
       <p class="interview-reconstruction" data-i18n-skip>${pick('Оқу реконструкциясы · Жауаптар тұлғаның шынайы дәйексөздері емес.','Учебная реконструкция · Ответы не являются подлинными цитатами.','Educational reconstruction · Replies are not authentic quotations.')}</p>
+      <div class="ask-way" id="ask-way" data-i18n-skip hidden><p>${pick('Тұлға жауап беруі үшін SANA Плюс, өз Gemini кілтің немесе 2 ГБ модель керек. Оларсыз да атлас материалдарынан жауап табуға болады, ол тегін.','Чтобы личность отвечала, нужен SANA Плюс, свой ключ Gemini или модель на 2 ГБ. Без них можно бесплатно искать ответы в материалах атласа.','For the figure to answer you need SANA Plus, your own Gemini key or a 2 GB model. Without them you can search the atlas for answers, free of charge.')}</p>
+        <div><a class="btn" href="#ask/library">${pick('Атластан іздеу','Искать в атласе','Search the atlas')}</a><a class="outline-btn" href="#plus">SANA ${pick('Плюс','Плюс','Plus')}</a></div></div>
       <div class="ask-layout"><aside class="ask-side"><label class="ask-pick"><span>${pick('Сұхбаттас','Собеседник','Historical figure')}</span><select id="ask-person">${options}</select></label>
       <fieldset class="interview-provider" data-i18n-skip><legend>${pick('ЖИ таңдау','Выбор ИИ','Choose your AI')}</legend>
         <label class="interview-provider-card ${provider==='qolda'?'selected':''}"><input type="radio" name="interview-provider" value="qolda" ${provider==='qolda'?'checked':''}><span><strong>Qolda</strong><small>${pick('Осы құрылғыда','На устройстве','On this device')}</small></span><span class="interview-provider-icon">${ic('box')}</span></label>
@@ -309,9 +312,12 @@
     let controller=null, disposed=false, cloudReady=false, cloudMode=null, activeQuestion='';
     const keyBox=find('gemini-key'), keyForm=keyBox.querySelector('[data-key-form]'), keySaved=keyBox.querySelector('[data-key-saved]');
     function cloudMessage(message) { if(disposed)return; find('ask-cloud-status').textContent=message; report(message); controls(false); }
+    /* what the chat needs, until one of the three ways to get an answer is there */
+    function wayNote() { find('ask-way').hidden=Boolean(geminiKey.get()||engine||window.SANA_AUTH?.user?.plus>Date.now()); }
     function showKey() {
       const key=geminiKey.get();
       keySaved.hidden=!key; keyForm.hidden=!!key;
+      wayNote();
       keySaved.querySelector('[data-key-mask]').textContent=key?'…'+key.slice(-4):'';
       keyForm.querySelector('[data-key-remember]').checked=geminiKey.remembered();
     }
@@ -453,6 +459,7 @@
         cloudMessage(cloudReady?`${readyMessage()} ${pick(`Бүгін тағы ${data.left} жауап.`,`Сегодня осталось ответов: ${data.left}.`,`${data.left} answers left today.`)}`:onlineError(data.configured===true?'plus_required':'not_configured'));
       }).catch(()=>{if(!geminiKey.get())cloudMessage(onlineError('not_configured'));});
     }
+    wayNote();
     if(provider==='gemini') {
       showKey();
       if(geminiKey.get()) { cloudReady=true;cloudMode='key';cloudMessage(readyMessage()); }

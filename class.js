@@ -116,20 +116,43 @@
     try { await api(`/${m.code}/leave`, 'POST', {studentId: m.studentId, token: m.token}); } catch {}
     forget();
   }
-  function panel(ic) {
-    const m = member();
-    if (m) return `<section class="cls-panel cls-joined" data-i18n-skip><div><h2>${ic('people')} ${pick('Сен сыныптасың', 'Ты в классе', 'You are in a class')}: «${esc(m.className)}»</h2>
-      <p>${pick(`Мұғалім: ${esc(m.teacher || '—')}. Оқушы аты: ${esc(m.name)}. Сынақ тесттерінің нәтижелері мұғалімге жіберіледі.`, `Учитель: ${esc(m.teacher || '—')}. Твоё имя: ${esc(m.name)}. Результаты пробных тестов отправляются учителю.`, `Teacher: ${esc(m.teacher || '—')}. Your name: ${esc(m.name)}. Your mock-test results are sent to the teacher.`)}</p></div>
-      <button type="button" class="outline-btn" data-class-act="leave">${pick('Сыныптан шығу', 'Выйти из класса', 'Leave the class')}</button>${window.SANA_BATTLE?.bannerHtml() || ''}</section>`;
-    return `<section class="cls-panel" data-i18n-skip>
-      <div class="cls-role"><h2>${ic('people')} ${pick('Мен оқушымын', 'Я ученик', "I'm a student")}</h2>
-        <p>${pick('Мұғалім берген кодты енгіз — сынақ тесттерінің нәтижелері оған көрінеді.', 'Введи код от учителя — он увидит результаты твоих пробных тестов.', 'Enter the code from your teacher so they can see your mock-test results.')}</p>
-        <form class="cls-join"><input name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="${pick('Код', 'Код', 'Code')}" aria-label="${pick('Сынып коды', 'Код класса', 'Class code')}" required>
+  const joinForm = () => `<form class="cls-join"><input name="code" maxlength="6" autocomplete="off" spellcheck="false" placeholder="${pick('Код', 'Код', 'Code')}" aria-label="${pick('Сынып коды', 'Код класса', 'Class code')}" required>
           <input name="student" maxlength="40" autocomplete="off" placeholder="${pick('Атың және тегіңнің бірінші әрпі', 'Имя и первая буква фамилии', 'First name and last initial')}" aria-label="${pick('Атың', 'Твоё имя', 'Your name')}" required>
-          ${agree()}<button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join')}</button></form><p class="cls-msg" role="status"></p></div>
-      <div class="cls-role"><h2>${ic('award')} ${pick('Мен мұғаліммін', 'Я учитель', "I'm a teacher")}</h2>
-        <p>${pick('Сынып құрып, кодты оқушыларға бер. Әр оқушының нәтижесін, сыныптың әлсіз тақырыптарын және жиі қате жіберілетін сұрақтарды көресің.', 'Создай класс и раздай код ученикам. Увидишь результаты каждого ученика, слабые темы класса и вопросы, в которых чаще всего ошибаются.', 'Create a class and give the code to students. You will see each student’s results, the class’s weak topics and the questions most often answered wrongly.')}</p>
-        <a class="btn" href="#class">${pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard')}</a></div></section>`;
+          ${agree()}<button class="btn">${pick('Сыныпқа кіру', 'Войти в класс', 'Join')}</button></form><p class="cls-msg" role="status"></p>`;
+
+  /* ---------- «Менің сыныбым»: the student's side of #class ---------- */
+  function myClass(ctx) {
+    const {ic} = ctx, m = member();
+    if (!m) return `<section class="cls-role cls-enter"><h2>${ic('people')} ${pick('Мұғалімнің коды бар ма?', 'Есть код от учителя?', 'Have a code from your teacher?')}</h2>
+        <p>${pick('Кодты енгіз. Мұғалімнің тапсырмалары мен сынып сайысы осында шығады, ал мұғалім нәтижелеріңді көреді.', 'Введи код. Здесь появятся задания учителя и битвы класса, а учитель увидит твои результаты.', 'Enter the code. Homework and class battles will appear here, and your teacher will see your results.')}</p>
+        ${joinForm()}</section>
+      <p class="cls-teach">${pick('Мұғалімсіз бе?', 'Вы учитель?', 'Are you a teacher?')} <a class="text-link" href="#class/-/teacher">${pick('Мұғалім кабинетін ашу', 'Открыть кабинет учителя', 'Open the teacher dashboard')}</a></p>`;
+    const battles = window.SANA_BATTLE?.bannerHtml() || '', list = window.SANA_HOMEWORK?.classList?.(ctx.state) || '';
+    return `<section class="cls-role cls-me"><h2>${ic('people')} ${esc(m.className)}</h2>
+        <p>${pick(`Мұғалім: ${esc(m.teacher || '—')}. Сенің атың: ${esc(m.name)}.`, `Учитель: ${esc(m.teacher || '—')}. Твоё имя: ${esc(m.name)}.`, `Teacher: ${esc(m.teacher || '—')}. Your name: ${esc(m.name)}.`)}</p>
+        <p>${pick('Мұғалім тапсырмаларыңның, ҰБТ сынақ тесттерінің және сынып сайыстарының нәтижесін көреді.', 'Учитель видит результаты твоих заданий, пробных тестов ЕНТ и битв класса.', 'Your teacher sees the results of your homework, UNT mock tests and class battles.')}</p></section>
+      ${battles}
+      <section class="cls-role cls-tasks"><h2>${ic('check')} ${pick('Мұғалімнің тапсырмалары', 'Задания учителя', 'Homework from your teacher')}</h2>
+        ${list || `<p>${pick('Әзірге тапсырма жоқ. Мұғалім бергенде, осында және басты бетте шығады.', 'Пока заданий нет. Когда учитель их даст, они появятся здесь и на главной.', 'No homework yet. When your teacher sets some, it appears here and on the home page.')}</p>`}</section>
+      <p class="cls-teach"><button type="button" class="text-link" data-class-act="leave">${pick('Сыныптан шығу', 'Выйти из класса', 'Leave the class')}</button></p>`;
+  }
+  function myPage(ctx) {
+    const main = document.getElementById('main'), title = pick('Менің сыныбым', 'Мой класс', 'My class');
+    main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${ctx.crumbs([[title]])}<h1 class="page-title">${title}</h1><div class="cls-out"></div></div>`;
+    const out = main.querySelector('.cls-out');
+    const draw = () => { if (out.isConnected) out.innerHTML = myClass(ctx); else removeEventListener('sana:classhomework', draw); };
+    draw();
+    if (member()) { addEventListener('sana:classhomework', draw); refreshHomework(); flushHomework(); }
+    /* somebody who already has classes is a teacher, whatever the questionnaire says */
+    else if (window.SANA_AUTH?.user) api('').then(r => { if (out.isConnected && r.ok && r.data?.classes?.length) location.replace('#class/-/teacher'); }).catch(() => {});
+    return {title};
+  }
+  /* one line on the ЕНТ page: who sees the mock tests, or where to enter the code */
+  function entLine(ic) {
+    const m = member();
+    if (!m && window.SANA_AUTH?.user?.role === 'teacher') return '';
+    return `<a class="ent-plan-strip" href="#class" data-i18n-skip><span class="ent-mode-icon">${ic('people')}</span><span><strong>${m ? pick('Менің сыныбым', 'Мой класс', 'My class') + ': ' + esc(m.className) : pick('Мұғалімнің коды бар ма?', 'Есть код от учителя?', 'Have a code from your teacher?')}</strong>
+      <small>${m ? pick('Сынақ тесттерінің нәтижесін мұғалім көреді.', 'Результаты пробных тестов видит учитель.', 'Your teacher sees your mock-test results.') : pick('Сыныпқа қосыл — мұғалім сынақ тесттеріңді көреді.', 'Войди в класс — учитель увидит твои пробные тесты.', 'Join the class so your teacher can see your mock tests.')}</small></span><span class="text-link">${pick('Ашу', 'Открыть', 'Open')}</span></a>`;
   }
   document.addEventListener('submit', async e => {
     const form = e.target.closest?.('.cls-join');
@@ -165,7 +188,7 @@
     }
     if (act === 'delete-class') {
       if (!confirm(pick('Сыныпты және оның барлық нәтижелерін өшіру керек пе?', 'Удалить класс и все его результаты?', 'Delete the class and all its results?'))) return;
-      await api(`/${btn.dataset.code}`, 'DELETE'); location.hash = '#class';
+      await api(`/${btn.dataset.code}`, 'DELETE'); location.hash = '#class/-/teacher';
     }
     if (act === 'delete-hw') {
       if (!confirm(pick('Тапсырманы өшіру керек пе? Оқушылар оны енді көрмейді.', 'Удалить задание? Ученики перестанут его видеть.', 'Delete this homework? Students will no longer see it.'))) return;
@@ -270,7 +293,7 @@
         <td><button type="button" class="cls-x" data-class-act="remove" data-code="${c.code}" data-id="${st.id}" data-name="${esc(st.name)}" aria-label="${pick('Шығару', 'Удалить', 'Remove')}">×</button></td></tr>`;
     };
     return `<section class="cls-code-card"><div><span class="eyebrow">${pick('Сынып коды', 'Код класса', 'Class code')}</span><strong>${c.code}</strong>
-        <p>${pick('Оқушылар: «ҰБТ» бөлімі → «Мен оқушымын» → осы код және аты.', 'Ученикам: раздел «ЕНТ» → «Я ученик» → этот код и имя.', 'Students: the UNT page → “I’m a student” → this code and their name.')}</p></div>
+        <p>${pick('Оқушылар: «Мәзір» → «Менің сыныбым» → осы код және аты.', 'Ученикам: «Меню» → «Мой класс» → этот код и имя.', 'Students: “Menu” → “My class” → this code and their name.')}</p></div>
         <div class="cls-code-actions"><button type="button" class="outline-btn" data-class-act="copy" data-code="${c.code}">${pick('Кодты көшіру', 'Скопировать код', 'Copy code')}</button><button type="button" class="outline-btn" data-class-act="refresh">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div></section>
       <div class="cls-tiles"><div><strong>${students.length}</strong><span>${pick('оқушы', 'учеников', 'students')}</span></div><div><strong>${s.tests}</strong><span>${pick('тест тапсырылды', 'тестов пройдено', 'tests taken')}</span></div>
         <div><strong>${s.tests ? s.avg + '%' : '—'}</strong><span>${pick('орташа нәтиже', 'средний результат', 'average score')}</span></div><div><strong>${s.last ? fmtDate(s.last) : '—'}</strong><span>${pick('соңғы белсенділік', 'последняя активность', 'last activity')}</span></div></div>
@@ -296,7 +319,7 @@
     try { r = await api(id ? '/' + id : ''); } catch { out.innerHTML = down; return; }
     if (r.status === 401) { out.innerHTML = signin; return; }
     if (r.status === 503 || r.status === 404 && !id) { out.innerHTML = down; return; }
-    if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
+    if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class/-/teacher">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
     if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); window.SANA_BATTLE?.bindTeacher(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
     if (location.hash === '#class/-/homework' && r.data.classes.length === 1) { location.replace(`#class/${r.data.classes[0].code}/homework`); return; }
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
@@ -338,11 +361,13 @@
     if (dl) dl.onclick = () => { if (!form.reportValidity()) return; window.SANA_SLIDES_PPTX?.fromLessons(chosen(), lang(), dl, form.querySelector('.cls-msg')); };
   }
 
+  /* #class opens the side of the person: a teacher's classes or the student's own class; #class/-/<part> is always the teacher's */
   function render(id, ctx) {
+    const code = /^[A-Za-z0-9]{6}$/.test(id || '') ? id.toUpperCase() : '';
+    if (!code && !location.hash.split('/')[2] && window.SANA_HOME.view(ctx.state).kind !== 'teacher') return myPage(ctx);
     const {ic, crumbs} = ctx, main = document.getElementById('main');
     const title = pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard');
-    const code = /^[A-Za-z0-9]{6}$/.test(id || '') ? id.toUpperCase() : '';
-    main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${crumbs(code ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title, '#class'], [code]] : [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title]])}
+    main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${crumbs(code ? [[title, '#class/-/teacher'], [code]] : [[title]])}
       <div class="eyebrow">${ic('people')} ${pick('Мұғалім режимі', 'Режим учителя', 'Teacher mode')}</div><h1 class="page-title">${code || title}</h1>
       <div class="cls-out"><p class="cls-loading">${pick('Жүктелуде…', 'Загрузка…', 'Loading…')}</p></div></div>`;
     /* #class/<code>/homework, #class/<code>/battle and #class/-/slides open the page at that part */
@@ -350,8 +375,8 @@
     load(code, ic, main.querySelector('.cls-out')).then(() => { if (part && main.isConnected) main.querySelector(part)?.scrollIntoView({block: 'start', behavior: 'instant'}); });
     return {title};
   }
-  P.register('class', {nav: 'ent', render});
-  window.SANA_CLASS = {submit, panel, agree, leave, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework,
+  P.register('class', {nav: 'class', render});
+  window.SANA_CLASS = {submit, joinForm, entLine, agree, leave, joined: () => Boolean(member()), flush, homework, refreshHomework, sendHomework, flushHomework,
     member, api, battles, markBattle, rerender};
   setTimeout(flush, 3000);
   if (member()) { refreshHomework(); flushHomework(); }

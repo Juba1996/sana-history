@@ -154,7 +154,7 @@ test('teacher slides as a PowerPoint file', {skip: !chromium && 'playwright is n
   });
 
   await t.test('the teacher block downloads two lessons in one file', async () => {
-    const {page} = await open('#class');
+    const {page} = await open('#class/-/slides');
     const block = page.locator('.cls-slides');
     await block.locator('select[name="lesson"]').nth(0).selectOption('saka-issyk');
     await block.locator('select[name="lesson"]').nth(1).selectOption('usun-kangju');
@@ -165,7 +165,7 @@ test('teacher slides as a PowerPoint file', {skip: !chromium && 'playwright is n
   });
 
   await t.test('the teacher block makes a file in another language', async () => {
-    const {page, errors} = await open('#class');
+    const {page, errors} = await open('#class/-/slides');
     const block = page.locator('.cls-slides');
     await block.locator('select[name="lesson"]').nth(0).selectOption('saka-issyk');
     await block.locator('select[name="lang"]').selectOption('ru');

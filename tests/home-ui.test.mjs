@@ -64,7 +64,7 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     assert.equal(await page.locator('.hm-lead a.hm-btn').getAttribute('href'), '#lesson/stone-botai');
     assert.equal(await page.locator('.hm-tile').count(), 4);
     assert.equal(await page.locator('#homework-card').count(), 0);
-    assert.equal(await page.locator('.hm-teach a[href="#class"]').count(), 1);
+    assert.equal(await page.locator('.hm-teach a[href="#class/-/teacher"]').count(), 1);
     assert.equal(await page.locator('#demo-bar').isVisible(), false);
     assert.ok(await screens(page) < 2.8, String(await screens(page)));
     await page.locator('.hm-login').click();
@@ -223,7 +223,7 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     const {page, errors} = await open('#library', {user: ZERE});
     const hrefs = sel => page.locator(sel).evaluateAll(n => n.map(a => a.getAttribute('href')));
     const library = await hrefs('#main a');
-    for (const h of ['#section/history', '#section/traditions', '#section/music', '#section/sport', '#section/language', '#section/life', '#section/architecture', '#people/all', '#maps', '#timeline', '#videos', '#comics', '#ask'])
+    for (const h of ['#section/history', '#section/traditions', '#section/music', '#section/sport', '#section/language', '#section/life', '#section/architecture', '#people/all', '#maps', '#timeline', '#videos', '#ask'])
       assert.ok(library.includes(h), h);
     await page.goto(base + '#home/catalog'); await page.waitForTimeout(400);
     assert.match(page.url(), /#library$/);

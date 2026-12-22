@@ -95,7 +95,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     assert.equal(await visible(page, '#menu-sheet'), true);
     assert.equal(await page.locator('#tabbar [data-tab="menu"]').getAttribute('aria-expanded'), 'true');
     const links = await page.locator('#menu-sheet a').evaluateAll(n => n.map(a => a.getAttribute('href')));
-    for (const href of ['#people', '#maps', '#timeline', '#videos', '#comics', '#worlds', '#ask', '#ent', '#practice', '#collection', '#shop', '#class', '#about'])
+    for (const href of ['#people', '#maps', '#timeline', '#videos', '#worlds', '#ent', '#practice', '#collection', '#shop', '#class', '#about'])
       assert.ok(links.includes(href), href + ' is in the sheet');
     assert.equal(await page.locator('#menu-sheet select').count(), 1);
     assert.equal(await page.locator('#menu-sheet .auth-google').isVisible(), true);
@@ -201,7 +201,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     await page.locator('.pl-tour-card [data-t="next"]').click();
     assert.equal(await holeIn('games'), true, 'games');
     assert.equal(await visible(page, '#mast .nav-menu:not([hidden])'), false);
-    for (let i = 0; i < 4; i++) await page.locator('.pl-tour-card [data-t="next"]').click();
+    for (let i = 0; i < 3; i++) await page.locator('.pl-tour-card [data-t="next"]').click();
     assert.equal(await holeIn('menu'), true, 'the language is in the menu');
     assert.match(await page.locator('.pl-tour-card').innerText(), /Мәзір/);
     assert.deepEqual(errors, []);

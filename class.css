@@ -49,3 +49,15 @@
 .cls-ai-tag{display:inline-block;padding:0 8px;border-radius:99px;background:#3b3423;color:#f2d38b;font-size:.85rem}
 .cls-hw-none td{color:#a9b4b3}
 .cls-hw-actions{margin:12px 0 0}
+/* «Менің сыныбым» (the student's #class) */
+.cls-page .cls-out:has(.cls-enter,.cls-me){display:grid;gap:22px;max-width:760px}
+.cls-mine{list-style:none;margin:0;padding:0;display:grid}
+.cls-mine a{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 0;color:inherit;text-decoration:none}
+.cls-mine li+li a{border-top:1px solid #6b5a3a40}
+.cls-mine b{display:block;line-height:1.35}.cls-mine small{font-size:.9rem;opacity:.85}
+.cls-mine a:hover b{text-decoration:underline}
+.cls-teach{margin:0;font-size:.95rem}.cls-teach .text-link{min-height:44px;display:inline-flex;align-items:center}
+/* coins for a finished game (game-coins.js) */
+.gc-say{position:fixed;z-index:60;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 40px);box-sizing:border-box;margin:0;padding:12px 20px;border-radius:9px;background:#fbf3e0;color:#13212f;font-weight:700;text-align:center;box-shadow:0 6px 22px #0a1a3890}
+.ask-way{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin:0 0 22px;padding:16px 20px;border-radius:9px;background:#234685;color:#fbf3e0}
+.ask-way[hidden]{display:none}.ask-way p{flex:1 1 320px;margin:0;line-height:1.5}.ask-way div{display:flex;flex-wrap:wrap;gap:10px}.ask-way .outline-btn{color:#fbf3e0;border-color:#fbf3e0}

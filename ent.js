@@ -91,7 +91,7 @@
       ${notebook().length ? `<section class="ent-notebook"><div><h2>${pick('Қателер дәптері', 'Тетрадь ошибок', 'Mistakes notebook')}</h2>
         <p>${pick(`Қате жіберген ${notebook().length} сұрағың сақталды. Дұрыс жауап берген сұрақ дәптерден өшеді.`, `Сохранено вопросов с ошибками: ${notebook().length}. Вопрос пропадает из тетради, когда ответишь на него верно.`, `${notebook().length} questions you got wrong are saved. A question leaves the notebook once you answer it correctly.`)}</p></div>
         <button type="button" class="btn" data-act="notebook">${pick('Қателерді қайталау', 'Повторить ошибки', 'Practise mistakes')}</button></section>` : ''}
-      ${window.SANA_CLASS ? window.SANA_CLASS.panel(ic) : ''}
+      ${window.SANA_CLASS ? window.SANA_CLASS.entLine(ic) : ''}
       ${results.length ? `<section class="ent-progress"><h2>${pick('Менің прогресім', 'Мой прогресс', 'My progress')}</h2>
         <div class="ent-chart" role="img" aria-label="${esc(pick('Соңғы тесттердің нәтижелері', 'Результаты последних тестов', 'Recent test scores'))}">${results.slice(-10).map(r => `<span title="${r.score}/${r.total}"><i style="height:${Math.max(4, Math.round(r.score / r.total * 100))}%"></i><b>${r.score}</b></span>`).join('')}</div>
         ${weak ? `<p>${pick('Көбірек қайталау керек:', 'Стоит повторить:', 'Worth revising:')} <strong>${esc(p(ERAS[weak[0]]))}</strong> (${Math.round(weak[1][0] / weak[1][1] * 100)}%)</p>` : ''}</section>` : ''}

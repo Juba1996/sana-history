@@ -40,7 +40,7 @@ test('the teacher AI page', {skip: !chromium && 'playwright is not installed'}, 
     const errors = [], posts = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/api/auth/me', r => r.fulfill({json: signedIn
-      ? {enabled: true, clientId: 'x', user: {name: 'Мұғалім', email: 't@example.com', picture: '', profile: true, admin}}
+      ? {enabled: true, clientId: 'x', user: {name: 'Мұғалім', email: 't@example.com', picture: '', profile: true, role: 'teacher', admin}}
       : {enabled: true, clientId: 'x', user: null}}));
     await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
     await page.route('**/api/coins**', r => r.fulfill({json: {balance: 0, today: {earned: 0, cap: 100}, streak: 0, owned: [], log: [], welcomed: true}}));
@@ -173,7 +173,7 @@ test('the teacher AI page', {skip: !chromium && 'playwright is not installed'}, 
   await t.test('without a class the teacher is sent to make one', async () => {
     const {page, errors} = await open('#teacher-ai', {recent: QUIZ, classes: []});
     await page.click('.tai-result .tai-assign');
-    await page.waitForSelector('.tai-hw a[href="#class"]');
+    await page.waitForSelector('.tai-hw a[href="#class/-/teacher"]');
     assert.deepEqual(errors, []);
     await page.close();
   });

@@ -177,6 +177,14 @@
     </section>`;
   }
 
+  /* every homework of the class for «Менің сыныбым», the nearest due day first, the done ones last */
+  function classList(state) {
+    const data = window.SANA_CLASS?.homework?.();
+    if (!data?.list?.length || !core()?.teacherStatus) return '';
+    const rows = data.list.map(a => ({a, done: tStatus(a, state).done || doneOnServer(a, data.mine)})).sort((x, y) => x.done - y.done || (x.done ? y.a.due.localeCompare(x.a.due) : x.a.due.localeCompare(y.a.due)));
+    return `<ul class="cls-mine">${rows.map(({a, done}) => { const late = !done && Date.now() > core().dueEnd(a.due); return `<li><a href="#homework/${esc(a.id)}">${window.SANA_HOME.mark(done)}<span><b>${a.lessons.map(id => esc(lessonTitle(id))).join(' · ')}</b>
+      <small>${done ? pick('Орындалды', 'Сделано', 'Done') : late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' + fmtDay(a.due) : pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}</small></span></a></li>`; }).join('')}</ul>`;
+  }
   function cardHtml(hw, state) {
     const p = progress(hw, state), n = answered(hw), closed = locked(hw.lesson);
     const mark = window.SANA_HOME.mark;
@@ -345,5 +353,5 @@
   }
 
   window.TARIH_PLAY?.register('homework', {nav: 'home', render});
-  window.SANA_HOMEWORK = {today, mountCard, active: state => teacherActive(state)?.id || null};
+  window.SANA_HOMEWORK = {today, mountCard, classList, active: state => teacherActive(state)?.id || null};
 })();

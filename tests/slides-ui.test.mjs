@@ -163,7 +163,7 @@ test('teacher slides in the browser', {skip: !chromium && 'playwright is not ins
   });
 
   await t.test('the teacher block opens the show', async () => {
-    const {page, errors} = await open('#class');
+    const {page, errors} = await open('#class/-/slides');
     const block = page.locator('.cls-slides');
     await block.locator('select[name="lesson"]').first().selectOption('saka-issyk');
     await block.locator('select[name="lang"]').selectOption('ru');
