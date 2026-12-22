@@ -169,5 +169,5 @@
   const synced = new Promise(resolve => { syncDone = resolve; });
   const ready = start();
   window.SANA_AUTH = {mount, signIn, signOut, consent, erase, ready, synced, flush: () => push(), get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
-    setProfile() { if (state.user) { state.user.profile = true; dispatchEvent(new CustomEvent('sana:authchange')); } }};
+    setProfile(role) { if (state.user) { state.user.profile = true; state.user.role = role; dispatchEvent(new CustomEvent('sana:authchange')); } }};
 })();

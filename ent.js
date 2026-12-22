@@ -220,5 +220,13 @@
   P.register('ent', {nav: 'ent', render});
   /* a fresh mock test from another page (the ЕНТ plan) */
   const start = () => { test = newTest(); if (location.hash === '#ent/test' && ctxRef) paint(); else location.hash = '#ent/test'; };
-  window.SANA_ENT = {newTest, newDrill, start, TEST_SIZE};
+  /* for the home page: the last mock test and the period with the lowest share of right answers in the last three */
+  function summary() {
+    const mocks = load(RESULTS_KEY, []), eras = {};
+    if (!Array.isArray(mocks) || !mocks.length) return {last: null, weak: null};
+    for (const r of mocks.slice(-3)) for (const [era, [ok, n]] of Object.entries(r.eras || {})) { eras[era] ||= [0, 0]; eras[era][0] += ok; eras[era][1] += n; }
+    const low = Object.entries(eras).filter(([era, [ok, n]]) => ERAS[era] && n >= 2 && ok < n).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
+    return {last: mocks.at(-1), weak: low ? p(ERAS[low[0]]) : null};
+  }
+  window.SANA_ENT = {summary, newTest, newDrill, start, TEST_SIZE};
 })();

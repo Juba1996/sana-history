@@ -7,7 +7,7 @@
   const P = window.TARIH_PLAY;
   const T3 = (kk, ru, en) => ({kk, ru, en});
   const STEPS = [
-    ['#home', '.hero', T3('SANA History', 'SANA History', 'SANA History'),
+    ['#home', '.hm-hero', T3('SANA History', 'SANA History', 'SANA History'),
       T3('Қазақстан тарихы мен мәдениеті бойынша 74 сабақ, 100 тұлға, 141 карта мен сызба бар. Сабақтарды, карталарды және ойындарды интернетсіз ашуға болады.',
         'Здесь 74 урока по истории и культуре Казахстана, 100 исторических личностей, 141 карта и схема. Уроки, карты и игры открываются и без интернета.',
         'There are 74 lessons on the history and culture of Kazakhstan, 100 historical figures and 141 maps and diagrams. Lessons, maps and games also work offline.')],

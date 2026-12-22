@@ -298,6 +298,7 @@
     if (r.status === 503 || r.status === 404 && !id) { out.innerHTML = down; return; }
     if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
     if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); window.SANA_BATTLE?.bindTeacher(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
+    if (location.hash === '#class/-/homework' && r.data.classes.length === 1) { location.replace(`#class/${r.data.classes[0].code}/homework`); return; }
     out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
       ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
       <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form>
@@ -344,7 +345,9 @@
     main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${crumbs(code ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title, '#class'], [code]] : [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title]])}
       <div class="eyebrow">${ic('people')} ${pick('Мұғалім режимі', 'Режим учителя', 'Teacher mode')}</div><h1 class="page-title">${code || title}</h1>
       <div class="cls-out"><p class="cls-loading">${pick('Жүктелуде…', 'Загрузка…', 'Loading…')}</p></div></div>`;
-    load(code, ic, main.querySelector('.cls-out'));
+    /* #class/<code>/homework, #class/<code>/battle and #class/-/slides open the page at that part */
+    const part = {homework: '.cls-hw', battle: '.cb-teacher', slides: '.cls-slides'}[location.hash.split('/')[2]];
+    load(code, ic, main.querySelector('.cls-out')).then(() => { if (part && main.isConnected) main.querySelector(part)?.scrollIntoView({block: 'start', behavior: 'instant'}); });
     return {title};
   }
   P.register('class', {nav: 'ent', render});

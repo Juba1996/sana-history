@@ -111,7 +111,7 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
   });
 
   await t.test('the homework card is on the home page', async () => {
-    const {page, errors} = await open('#home');
+    const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai']}});
     const card = page.locator('#homework-card');
     assert.match(await card.innerText(), /Бүгінгі тапсырма/);
     assert.equal(await card.locator('a[href="#homework"]').count(), 1);

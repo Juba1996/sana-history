@@ -1,0 +1,188 @@
+'use strict';
+
+/* The home page: a newcomer, a student and a teacher each see their own (docs/superpowers/specs/2026-12-22-home-design.md).
+   app.js gives the next lesson and draws the page through render(); homework.js, battle.js and play.js fill their blocks. */
+(() => {
+  const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
+  const p = arr => pick(...arr);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const WHO = 'sana-auth-home'; // what the last sign-in check said, so that the page does not jump; never synced (auth.js)
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const firstName = s => String(s || '').trim().split(/\s+/)[0].slice(0, 24);
+  const ruCount = (n, one, few, many) => { const d = n % 10, h = n % 100; return `${n} ${d === 1 && h !== 11 ? one : d > 1 && d < 5 && (h < 12 || h > 14) ? few : many}`; };
+  const students = n => pick(`${n} оқушы`, ruCount(n, 'ученик', 'ученика', 'учеников'), `${n} student${n === 1 ? '' : 's'}`);
+
+  /* who is looking: {kind: 'newcomer' | 'student' | 'teacher', name, guest} */
+  function view(state) {
+    const A = window.SANA_AUTH, member = window.SANA_CLASS?.member?.();
+    let who = read(WHO, null);
+    if (A?.known && A.enabled) {
+      who = A.user ? {role: A.user.role || 'student', name: firstName(A.user.name)} : null;
+      try { who ? localStorage.setItem(WHO, JSON.stringify(who)) : localStorage.removeItem(WHO); } catch {}
+    }
+    if (who) return {kind: who.role === 'teacher' ? 'teacher' : 'student', name: firstName(who.name), guest: false};
+    if (member) return {kind: 'student', name: firstName(member.name), guest: true};
+    return {kind: state.completed.length ? 'student' : 'newcomer', name: '', guest: true};
+  }
+
+  const STAR = 'M12 0c1.2 7.4 4.6 10.8 12 12-7.4 1.2-10.8 4.6-12 12-1.2-7.4-4.6-10.8-12-12 7.4-1.2 10.8-4.6 12-12z';
+  const star = (cls = '', data = '') => `<svg class="hm-star${cls ? ' ' + cls : ''}" viewBox="-1 -1 26 26" aria-hidden="true"${data}><path d="${STAR}"/></svg>`;
+  const mark = done => star(done ? 'is-done' : 'is-open');
+  const btn = (href, label, cls = '') => `<a class="hm-btn${cls ? ' ' + cls : ''}" href="${href}">${label}</a>`;
+  const band = '<div class="hm-band" aria-hidden="true"></div>';
+
+  /* the thread of the chapter: a star for every lesson */
+  function path(unit, next, done) {
+    const n = unit.lessons.filter(done).length;
+    return `<div class="hm-path" role="img" aria-label="${pick(`Тараудың ${unit.lessons.length} сабағынан ${n} сабақ өтілді`, `Пройдено уроков главы: ${n} из ${unit.lessons.length}`, `${n} of ${unit.lessons.length} lessons in this chapter done`)}">${unit.lessons.map(l => {
+      const at = done(l) ? 'done' : l === next ? 'now' : 'next';
+      return star('is-' + at, ` data-star="${at}"`);
+    }).join('<i></i>')}</div>`;
+  }
+  const lead = (label, title, rest) => `<section class="hm-paper hm-lead"><div><p class="hm-label">${label}</p><h2>${title}</h2></div>${rest}</section>`;
+
+  function lessonCard({next, unit, examReady, review, checkpoint, done, lessonUrl}) {
+    const I = window.SANA_I18N, title = l => esc((I?.lesson ? I.lesson(l) : l).title), unitName = esc(I?.ui ? I.ui(unit.name) : unit.name);
+    if (examReady) return lead(pick('Тарау аяқталды', 'Глава пройдена', 'Chapter finished'), unitName,
+      path(unit, null, done) + `<p>${pick('Біліміңді тексеріп, келесі тарауды аш.', 'Проверь себя и открой следующую главу.', 'Check yourself and open the next chapter.')}</p>` + btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check'), 'is-wide'));
+    if (review) return lead(pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done'), title(next), btn(lessonUrl(next), pick('Сабақты қайталау', 'Повторить урок', 'Repeat the lesson'), 'is-wide'));
+    const chapter = `<p class="hm-chapter">${unitName}, ${pick(`${unit.lessons.indexOf(next) + 1}-сабақ, барлығы ${unit.lessons.length}`, `урок ${unit.lessons.indexOf(next) + 1} из ${unit.lessons.length}`, `lesson ${unit.lessons.indexOf(next) + 1} of ${unit.lessons.length}`)}</p>`;
+    const locked = window.SANA_AUTH?.known && window.SANA_ACCESS && !window.SANA_ACCESS.allowed('lesson', next.id);
+    return lead(pick('Келесі сабағың', 'Твой следующий урок', 'Your next lesson'), title(next), path(unit, next, done) + chapter
+      + (locked ? `<p>${pick('Бұл сабақ тіркелгеннен кейін ашылады. Тіркелу тегін.', 'Этот урок откроется после регистрации. Она бесплатная.', 'This lesson opens after you register. It is free.')}</p><button type="button" class="hm-btn is-wide" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`
+        : btn(lessonUrl(next), pick('Сабақты жалғастыру', 'Продолжить урок', 'Continue the lesson'), 'is-wide')));
+  }
+  function firstCard({next, lessonUrl}) {
+    const l = window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(next) : next;
+    return lead(pick('Алғашқы сабақ', 'Первый урок', 'First lesson'), esc(l.title),
+      `<p>${pick('Қысқа әңгімені оқып, сұрақтарға жауап бер. Әзірге тіркелу керек емес.', 'Прочитай короткую историю и ответь на вопросы. Регистрация пока не нужна.', 'Read a short story and answer the questions. No need to register yet.')}</p>` + btn(lessonUrl(next), pick('Алғашқы сабақты бастау', 'Начать первый урок', 'Start the first lesson'), 'is-wide'));
+  }
+
+  /* ---------- ЕНТ ---------- */
+  function entCard() {
+    const s = window.SANA_ENT?.summary?.(), plan = window.SANA_ENT_PLAN?.today?.();
+    let line, label = pick('Сұрақ шешу', 'Решать вопросы', 'Answer questions'), href = '#ent';
+    if (plan) {
+      href = '#ent-plan'; label = pick('Жоспарды ашу', 'Открыть план', 'Open the plan');
+      line = plan.kind === 'study' ? pick(`Бүгінгі жоспар: ${plan.era}, ${plan.questions} сұрақ.`, `Сегодня по плану: ${plan.era}, вопросов: ${plan.questions}.`, `Today’s plan: ${plan.era}, ${plan.questions} questions.`)
+        : pick('Бүгін жоспар бойынша сынақ тест.', 'Сегодня по плану пробный тест.', 'Today’s plan is a mock test.');
+    } else if (s?.last) line = s.weak ? pick(`Ең әлсіз тақырыбың: ${s.weak}. Осыдан бастап қайтала.`, `Больше всего ошибок: ${s.weak}. Повтори эту тему.`, `Most mistakes: ${s.weak}. Review this topic.`)
+      : pick('Нәтижең жақсы. Тағы бір тест шешіп көр.', 'Хороший результат. Попробуй ещё один тест.', 'A good result. Try another test.');
+    else { line = pick('20 сұрақтық сынақ тест қай тақырыпты қайталау керегін көрсетеді.', 'Пробный тест из 20 вопросов покажет, какие темы повторить.', 'A mock test of 20 questions shows which topics to review.'); label = pick('Тестті бастау', 'Начать тест', 'Start the test'); }
+    return `<h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2><p>${esc(line)}</p>
+      ${s?.last ? `<p class="hm-score">${pick(`<b>${s.last.score}/${s.last.total}</b> соңғы сынақ тестте`, `<b>${s.last.score} из ${s.last.total}</b> в последнем пробном тесте`, `<b>${s.last.score} of ${s.last.total}</b> in the last mock test`)}</p>` : ''}${btn(href, label, 'is-navy')}`;
+  }
+
+  /* ---------- the four doors ---------- */
+  const TILES = [
+    ['home-lessons', null, ['Сабақтар', 'Уроки', 'Lessons'], ['Ретімен 74 сабақ', '74 урока по порядку', '74 lessons in order'], '40% 60%'],
+    ['home-games', '#games', ['Ойындар', 'Игры', 'Games'], ['Сайыс, шахмат, жұмбақ', 'Битвы, шахматы, загадки', 'Battles, chess, riddles'], '50% 20%'],
+    ['home-cities', '#worlds', ['3D қалалар', '3D-города', '3D cities'], ['Сауран және музейлер', 'Сауран и музеи', 'Sauran and museums'], '40% 50%'],
+    ['home-library', '#library', ['Кітапхана', 'Библиотека', 'Library'], ['141 карта, 100 тұлға', '141 карта, 100 личностей', '141 maps, 100 figures'], '50% 22%']];
+  const tiles = (title, {img, lessonsUrl}) => `<section class="hm-open" data-i18n-skip><h2>${title}</h2><div class="hm-tiles">${TILES.map(([art, href, name, note, at]) =>
+    `<a class="hm-tile" href="${href || lessonsUrl}"><img src="${img(art)}" alt="" loading="lazy" style="object-position:${at}"><span><b>${p(name)}</b><small>${p(note)}</small></span></a>`).join('')}</div></section>`;
+  const daily = '<section class="hm-paper hm-daily" id="pl-daily"></section>';
+
+  /* ---------- teacher ---------- */
+  const SHOWN = 4; // classes on the home page; the rest are on #class
+  const ICONS = {plus: 'M12 5v14M5 12h14', slides: 'M3 5h18v11H3zM12 16v4M8 20h8', battle: 'M5 4l14 14M19 4L5 18M4 15l5 5M20 15l-5 5'};
+  let teacher = null; // {email, classes: [{code, name, students, homework}], more} — stays in memory: these are other people's names
+  async function loadTeacher() {
+    const api = window.SANA_CLASS.api, list = await api('');
+    if (!list.ok) throw new Error(String(list.status));
+    const all = list.data.classes.slice().sort((a, b) => b.created - a.created);
+    const full = await Promise.all(all.slice(0, SHOWN).map(c => api('/' + c.code)));
+    return {email: window.SANA_AUTH.user?.email, more: all.length - SHOWN, classes: all.slice(0, SHOWN).map((c, i) => ({code: c.code, name: c.name, students: full[i].ok ? full[i].data.students : null, homework: full[i].data.homework || []}))};
+  }
+  /* a question of a homework: the teacher's own, or from the ЕНТ bank */
+  function questionText(hw, id) {
+    if (Array.isArray(hw.custom)) return hw.custom[hw.questions.indexOf(id)]?.q || '';
+    const q = window.SANA_ENT_DATA?.QUESTIONS.find(x => x.id === id);
+    return q ? p(q.q) : '';
+  }
+  function teacherLead(data) {
+    const newest = data.classes.filter(c => c.students).flatMap(c => c.homework.map(hw => ({c, hw}))).sort((a, b) => (b.hw.created || 0) - (a.hw.created || 0))[0];
+    if (!data.classes.length) return lead(pick('Алдымен', 'С чего начать', 'Start here'), pick('Сыныбыңызды жинаңыз', 'Соберите свой класс', 'Set up your class'),
+      `<p>${pick('Сынып құрып, кодты оқушыларға беріңіз. Оқушыларға аккаунт керек емес.', 'Создайте класс и раздайте ученикам код. Аккаунт им не нужен.', 'Create a class and give your students the code. They need no account.')}</p>` + btn('#class', pick('Сынып құру', 'Создать класс', 'Create a class'), 'is-wide'));
+    if (!newest) {
+      const c = data.classes[0], empty = c.students && !c.students.length;
+      return lead(esc(c.name), empty ? pick(`Сынып коды: ${c.code}`, `Код класса: ${c.code}`, `Class code: ${c.code}`) : pick('Алғашқы тапсырманы беріңіз', 'Дайте первое задание', 'Set the first homework'),
+        `<p>${empty ? pick('Кодты оқушыларға айтыңыз, олар қосылған соң тапсырма бере аласыз.', 'Назовите код ученикам. Когда они войдут, дайте им задание.', 'Tell your students the code. Once they join, set them homework.')
+          : pick('Сабақты таңдаңыз. Сұрақтарды сайт өзі қосады және өзі тексереді.', 'Выберите урок. Вопросы сайт добавит и проверит сам.', 'Choose a lesson. The site adds the questions and checks them.')}</p>` + btn(`#class/${c.code}${empty ? '' : '/homework'}`, empty ? pick('Сыныпты ашу', 'Открыть класс', 'Open the class') : pick('Тапсырма беру', 'Дать задание', 'Set homework'), 'is-wide'));
+    }
+    const {c, hw} = newest, r = globalThis.SANA_HOMEWORK_CORE.report(hw, c.students), total = c.students.length, missed = r.missed[0] && questionText(hw, r.missed[0].id);
+    return lead(pick(`Үй тапсырмасы, ${esc(c.name)}`, `Домашнее задание, ${esc(c.name)}`, `Homework, ${esc(c.name)}`), pick(`${total} оқушыдан ${r.done} тапсырды`, `Сдали ${r.done} из ${total}`, `${r.done} of ${total} handed in`),
+      `<div class="hm-bar" aria-hidden="true">${total <= 40 ? c.students.map((s, i) => `<i${i < r.done ? ' class="on"' : ''}></i>`).join('') : `<i class="on" style="flex-grow:${r.done}"></i><i style="flex-grow:${total - r.done}"></i>`}</div>
+      ${missed ? `<p>${pick('Ең көп қате', 'Чаще всего ошибались', 'Most often wrong')}: ${esc(missed)}</p>` : ''}` + btn(`#class/${c.code}/homework`, pick('Жауаптарды көру', 'Посмотреть ответы', 'See the answers'), 'is-wide'));
+  }
+  const teacherWait = () => lead(pick('Үй тапсырмасы', 'Домашнее задание', 'Homework'), pick('Жүктелуде…', 'Загружаю…', 'Loading…'), '');
+  const teacherError = () => lead(pick('Үй тапсырмасы', 'Домашнее задание', 'Homework'), pick('Сыныптар жүктелмеді', 'Классы не загрузились', 'The classes did not load'),
+    `<p>${pick('Интернетті тексеріп, қайталап көріңіз.', 'Проверьте интернет и попробуйте ещё раз.', 'Check your connection and try again.')}</p><button type="button" class="hm-btn is-wide" data-hm="again">${pick('Қайталау', 'Повторить', 'Try again')}</button>`);
+  function actions(data) {
+    const one = data?.classes.length === 1 && data.classes[0].code; // one class: straight to its form; more: the teacher chooses
+    const act = (icon, href, title, note) => `<a class="hm-act" href="${href}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg></span><span><b>${title}</b><small>${note}</small></span></a>`;
+    return act('plus', one ? `#class/${one}/homework` : '#class', pick('Тапсырма беру', 'Дать задание', 'Set homework'), pick('Сынып пен сабақты таңдаңыз', 'Выберите класс и урок', 'Choose a class and a lesson'))
+      + act('slides', '#class/-/slides', pick('Сабаққа презентация', 'Презентация к уроку', 'Slides for a lesson'), pick('Сабақ мәтінінен өзі жиналады', 'Соберётся сама по тексту урока', 'Built from the lesson text'))
+      + act('battle', one ? `#class/${one}/battle` : '#class', pick('Сынып сайысы', 'Битва класса', 'Class battle'), pick('Бүкіл экрандағы викторина', 'Викторина на весь экран', 'A quiz on the big screen'));
+  }
+  const classRows = data => `<h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>${data.classes.map(c => `<a class="hm-class" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${c.students ? students(c.students.length) : c.code}</span></a>`).join('')}
+    ${data.more > 0 ? `<a class="hm-class-all" href="#class">${pick(`Тағы ${data.more} сынып`, `Ещё классов: ${data.more}`, `${data.more} more`)}</a>` : ''}`;
+  function mountTeacher(root) {
+    const box = root.querySelector('.hm-lead-box'), acts = root.querySelector('.hm-acts'), list = root.querySelector('.hm-classes');
+    const draw = () => { box.innerHTML = teacherLead(teacher); acts.innerHTML = actions(teacher); list.hidden = !teacher.classes.length; list.innerHTML = classRows(teacher); };
+    const load = () => loadTeacher().then(data => { teacher = data; if (box.isConnected) draw(); }, () => {
+      if (!box.isConnected || teacher) return;
+      box.innerHTML = teacherError();
+      box.querySelector('[data-hm="again"]').onclick = () => { box.innerHTML = teacherWait(); load(); };
+    });
+    if (!window.SANA_AUTH?.user) return; // the sign-in check draws the page again
+    if (teacher?.email !== window.SANA_AUTH.user.email) teacher = null;
+    if (teacher) draw();
+    load();
+  }
+
+  /* ---------- the page ---------- */
+  function render(ctx) {
+    const {state} = ctx, who = view(state), main = document.getElementById('main');
+    const greet = who.kind === 'newcomer' ? pick('Қазақстан тарихы', 'История Казахстана', 'History of Kazakhstan')
+      : who.kind === 'teacher' ? (who.name ? pick(`Сәлеметсіз бе, ${esc(who.name)}!`, `Здравствуйте, ${esc(who.name)}!`, `Hello, ${esc(who.name)}!`) : pick('Сәлеметсіз бе!', 'Здравствуйте!', 'Hello!'))
+      : who.name ? pick(`Сәлем, ${esc(who.name)}!`, `Привет, ${esc(who.name)}!`, `Hi, ${esc(who.name)}!`) : pick('Сәлем!', 'Привет!', 'Hi!');
+    const card = who.kind === 'teacher' ? `<div class="hm-lead-box">${teacherWait()}</div>` : who.kind === 'newcomer' ? firstCard(ctx) : lessonCard(ctx);
+    const row = who.kind === 'teacher' ? `<section class="hm-blue hm-acts" data-i18n-skip>${actions(null)}</section><section class="hm-paper hm-classes" data-i18n-skip hidden></section>`
+      : who.kind === 'newcomer' ? `${daily}<section class="hm-blue hm-teach" data-i18n-skip><h2>${pick('Мұғалімсіз бе?', 'Вы учитель?', 'Are you a teacher?')}</h2><p>${pick('Сынып жинап, тапсырма беріңіз, дайын презентация көрсетіңіз.', 'Соберите класс, давайте задания и показывайте готовые презентации.', 'Set up a class, give homework and show ready-made slides.')}</p>${btn('#class', pick('Сынып құру', 'Создать класс', 'Create a class'), 'is-line')}</section>`
+      : `<div id="homework-card" class="hm-blue hm-today" data-i18n-skip></div><section class="hm-paper hm-ent" data-i18n-skip><h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2></section>${daily}`;
+    document.documentElement.dataset.home = who.kind;
+    main.innerHTML = `<div class="hm"><section class="hm-hero" data-i18n-skip><div class="hm-hero-in"><h1>${greet}</h1>${who.kind === 'newcomer' ? `<p class="hm-sub">${pick('Сабақтар, ойындар және ежелгі қалалар 3D-де', 'Уроки, игры и древние города в 3D', 'Lessons, games and ancient cities in 3D')}</p>` : ''}${card}</div>${band}</section>
+      <div class="hm-body">${who.kind === 'student' ? '<div id="classbattle-banner" data-i18n-skip></div>' : ''}<div class="hm-row">${row}</div>${band}
+      ${tiles(who.kind === 'teacher' ? pick('Сайт материалдары', 'Материалы сайта', 'Site materials') : who.kind === 'newcomer' ? pick('Мұнда не бар', 'Что здесь есть', 'What is here') : pick('Нені ашқың келеді?', 'Что хочешь открыть?', 'What do you want to open?'), ctx)}</div></div>`;
+    header(who, ctx);
+    main.querySelector('.hm-lead [data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
+    const box = document.getElementById('pl-daily');
+    if (box) { window.TARIH_PLAY.mountDaily(box, ctx); window.SANA_I18N?.translate(box); }
+    if (who.kind === 'teacher') whenReady(() => { if (main.querySelector('.hm-acts')) mountTeacher(main); });
+    if (who.kind === 'student') whenReady(() => {
+      const card = document.getElementById('homework-card');
+      if (!card) return;
+      window.SANA_HOMEWORK?.mountCard(card, ctx, ctx.next);
+      window.SANA_BATTLE?.mountBanner(document.getElementById('classbattle-banner'));
+      main.querySelector('.hm-ent').innerHTML = entCard();
+    });
+  }
+  /* the ЕНТ questions come with the later files (later.js) */
+  const whenReady = f => window.SANA_LATER ? window.SANA_LATER.whenReady(f) : f();
+
+  /* the header of the home page: coins for a student, «Кіру» for a guest */
+  function header(who, {state}) {
+    const wrap = document.querySelector('#mast .user-wrap');
+    if (!wrap) return;
+    const brand = document.querySelector('#mast .brand-text');
+    if (brand) brand.innerHTML = `SANA${star()}History`;
+    if (who.kind === 'student') wrap.insertAdjacentHTML('beforebegin', `<a class="hm-coins" href="#shop" data-i18n-skip aria-label="${pick('Сана-коиндер, дүкен', 'Сана-коины, магазин', 'Sana-coins, shop')}">${star()}<b data-coins>${window.SANA_COINS?.view().balance || 0}</b></a>`);
+    if (window.SANA_AUTH?.known && window.SANA_AUTH.enabled && !window.SANA_ACCESS?.full()) {
+      wrap.insertAdjacentHTML('beforebegin', `<button type="button" class="hm-login" data-i18n-skip>${pick('Кіру', 'Войти', 'Sign in')}</button>`);
+      document.querySelector('#mast .hm-login').onclick = () => window.SANA_ONBOARD?.openAuth(false);
+    }
+  }
+
+  window.SANA_HOME = {view, render, mark};
+})();

@@ -163,12 +163,12 @@
     const st = tStatus(a, state), rec = teacherRec(a.id), cls = read('sana-auth-class', {});
     const n = a.questions.filter(id => Object.prototype.hasOwnProperty.call(rec.answers, core().keyOf(a, id))).length;
     const lessonsDone = a.lessons.filter(id => state.completed.includes(id)).length;
-    const mark = ok => `<span class="hw-mark${ok ? ' hw-ok' : ''}" aria-hidden="true">${ok ? '✓' : '○'}</span>`;
+    const mark = window.SANA_HOME.mark;
     const late = Date.now() > core().dueEnd(a.due);
     return `<section class="hw-card hw-card-teacher" aria-labelledby="hw-card-title">
-      <div class="hw-card-text"><div class="eyebrow">${pick('Мұғалімнен', 'От учителя', 'From your teacher')}${cls?.className ? ' · ' + esc(cls.className) : ''}</div>
+      <div class="hw-card-text">
         <h2 id="hw-card-title">${pick('Мұғалімнің тапсырмасы', 'Задание от учителя', "Your teacher's homework")}</h2>
-        <p class="hw-due${late ? ' hw-late' : ''}">${late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' : ''}${pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}</p>
+        <p class="hw-due${late ? ' hw-late' : ''}">${cls?.className ? esc(cls.className) + ', ' : ''}${late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' : ''}${pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}</p>
         <ul class="hw-card-steps">
           <li>${mark(st.lessonsDone)}${pick('Сабақтар', 'Уроки', 'Lessons')}: ${lessonsDone}/${a.lessons.length}</li>
           <li>${mark(st.questionsDone)}${pick('Сұрақтар', 'Вопросы', 'Questions')}: ${n}/${a.questions.length}</li>
@@ -179,13 +179,14 @@
 
   function cardHtml(hw, state) {
     const p = progress(hw, state), n = answered(hw), closed = locked(hw.lesson);
-    const mark = ok => `<span class="hw-mark${ok ? ' hw-ok' : ''}" aria-hidden="true">${ok ? '✓' : '○'}</span>`;
+    const mark = window.SANA_HOME.mark;
     return `<section class="hw-card${p.done ? ' hw-card-done' : ''}" aria-labelledby="hw-card-title">
-      <div class="hw-card-text"><div class="eyebrow">${pick('Күн сайын', 'Каждый день', 'Every day')} · +15 Сана-коин</div>
-        <h2 id="hw-card-title">${pick('Бүгінгі тапсырма', 'Задание на сегодня', "Today's homework")}</h2>
+      <div class="hw-card-text">
+        <h2 id="hw-card-title">${pick('Бүгінгі тапсырма', 'На сегодня', 'For today')}</h2>
+        ${p.done ? '' : `<p class="hw-due">${pick('Орындасаң, 15 Сана-коин аласың', 'Сделай всё и получи 15 Сана-коинов', 'Do it all and get 15 Sana-coins')}</p>`}
         <ul class="hw-card-steps">
           ${hw.lesson && !closed ? `<li>${mark(p.lessonDone)}${pick('Жаңа сабақ', 'Новый урок', 'New lesson')}: ${esc(lessonTitle(hw.lesson))}</li>` : ''}
-          <li>${mark(p.questionsDone)}${pick('Қайталау', 'Повтор', 'Review')}: ${n}/${hw.items.length}</li>
+          <li>${mark(p.questionsDone)}${pick('Қайталау', 'Вопросы на повторение', 'Review questions')}: ${n}/${hw.items.length}</li>
         </ul>
         ${closed ? `<p class="hw-locked">${lockedLine()}</p>` : ''}</div>
       <div class="hw-card-action">${p.done && hw.paid ? `<p class="hw-done">${doneLine(hw)}</p>` : ''}

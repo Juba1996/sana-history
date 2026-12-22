@@ -78,7 +78,7 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
     const {page, errors, asked} = await open('#home');
     await page.waitForFunction(() => window.SANA_LATER.ready);
     assert.equal(asked.filter(f => /^b\/(ru|en)/.test(f)).length, 0);
-    assert.ok(asked.includes('assets/sm/auyl-panorama.webp') && !asked.includes('assets/auyl-panorama.webp'));
+    assert.ok(asked.includes('assets/sm/home-night.webp') && !asked.some(f => /^assets\/(home-night|auyl-panorama|sm\/auyl-panorama|sm\/syrmaq)/.test(f)), asked.join());
     assert.equal(asked.filter(f => /\.js$/.test(f)).length, 2);
     assert.deepEqual(errors, []);
     await page.close();
@@ -87,7 +87,7 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
   await t.test('the home page is drawn before the later files; another page waits for them', async () => {
     let let_go; const gate = new Promise(r => { let_go = r; });
     const {page, errors} = await open('#home', {later: async r => { await gate; r.continue(); }});
-    await page.waitForSelector('.hero h1');
+    await page.waitForSelector('.hm-hero h1');
     await page.evaluate(() => { location.hash = '#ent'; });
     await page.waitForSelector('.boot[role=status]');
     let_go();
@@ -115,7 +115,7 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
       await context.addInitScript(() => localStorage.setItem('sana-language', 'ru'));
       missing = {what, left: what.source.includes('site') ? 3 : 1};
       await page.goto(base + '#home');
-      await page.waitForFunction(() => window.SANA_LATER?.ready && document.querySelector('.cat-card, .ob-gate') && /Защита данных/.test(document.querySelector('#foot').textContent) && [...document.styleSheets].some(s => /site\./.test(s.href) && s.cssRules.length > 100), null, {timeout: 20000});
+      await page.waitForFunction(() => window.SANA_LATER?.ready && document.querySelector('.hm-tile, .ob-gate') && /Защита данных/.test(document.querySelector('#foot').textContent) && [...document.styleSheets].some(s => /site\./.test(s.href) && s.cssRules.length > 100), null, {timeout: 20000});
       assert.equal(missing.left, 0);
       await context.close();
     }
@@ -137,7 +137,7 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
   await t.test('the Russian home page has no Kazakh left even before the long dictionary', async () => {
     const {page} = await open('#home', {lang: 'ru', later: r => r.abort()});
     await page.route('**/b/ru-more.*', r => r.abort());
-    await page.waitForSelector('.cat-card');
+    await page.waitForSelector('.hm-tile');
     const left = await page.evaluate(() => [...document.querySelectorAll('#mast *, #main *, #foot *')].filter(e => !e.children.length && !e.closest('[lang="kk"], option') && /[әғқңөұүһі]/i.test(e.textContent)).map(e => e.textContent.trim()));
     assert.deepEqual(left, []);
     await page.close();

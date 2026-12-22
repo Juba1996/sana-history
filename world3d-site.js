@@ -1,7 +1,7 @@
 'use strict';
 
 /* «3D әлемдер» — тарихи қалалардың интерактивті 3D реконструкциялары.
-   #worlds бетін тіркейді (басты мәзірдегі жеке бөлім) және басты бетке баннер қосады.
+   #worlds бетін тіркейді (басты мәзірдегі жеке бөлім).
    Әр қала world3d/ қалтасындағы жеке бетте ашылады (Three.js тек сол жерде жүктеледі).
    Мәтіндер қазақша жазылған; орысша және ағылшынша аудармасы locales/worlds.js файлында —
    сайттың тіл ауыстырғышы (i18n.js) оларды автоматты түрде ауыстырады. */
@@ -103,14 +103,4 @@
     return {title: '3D әлемдер'};
   }
   P.register('worlds', {nav: 'worlds', render});
-
-  /* басты беттегі баннер: бар ойындар блогының алдына қосылады */
-  const homeBlock = P.homeBlock;
-  P.homeBlock = ctx => {
-    const {ic, img} = ctx, c = CITIES[2];
-    return `<a class="w3-banner" href="#worlds"><img src="${img(c.art)}" alt="" loading="lazy">
-      <span class="w3-banner-copy"><span class="eyebrow">${ic('compass')} <span>Жаңа · 3D әлем</span></span><strong>Сауранды зерттеу</strong>
-      <small>Сауран, XVI ғасыр: Қазақ хандығының қос қабырғалы бекініс-қаласы. Медреселер, базар, кәріз және ауыл.</small></span>
-      <span class="w3-banner-go">${ic('right')}</span></a>${homeBlock(ctx)}`;
-  };
 })();

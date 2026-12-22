@@ -57,6 +57,12 @@ test('sign-in sets an HttpOnly session; me, sign-out and cross-origin rules', as
   assert.ok(!JSON.stringify([...e.ACCOUNTS.map.values()]).includes('eyJ'), 'Google token is not stored');
   const me = await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), e)).json();
   assert.equal(me.user.name, 'Айгерім'); assert.equal(me.clientId, clientId);
+  assert.equal(me.user.role, '');
+  const record = JSON.parse(e.ACCOUNTS.map.get('user:1098765'));
+  const roleOf = async extra => { await e.ACCOUNTS.put('user:1098765', JSON.stringify({...record, ...extra})); return (await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), e)).json()).user.role; };
+  assert.equal(await roleOf({profile: {role: 'teacher'}}), 'teacher');
+  assert.equal(await roleOf({profile: {role: 'other'}, teacher: 1}), 'teacher', 'confirmed by the admin');
+  await e.ACCOUNTS.put('user:1098765', JSON.stringify(record));
   assert.equal(me.user.profile, false); assert.equal(me.user.admin, false);
   assert.equal(me.user.adminList, 'empty', 'a signed-in user learns only whether the admin list is set');
   const withList = {...e, ADMIN_EMAILS: 'owner@example.com'};

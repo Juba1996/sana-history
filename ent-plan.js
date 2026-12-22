@@ -284,4 +284,13 @@
     return {title, dispose: () => { alive = false; main.removeEventListener('click', onClick); main.removeEventListener('submit', onSubmit); removeEventListener('sana:authchange', onAuth); }};
   }
   P.register('ent-plan', {nav: 'ent', render});
+  /* for the home page: today's step of the plan, or null; only looks, saves nothing */
+  function today() {
+    const plan = plusOn() && validPlan(load(KEY, null)), results = load(RESULTS_KEY, []);
+    if (!plan) return null;
+    const st = prepare(plan, dayKey(Date.now()), Array.isArray(results) ? results : [], []);
+    if (st.kind === 'over') return null;
+    return st.kind === 'study' ? {kind: 'study', era: p(DATA.ERAS[st.era]), questions: st.rec.qs.length} : {kind: 'mock'};
+  }
+  window.SANA_ENT_PLAN = {today};
 })();

@@ -231,35 +231,37 @@
     const others = shuffle(people.filter(p => p.era === target.era && p.id !== target.id), rand).slice(0, 2);
     return {target, options: shuffle([target, ...others], rand)};
   }
+  const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
   function mountDaily(box, ctx) {
     const {state, save, esc, ic} = ctx;
     const d = dailyState(state);
     const today = dayKey();
     const {target, options} = dailyPick(today);
     const solved = d.last === today;
-    const streakLine = `<div class="pl-streak">${ic('time')} Қатарынан: <b>${d.streak}</b> күн · Ең ұзақ серия: <b>${d.best}</b></div>`;
+    /* a run of days is worth a line only once it has begun */
+    const streakLine = d.streak > 1 || d.best > 1 ? `<div class="pl-streak">${pick(`Қатарынан <b>${d.streak}</b> күн, ең ұзағы <b>${d.best}</b>`, `Дней подряд: <b>${d.streak}</b>, рекорд: <b>${d.best}</b>`, `Days in a row: <b>${d.streak}</b>, best: <b>${d.best}</b>`)}</div>` : '';
+    const title = `<h2>${pick('Күн тұлғасы', 'Личность дня', 'Figure of the day')}</h2>`;
     if (solved) {
-      box.innerHTML = `<div class="eyebrow">${ic('spark')} Күн тұлғасы</div><h2>${esc(target.name)}</h2><p>${esc(target.clue)}</p>${streakLine}
-        <div class="pl-row"><a class="text-link" href="#person/${target.id}">${ic('people')} Өмірбаяны</a><a class="text-link" href="#ask/${target.id}">${ic('spark')} Сұрақ қою</a></div><p class="pl-note">Ертең жаңа тұлға ашылады.</p>`;
+      box.innerHTML = `${title}<p class="pl-name">${esc(target.name)}</p><p>${esc(target.clue)}</p>
+        <div class="pl-row"><a class="text-link" href="#person/${target.id}">${ic('people')} ${pick('Өмірбаяны', 'Биография', 'Biography')}</a><a class="text-link" href="#ask/${target.id}">${ic('spark')} ${pick('Сұрақ қою', 'Задать вопрос', 'Ask a question')}</a></div>${streakLine}<p class="pl-note">${pick('Ертең жаңа тұлға ашылады.', 'Завтра здесь будет новая личность.', 'A new figure comes tomorrow.')}</p>`;
       return;
     }
-    box.innerHTML = `<div class="eyebrow">${ic('spark')} Күн тұлғасы</div><h2>Бұл кім туралы?</h2><p class="pl-clue">${esc(target.clue)}</p>
+    box.innerHTML = `${title}<p class="pl-clue">${esc(target.clue)}</p><p class="pl-ask">${pick('Бұл кім туралы?', 'О ком это?', 'Who is this about?')}</p>
       <div class="pl-options">${options.map(p => `<button type="button" class="outline-btn" data-daily="${p.id}">${esc(p.name)}</button>`).join('')}</div><p class="pl-status" role="status"></p>${streakLine}`;
     box.querySelectorAll('[data-daily]').forEach(b => b.onclick = () => {
       const status = box.querySelector('.pl-status');
-      if (b.dataset.daily !== target.id) { b.disabled = true; status.textContent = 'Қате. Дерекке тағы бір рет зер сал.'; return; }
+      if (b.dataset.daily !== target.id) { b.disabled = true; status.textContent = pick('Ол емес. Тағы бір рет байқап көр.', 'Нет, это не тот ответ. Попробуй ещё раз.', 'Not this one. Try again.'); return; }
       d.streak = d.last && dayDiff(d.last, today) === 1 ? d.streak + 1 : 1;
       d.best = Math.max(d.best, d.streak);
       d.last = today;
       const coins = window.SANA_COINS?.earn('game', 'daily');
-      const got = '+5 Сана-коин';
       let extra = '';
-      if (d.streak % 3 === 0) { mint(state, target.id, `«Күн тұлғасы» сериясы үшін`, 'streak'); extra = ` ${target.name} токенін алдың!`; }
+      if (d.streak % 3 === 0) { mint(state, target.id, `«Күн тұлғасы» сериясы үшін`, 'streak'); extra = pick(` ${target.name} токенін алдың!`, ' И токен этой личности!', ' And this figure’s token!'); }
       if (d.streak >= 7) extra += ' ' + award(state, 'streak');
       save();
       mountDaily(box, ctx);
-      box.insertAdjacentHTML('beforeend', `<p class="pl-good">${ic('check')} Дұрыс! Сыйлық: ${got}.${extra}</p>`);
-      coins?.then(r => { if (r?.bonus) box.insertAdjacentHTML('beforeend', `<p class="pl-good">${ic('award')} ${d.streak} күн қатарынан! Бонус: +${r.bonus} Сана-коин.</p>`); });
+      box.insertAdjacentHTML('beforeend', `<p class="pl-good">${ic('check')} ${pick('Дұрыс! +5 Сана-коин.', 'Верно! +5 Сана-коинов.', 'Correct! +5 Sana-coins.')}${extra}</p>`);
+      coins?.then(r => { if (r?.bonus) box.insertAdjacentHTML('beforeend', `<p class="pl-good">${ic('award')} ${pick(`${d.streak} күн қатарынан! Бонус: +${r.bonus} Сана-коин.`, `Дней подряд: ${d.streak}! Бонус: +${r.bonus} Сана-коинов.`, `${d.streak} days in a row! Bonus: +${r.bonus} Sana-coins.`)}</p>`); });
     });
   }
 
@@ -275,14 +277,7 @@
     return `<section class="pl-games">${heading ? `<div class="pl-games-head"><div><div class="eyebrow">${ic('compass')} Квест және ойындар</div><h2>Ойнап үйрен</h2></div><a class="outline-btn" href="#tour">${ic('spark')} Жобамен 2 минутта таныс</a></div>` : ''}
       <div class="pl-game-grid">${classicsOnly ? '' : window.SANA_GAME_HALL?.cards({ic,img}) || ''}${GAMES.map(([id, title, text, icon, art]) => `<a class="pl-game" href="#${id}"><div class="pl-game-art"><img src="${img(art)}" alt="" loading="lazy"><span>${ic(icon)}</span></div><div class="pl-game-copy"><h3>${title}</h3><p>${text}</p></div></a>`).join('')}</div></section>`;
   }
-  function homeBlock(ctx) {
-    return `${gamesGrid(ctx)}<section class="pl-daily" id="pl-daily"></section>`;
-  }
-  function mountHome(ctx) {
-    const box = document.getElementById('pl-daily');
-    if (box) mountDaily(box, ctx);
-  }
 
   window.TARIH_PLAY = {routes, register, dayKey, hash, rng, shuffle, addMats, award, announce, BADGES, badgesHtml, RARITY, playable, mint, syncMints, randomPerson,
-    encode, decode, tokenCard, mountTokens, mountDaily, gamesGrid, homeBlock, mountHome, playerName};
+    encode, decode, tokenCard, mountTokens, mountDaily, gamesGrid, playerName};
 })();

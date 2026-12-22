@@ -30,14 +30,6 @@
       Number.isInteger(run.index) && run.index>=0 && run.index<run.ids.length;
   }
 
-  function homeLink({ic}){
-    return `<a href="#practice" class="lab-strip">
-      <span class="lab-strip-icon">${ic('compass')}</span><span><strong>Жаттығу алаңы</strong>
-      <small>Оқиғаларды ретте, тарихи тұлғаларды таны және картадан қалаларды тап.</small></span>
-      <span class="lab-strip-action">Жаттығуға өту ${ic('right')}</span>
-    </a>`;
-  }
-
   function hub({state,img,ic,crumbs}){
     const entry=tutor.recommend(state);
     const report=tutor.infer(state.skillHistory);
@@ -180,5 +172,5 @@
     };
   }
   function render(mode,ctx){if(Object.hasOwn(modes,mode))play(mode,ctx);else hub(ctx);}
-  window.TARIH_PRACTICE={render,about,homeLink};
+  window.TARIH_PRACTICE={render,about};
 })();

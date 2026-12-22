@@ -176,7 +176,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   });
 
   await t.test('when the class is deleted its homework goes away', async () => {
-    const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}};
+    const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}, 'tarih-atlas-v1': {completed: ['stone-botai']}};
     const {page, errors} = await open('#home', {store: student(cached), classApi: () => ({status: 404, json: {error: 'not_found'}})});
     assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
     assert.equal(await page.evaluate(() => localStorage.getItem('sana-auth-class-hw')), null);
@@ -278,7 +278,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   });
 
   await t.test('a student outside a class still gets the site homework', async () => {
-    const {page, errors, calls} = await open('#home');
+    const {page, errors, calls} = await open('#home', {store: {'tarih-atlas-v1': {completed: ['stone-botai']}}});
     assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
     assert.deepEqual(calls, []);
     assert.deepEqual(errors, []);

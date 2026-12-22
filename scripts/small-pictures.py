@@ -2,9 +2,10 @@
 from pathlib import Path
 from PIL import Image
 root = Path(__file__).resolve().parent.parent / 'assets'
-WIDTH = {'auyl-panorama': 1200, 'syrmaq': 480}
+WIDTH = {'auyl-panorama': 1200, 'syrmaq': 480, 'home-night': 1100}
 NAMES = ['auyl-panorama', 'syrmaq', 'people', 'history', 'traditions', 'music', 'sport', 'language', 'life', 'architecture',
-         'era-ancient', 'era-medieval', 'era-turkic', 'era-khanate', 'era-imperial', 'era-soviet', 'era-modern']
+         'era-ancient', 'era-medieval', 'era-turkic', 'era-khanate', 'era-imperial', 'era-soviet', 'era-modern',
+         'home-night', 'home-lessons', 'home-games', 'home-cities', 'home-library']
 (root / 'sm').mkdir(exist_ok=True)
 for name in NAMES:
     picture = Image.open(root / f'{name}.webp').convert('RGB')

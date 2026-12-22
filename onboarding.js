@@ -30,7 +30,7 @@
       document.body.append(gate);
       lock(true);
     }
-    gate.innerHTML = `<img class="ob-art" src="assets/${matchMedia('(max-width: 820px)').matches ? 'sm/' : ''}auyl-panorama.webp" alt=""><div class="ob-shade"></div>
+    gate.innerHTML = `<img class="ob-art" src="assets/${matchMedia('(max-width: 820px)').matches ? 'sm/' : ''}home-night.webp" alt=""><div class="ob-shade"></div>
       <div class="ob-card"><div class="ob-brand"><img src="assets/mark.svg" alt=""><span>SANA History</span></div>${inner}</div>`;
     gate.setAttribute('aria-label', gate.querySelector('h1')?.textContent || 'SANA History');
     gate.querySelector('button, input, a')?.focus({preventScroll: true});
@@ -113,7 +113,7 @@
         const r = await fetch('/api/profile', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), cache: 'no-store'});
         if (!r.ok) throw new Error(String(r.status));
         try { localStorage.setItem('sana-deep-default', body.goal === 'ent' ? 'deep' : 'light'); } catch {}
-        closeGate(); window.SANA_AUTH.setProfile(); maybeTour();
+        closeGate(); window.SANA_AUTH.setProfile(body.role); maybeTour();
         window.TARIH_PLAY?.announce?.(pick('Тіркелу аяқталды. Барлық материал ашық.', 'Регистрация завершена. Весь материал открыт.', 'Registration complete. All the material is open.'));
       } catch {
         msg.textContent = pick('Сақталмады. Интернетті тексеріп, қайталап көріңіз.', 'Не сохранилось. Проверьте интернет и попробуйте снова.', 'Not saved. Check your connection and try again.');
@@ -164,7 +164,9 @@
   const onPhone = () => matchMedia('(max-width:650px)').matches;
   const TAB = {learn: 'learn', library: 'menu', games: 'games', worlds: 'menu', ask: 'menu', '.sana-language': 'menu'};
   function phoneStep(step) {
-    const id = /data-nav="(\w+)"/.exec(step.sel || '')?.[1] || step.sel, tab = TAB[id];
+    const id = /data-nav="(\w+)"/.exec(step.sel || '')?.[1] || step.sel;
+    let tab = TAB[id];
+    if (tab && !document.querySelector(`#tabbar [data-tab="${tab}"]`)) tab = 'menu'; // a teacher's bar has other tabs
     if (!step.sel) return {...step, text: pick('Сайт қалай құрылғанын бір минутта көрсетейік. Негізгі бөлімдер төменгі панельде, қалғаны — «Мәзір» ішінде.', 'За минуту покажем, как устроен сайт. Главные разделы — на нижней панели, остальное — в «Меню».', 'Here is how the site works, in a minute. The main sections are on the bottom bar, the rest is in “Menu”.')};
     if (!tab) return step;
     const more = id === '.sana-language' ? pick('Тілді «Мәзір» ішінен кез келген уақытта ауыстыра аласың. Сәтті оқу!', 'Язык можно сменить в «Меню» в любой момент. Удачной учёбы!', 'Switch the language in “Menu” at any time. Enjoy learning!')
