@@ -3,6 +3,7 @@
 // Authored translations. IDs, routes, answers and the original Kazakh data are unchanged.
 window.SANA_UI_TRANSLATIONS = [
   ['Басты бет','Главная','Home'],
+  ['Деректерді қорғау','Защита данных','Data protection'],
   ['Оқу жолы','Учебный маршрут','Learning path'],
   ['Жаттығу','Практика','Practice'],
   ['Тұлғалар','Личности','People'],

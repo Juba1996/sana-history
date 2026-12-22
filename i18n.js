@@ -20,21 +20,38 @@
     levelLabel:['Оқу жолы · {count}-деңгей','Учебный маршрут · уровень {count}','Learning path · level {count}'],
     horseExperience:['Жылқыңа {count} тәжірибе ұпайы','{count} очков опыта для твоей лошади','{count} experience points for your horse']
   };
-  const rows = [...(window.SANA_CORPUS || []), ...(window.SANA_UI_TRANSLATIONS || []), ...(window.SANA_NAME_TRANSLATIONS || []), ...(window.SANA_MUSIC_TRANSLATIONS || []), ...(window.SANA_EDITORIAL_TRANSLATIONS || []), ...(window.SANA_EXTRA_TRANSLATIONS || []), ...(window.SANA_MAP_TRANSLATIONS || []), ...(window.SANA_WORLDS_TRANSLATIONS || [])];
+  let rows = [...(window.SANA_CORPUS || []), ...(window.SANA_UI_TRANSLATIONS || []), ...(window.SANA_NAME_TRANSLATIONS || []), ...(window.SANA_MUSIC_TRANSLATIONS || []), ...(window.SANA_EDITORIAL_TRANSLATIONS || []), ...(window.SANA_EXTRA_TRANSLATIONS || []), ...(window.SANA_MAP_TRANSLATIONS || []), ...(window.SANA_WORLDS_TRANSLATIONS || [])];
   const uiMap = new Map(rows.map(row => [row[0],row]));
   const memo = {en:new Map(), ru:new Map()};
-  const templates = [];
+  let templates = [];
   const escapePattern = text => Array.from(text, ch => '.*+?^$[]{}()|'.includes(ch)||ch.charCodeAt(0)===92 ? String.fromCharCode(92)+ch : ch).join('');
   const token = /⟦(\d+)⟧/g;
-  for (const [source,row] of uiMap) {
-    if (!source.includes('⟦')) continue;
+  function addTemplate(source,row) {
+    if (!source.includes('⟦')) return;
     const parts=source.split(/⟦\d+⟧/g);
-    if (!parts.some(s=>/[\p{L}]{3}/u.test(s)) || parts.some((s,i)=>i>0 && i<parts.length-1 && !s.trim())) continue;
+    if (!parts.some(s=>/[\p{L}]{3}/u.test(s)) || parts.some((s,i)=>i>0 && i<parts.length-1 && !s.trim())) return;
     const indexes=Array.from(source.matchAll(token),m=>m[1]);
     templates.push({regex:new RegExp('^'+parts.map(escapePattern).join('(.+?)')+'$','u'), indexes,row,weight:parts.join('').length});
   }
+  for (const [source,row] of uiMap) addTemplate(source,row);
   templates.sort((a,b)=>b.weight-a.weight);
+  rows=null;
   let lessonHeadingsRegistered=false;
+  const dictionaries=new Set();
+  /* the build (scripts/bundle.mjs) sends one language at a time: {lang, rows:[[kk,text]], lessons:{id:{…}}} */
+  function addDictionary({lang,rows:pairs,lessons}) {
+    const at=codes.indexOf(lang);
+    for(const [source,text] of pairs){
+      let row=uiMap.get(source);
+      if(!row){row=[source];uiMap.set(source,row);addTemplate(source,row);}
+      row[at]=text;
+    }
+    templates.sort((a,b)=>b.weight-a.weight);
+    if(lessons){const all=window.SANA_LESSON_TRANSLATIONS||={};for(const [id,item] of Object.entries(lessons))(all[id]||={})[lang]=item;lessonHeadingsRegistered=false;}
+    memo[lang].clear();
+  }
+  (window.SANA_DICT||[]).forEach(addDictionary);
+  window.SANA_DICT={push:addDictionary};
   const textOriginals = new WeakMap();
   const attrOriginals = new WeakMap();
   const skip = 'script,style,[contenteditable],[data-i18n-skip],.msg.user,.interview-bubble.user';
@@ -53,7 +70,7 @@
       for(const [id,languages] of Object.entries(window.SANA_LESSON_TRANSLATIONS||{})){
         const original=originals.find(item=>item.id===id);
         if(original)for(const field of ['title','period','summary']){
-          if(original[field]&&languages.ru?.[field]&&languages.en?.[field])uiMap.set(original[field],[original[field],languages.ru[field],languages.en[field]]);
+          if(original[field]&&(languages.ru?.[field]||languages.en?.[field]))uiMap.set(original[field],[original[field],languages.ru?.[field],languages.en?.[field]]);
         }
       }
       lessonHeadingsRegistered=true;
@@ -98,6 +115,8 @@
     if(!codes.includes(code)) return false;
     if(code===current) return true;
     current=code;
+    // in the built site this language may still be on its way: what is ready shows now, the rest when it arrives
+    if(window.SANA_LATER&&window.SANA_BUILD&&code!=='kk'&&!dictionaries.has(code))window.SANA_LATER.dict(code).then(()=>{dictionaries.add(code);if(current===code)window.dispatchEvent(new CustomEvent('sana:languagechange',{detail:{lang:code}}));},()=>{});
     try{localStorage.setItem(storageKey,code);}catch{}
     if(typeof document!=='undefined')document.documentElement.lang=code;
     window.dispatchEvent(new CustomEvent('sana:languagechange',{detail:{lang:code}}));

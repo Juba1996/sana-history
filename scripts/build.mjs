@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { bundle } from './bundle.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
 if (path.dirname(output) !== root || path.basename(output) !== 'dist') throw new Error('Invalid build directory');
@@ -56,4 +57,6 @@ for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
   if (!await fs.stat(path.join(output, match[1])).catch(() => null)) missing.push(match[1]);
 }
 if (missing.length) throw new Error('Missing public resources: '+missing.join(', '));
+const sizes = await bundle(root, output);
+console.log(`Bundles: ${sizes}`);
 console.log(`Built public site; ${Object.keys(historicalPeople).length} trusted biographies generated for server use.`);

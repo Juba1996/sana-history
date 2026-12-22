@@ -30,7 +30,7 @@
       document.body.append(gate);
       lock(true);
     }
-    gate.innerHTML = `<img class="ob-art" src="assets/auyl-panorama.webp" alt=""><div class="ob-shade"></div>
+    gate.innerHTML = `<img class="ob-art" src="assets/${matchMedia('(max-width: 820px)').matches ? 'sm/' : ''}auyl-panorama.webp" alt=""><div class="ob-shade"></div>
       <div class="ob-card"><div class="ob-brand"><img src="assets/mark.svg" alt=""><span>SANA History</span></div>${inner}</div>`;
     gate.setAttribute('aria-label', gate.querySelector('h1')?.textContent || 'SANA History');
     gate.querySelector('button, input, a')?.focus({preventScroll: true});

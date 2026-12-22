@@ -72,6 +72,12 @@
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const route = () => location.hash.slice(1).split('/');
   const img = (key) => `assets/${key}.webp`;
+  /* phones get the small copies (scripts/small-pictures.py) of the pictures on the home page */
+  const SMALL = new Set(['auyl-panorama','people','history','traditions','music','sport','language','life','architecture','era-ancient','era-medieval','era-turkic','era-khanate','era-imperial','era-soviet','era-modern']);
+  const smallScreen = window.matchMedia('(max-width: 820px)');
+  const thumb = key => smallScreen.matches&&SMALL.has(key) ? `assets/sm/${key}.webp` : img(key);
+  const smaller = url => {const m=/^assets\/([\w-]+)\.webp$/.exec(url);return m?thumb(m[1]):url;};
+  const homeContext = () => ({...context(),img:thumb});
   const themedArt = {rider:'hero', yurt:'traditions', saukele:'life', yasawi:'history', 'silk-road':'architecture', khanate:'hero'};
   const artFor = (c,l) => {
     if(c.id==='people') return img('portrait-'+l.id);
@@ -230,13 +236,13 @@
   ];
   function showHero(){
     const s=slides[heroIndex];el('hero').classList.toggle('auyl-hero',heroIndex===0);
-    el('hero').innerHTML=`<img class="hero-art" src="${img(s.art)}" alt="" fetchpriority="high"><div class="hero-shade"></div><div class="hero-content"><div class="eyebrow hero-kicker">${ic('compass')} Интерактивті атлас</div><h1>${s.title}<br><em>${s.em}</em></h1><p class="hero-copy">${s.copy}</p><div class="hero-actions"><a class="btn" href="${heroIndex===0?'#path/'+preferredTrack().id:s.href}">${ic('book')}${heroIndex===0&&state.completed.length?'Оқуды жалғастыру':s.action}</a><button class="quiet-btn" id="to-catalog">${ic('map')}Кітапхана</button></div></div><div class="hero-pages" aria-label="Атластағы тақырыптар">${slides.map((s,i)=>`<button aria-label="${i+1}-тақырып. ${s.title} ${s.em}" aria-pressed="${i===heroIndex}" data-slide="${i}"></button>`).join('')}</div>`;
+    el('hero').innerHTML=`<img class="hero-art" src="${thumb(s.art)}" alt="" fetchpriority="high"><div class="hero-shade"></div><div class="hero-content"><div class="eyebrow hero-kicker">${ic('compass')} Интерактивті атлас</div><h1>${s.title}<br><em>${s.em}</em></h1><p class="hero-copy">${s.copy}</p><div class="hero-actions"><a class="btn" href="${heroIndex===0?'#path/'+preferredTrack().id:s.href}">${ic('book')}${heroIndex===0&&state.completed.length?'Оқуды жалғастыру':s.action}</a><button class="quiet-btn" id="to-catalog">${ic('map')}Кітапхана</button></div></div><div class="hero-pages" aria-label="Атластағы тақырыптар">${slides.map((s,i)=>`<button aria-label="${i+1}-тақырып. ${s.title} ${s.em}" aria-pressed="${i===heroIndex}" data-slide="${i}"></button>`).join('')}</div>`;
     el('to-catalog').onclick=()=>{el('catalog-title').focus({preventScroll:true});el('catalog').scrollIntoView({block:'start'});};
     el('hero').querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{heroIndex=+b.dataset.slide;showHero();el('hero').querySelector(`[data-slide="${heroIndex}"]`).focus({preventScroll:true});});
     window.SANA_I18N?.translate(el('hero'));
   }
   function categoryCard(c){
-    return `<a class="cat-card" href="${c.id==='people'?'#people/all':'#section/'+c.id}"><div class="cat-art"><img src="${img(c.id)}" alt="" ${c.id==='people'?'style="object-position:50% 26%"':''}><span class="cat-sigil">${ic(c.id)}</span></div><div class="cat-body"><span lang="kk" class="kz">${meta[c.id][0]}</span><h3>${esc(c.name)}</h3><p>${meta[c.id][1]}</p><div class="cat-foot"><span>${ic('book')}${c.id==='people'?'100 тұлға':c.lessons.length+' сабақ'}</span>${ic('right')}</div></div></a>`;
+    return `<a class="cat-card" href="${c.id==='people'?'#people/all':'#section/'+c.id}"><div class="cat-art"><img src="${thumb(c.id)}" alt="" loading="lazy" ${c.id==='people'?'style="object-position:50% 26%"':''}><span class="cat-sigil">${ic(c.id)}</span></div><div class="cat-body"><span lang="kk" class="kz">${meta[c.id][0]}</span><h3>${esc(c.name)}</h3><p>${meta[c.id][1]}</p><div class="cat-foot"><span>${ic('book')}${c.id==='people'?'100 тұлға':c.lessons.length+' сабақ'}</span>${ic('right')}</div></div></a>`;
   }
   function home(){
     const next=nextLesson(),review=state.completed.length===total;
@@ -247,14 +253,19 @@
     const homeLink=(href,icon,title,note)=>`<a href="${href}" class="atlas-home-link"><span class="atlas-home-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`;
     const entStrip=`<a href="#ent" class="lab-strip ent-strip" data-i18n-skip><span class="lab-strip-icon">${ic('scroll')}</span><span><strong>${tr('ҰБТ-ға дайындық','Подготовка к ЕНТ','UNT preparation')}</strong><small>${tr('Дәуірлер бойынша 20 сұрақтық сынақ тест, әр қатенің түсіндірмесі және қателер дәптері.','Пробный тест из 20 вопросов по эпохам, разбор каждой ошибки и тетрадь ошибок.','A 20-question mock test across the periods, an explanation for every mistake and a mistake notebook.')}</small></span><span class="lab-strip-action">${tr('Тестті бастау','Начать тест','Start the test')} ${ic('right')}</span></a>`;
     el('main').innerHTML=`<div class="shell home"><section class="hero" id="hero" aria-label="Атластағы тақырыптар"></section>
-      <div class="home-group home-learn"><div id="classbattle-banner" data-i18n-skip></div><div id="homework-card" data-i18n-skip></div>${journey.homeCards(context())}<div class="home-lower"><article class="feature"><img alt="" loading="lazy" src="${artFor(cats.find(c=>c.lessons.includes(next)),next)}"><div><div class="eyebrow">${ic('bookmark')}${state.completed.length?'Оқу бағытың':'Алғашқы кітап'}</div><h2>${examReady?esc(unit.name):esc(next.title)}</h2><p>${examReady?'Деңгей сынағы':esc(next.period)}</p><a class="text-link" href="${featureTarget}">${examReady?'Сынақтан өту':review?'Сабақты қайталау':state.completed.length?'Оқуды жалғастыру':'Кітапты ашу'} ${ic('book')}</a></div></article><article class="diary"><div class="eyebrow">${ic('diamond')}Оқушы күнделігі</div><h2>Оқу нәтижелерің</h2><p>Аяқталған сабақтар: ${state.completed.length}/${total}</p><div class="bar"><span style="width:${100*state.completed.length/total}%"></span></div><a class="text-link" href="#collection">Менің жинағым ${ic('collection')}</a></article></div></div>
+      <div class="home-group home-learn"><div id="classbattle-banner" data-i18n-skip></div><div id="homework-card" data-i18n-skip></div>${journey.homeCards(homeContext())}<div class="home-lower"><article class="feature"><img alt="" loading="lazy" src="${smaller(artFor(cats.find(c=>c.lessons.includes(next)),next))}"><div><div class="eyebrow">${ic('bookmark')}${state.completed.length?'Оқу бағытың':'Алғашқы кітап'}</div><h2>${examReady?esc(unit.name):esc(next.title)}</h2><p>${examReady?'Деңгей сынағы':esc(next.period)}</p><a class="text-link" href="${featureTarget}">${examReady?'Сынақтан өту':review?'Сабақты қайталау':state.completed.length?'Оқуды жалғастыру':'Кітапты ашу'} ${ic('book')}</a></div></article><article class="diary"><div class="eyebrow">${ic('diamond')}Оқушы күнделігі</div><h2>Оқу нәтижелерің</h2><p>Аяқталған сабақтар: ${state.completed.length}/${total}</p><div class="bar"><span style="width:${100*state.completed.length/total}%"></span></div><a class="text-link" href="#collection">Менің жинағым ${ic('collection')}</a></article></div></div>
       <section class="home-group home-train" aria-labelledby="home-train-title">${head('compass',tr('Жаттығу','Тренировка','Practice'),`<span id="home-train-title">${tr('Жаттығу және ҰБТ','Тренировка и ЕНТ','Practice and the UNT')}</span>`)}${window.TARIH_PRACTICE.homeLink(context())}${entStrip}</section>
       <section class="catalog home-group" id="catalog" aria-labelledby="catalog-title"><div class="section-head"><div><div class="eyebrow">${ic('map')}Кітапхана</div><div class="section-title-row"><h2 id="catalog-title" tabindex="-1">Атлас бөлімдері</h2><span class="count-chip">8</span></div></div><div class="rail-control"><span class="rail-count" id="rail-count"></span><button class="round" id="rail-prev" aria-label="Алдыңғы бөлімдер">${ic('left')}</button><button class="round" id="rail-next" aria-label="Келесі бөлімдер">${ic('right')}</button></div></div><div class="category-rail" id="rail" aria-label="Бөлімдер" tabindex="0">${keys.map(id=>categoryCard(category(id))).join('')}</div><div class="home-atlas home-library">${homeLink('#maps','map','Тарихи карталар','141 карта мен сызбаны дәуір бойынша қара')}${homeLink('#people/all','people','100 тұлға','Томиристен бүгінгі чемпиондарға дейін')}</div></section>
-      <section class="home-group home-play">${window.TARIH_PLAY.homeBlock(context())}<div class="home-atlas home-play-links">${homeLink('#game','collection','Тұлғаны таны','Тарихи бейнесі бар 70 тұлғадан 10 жұп')}${homeLink('#sound','music','Дала әуендері','Аспапты немесе күйді тыңдап тап')}</div></section>
+      <section class="home-group home-play">${window.TARIH_PLAY.homeBlock(homeContext())}<div class="home-atlas home-play-links">${homeLink('#game','collection','Тұлғаны таны','Тарихи бейнесі бар 70 тұлғадан 10 жұп')}${homeLink('#sound','music','Дала әуендері','Аспапты немесе күйді тыңдап тап')}</div></section>
       <section class="home-group home-explore" aria-labelledby="home-explore-title">${head('architecture',tr('3D және ЖИ','3D и ИИ','3D and AI'),`<span id="home-explore-title">${tr('Тарихты көзбен көр, тұлғадан сұра','Увидь историю и спроси героя','See history, ask its figures')}</span>`)}<div class="home-explore-slot"></div>${window.TARIH_ASK.homeLink(context())}</section></div>`;
     {const play=el('main').querySelector('.home-play'),banner=play.querySelector('.w3-banner');if(banner)el('main').querySelector('.home-explore-slot').replaceWith(banner);else el('main').querySelector('.home-explore-slot').remove();
      const daily=play.querySelector('#pl-daily');if(daily)play.append(daily);}
-    showHero();window.TARIH_PLAY.mountHome(context());window.SANA_HOMEWORK?.mountCard(el('homework-card'),context(),next);window.SANA_BATTLE?.mountBanner(el('classbattle-banner'));
+    showHero();window.TARIH_PLAY.mountHome(context());
+    /* these two need the ЕНТ questions, which come with the later files (later.js) */
+    const card=el('homework-card'),banner=el('classbattle-banner');
+    card.classList.add('card-wait');
+    const afterwards=()=>{if(!card.isConnected)return;card.classList.remove('card-wait');window.SANA_HOMEWORK?.mountCard(card,context(),next);window.SANA_BATTLE?.mountBanner(banner);};
+    if(window.SANA_LATER)window.SANA_LATER.whenReady(afterwards);else afterwards();
     const rail=el('rail');
     const gap=()=>rail.children[1].offsetLeft-rail.children[0].offsetLeft;
     function sync(){
@@ -438,6 +449,18 @@
     draw();window.addEventListener('sana:coinschange',draw);
     return ()=>window.removeEventListener('sana:coinschange',draw);
   }
+  /* a page whose files are still on the way (later.js) */
+  function waitPage(){
+    header(route()[0]);
+    el('main').innerHTML=`<div class="boot" role="status" data-i18n-skip><i></i><p>${tr('Жүктелуде…','Загружается…','Loading…')}</p></div>`;
+    window.SANA_I18N?.mount();
+    const box=el('main').firstElementChild;
+    window.SANA_LATER.load().then(()=>{if(box.isConnected)render();},()=>{
+      if(!box.isConnected)return;
+      box.innerHTML=`<div><p>${tr('Жүктелмеді. Интернетті тексеріңіз.','Не загрузилось. Проверьте интернет.','Not loaded. Check your connection.')}</p><button type="button" class="btn">${tr('Қайталау','Повторить','Try again')}</button></div>`;
+      box.querySelector('button').onclick=()=>waitPage();
+    });
+  }
   function render(rememberTrack=true){
     dispose();dispose=()=>{};
     const [view,id,stage]=route();let title='Басты бет';
@@ -447,6 +470,7 @@
       title=tr('Тіркелгеннен кейін ашылады','Откроется после регистрации','Opens after you register');
       document.title=title+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});return;
     }
+    if(window.SANA_LATER&&!window.SANA_LATER.has(view)){waitPage();return;}
     const c=view==='section'?category(id):cats.find(c=>c.lessons.some(l=>l.id===id));
     if(view==='path'||view==='checkpoint'){
       const track=course.tracks.find(t=>t.id===id)||preferredTrack();
@@ -476,7 +500,10 @@
   window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   window.addEventListener('sana:coinschange',updateUser);
   window.addEventListener('sana:coinswelcomed',()=>{state=readState();state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
-  window.addEventListener('sana:authchange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
+  window.addEventListener('sana:authchange',()=>{
+    /* a guest's phone already in a live battle stays there: drawing the page again would enter the room twice */
+    if(!window.SANA_AUTH?.user&&/^#classbattle\/live\b/.test(location.hash)&&document.querySelector('.cbl-phone')){header('ent');window.SANA_I18N?.mount();return;}
+    const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
   window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();if(location.hash.startsWith('#slides/'))updateUser();else render(false);}}); // a show keeps its slide
   render();
