@@ -14,17 +14,43 @@
     return `${text} ${day.slice(0, 4)}`;
   };
 
+  const SOON = 7 * 864e5, CLOSED = 'sana-plus-notice';
+
+  /* A strip under the header in the last week of Plus and the week after it. Closing it holds for that end date and stage. */
+  function notice() {
+    const user = window.SANA_AUTH?.user, now = Date.now();
+    const soon = user?.plus > now && user.plus - now < SOON, end = soon ? user.plus : user?.plusEnded || 0;
+    const key = `${soon ? 'soon' : 'ended'}:${end}`;
+    let closed = null;
+    try { closed = localStorage.getItem(CLOSED); } catch {}
+    document.getElementById('plus-notice')?.remove();
+    if (!end || closed === key) return;
+    const box = Object.assign(document.createElement('div'), {id: 'plus-notice'});
+    box.setAttribute('role', 'status');
+    box.setAttribute('data-i18n-skip', '');
+    box.innerHTML = `<span>${soon ? pick(`SANA Плюс жақында аяқталады: ${date(end)}.`, `SANA Плюс скоро закончится: ${date(end)}.`, `SANA Plus ends soon: ${date(end)}.`)
+      : pick(`SANA Плюс аяқталды: ${date(end)}.`, `SANA Плюс закончился: ${date(end)}.`, `SANA Plus ended: ${date(end)}.`)}</span>
+      <a href="#plus">${pick('Ұзарту', 'Продлить', 'Renew')}</a><button type="button" aria-label="${pick('Жабу', 'Закрыть', 'Close')}">×</button>`;
+    box.querySelector('button').onclick = () => { try { localStorage.setItem(CLOSED, key); } catch {} box.remove(); };
+    document.getElementById('main')?.before(box);
+  }
+  addEventListener('sana:authchange', notice);
+  window.SANA_AUTH?.ready?.then(notice); // the sign-in answer may come before this file has loaded
+
+  function payHtml(data, renew) {
+    return `<section class="plus-pay"><h2>${renew ? pick('Қалай ұзартуға болады', 'Как продлить', 'How to renew') : pick('Қалай қосуға болады', 'Как подключить', 'How to get it')}</h2>
+      ${renew ? `<p>${pick('Жаңа мерзім қазіргісінің соңынан қосылады — күндер жоғалмайды.', 'Новый срок прибавится к концу текущего — дни не пропадут.', 'The new period is added after the current end, so no days are lost.')}</p>` : ''}<ol>
+        <li><b>${pick('Төлеңіз', 'Оплатите', 'Pay')}</b><p class="plus-pay-text">${data.text ? esc(data.text) : pick('Төлем тәсілін сайт иесі жақында жазады.', 'Способ оплаты владелец сайта скоро добавит.', 'The site owner will add the way to pay soon.')}</p></li>
+        <li>${pick('Төлемнің түсініктемесіне аккаунт поштасын жазыңыз:', 'В комментарии к платежу укажите почту аккаунта:', 'Write the account email in the payment comment:')} <b class="plus-email">${esc(data.email)}</b></li>
+        <li>${pick('Сайт иесі төлемді тексеріп, Плюсты бір күн ішінде қосады. Содан кейін бетті жаңартыңыз.', 'Владелец сайта проверит оплату и включит Плюс в течение дня. Потом обновите страницу.', 'The site owner checks the payment and switches Plus on within a day. Then reload the page.')}</li></ol></section>`;
+  }
   function statusHtml(data) {
     if (!data) return `<p class="plus-status">${pick('Жүктеліп жатыр…', 'Загрузка…', 'Loading…')}</p>`;
     if (data.error) return `<p class="plus-status">${pick('Қазір байланыс жоқ. Кейінірек қайталаңыз.', 'Нет связи. Попробуйте позже.', 'No connection right now. Try again later.')}</p>`;
     if (!data.signedIn) return `<p class="plus-status">${pick('Плюс аккаунтқа қосылады. Алдымен мәзірдегі «Google арқылы кіру» батырмасымен кіріңіз.',
       'Плюс подключается к аккаунту. Сначала войдите через Google в меню.', 'Plus is added to an account. Sign in with Google from the menu first.')}</p>`;
-    if (data.until > Date.now()) return `<p class="plus-status plus-on">✓ ${pick(`Сізде Плюс бар: ${date(data.until)} дейін.`, `У вас Плюс до ${date(data.until)}.`, `You have Plus until ${date(data.until)}.`)}</p>`;
-    return `<p class="plus-status">${pick('Плюс әлі қосылмаған.', 'Плюс пока не подключён.', 'Plus is not on yet.')}</p>
-      <section class="plus-pay"><h2>${pick('Қалай қосуға болады', 'Как подключить', 'How to get it')}</h2><ol>
-        <li><b>${pick('Төлеңіз', 'Оплатите', 'Pay')}</b><p class="plus-pay-text">${data.text ? esc(data.text) : pick('Төлем тәсілін сайт иесі жақында жазады.', 'Способ оплаты владелец сайта скоро добавит.', 'The site owner will add the way to pay soon.')}</p></li>
-        <li>${pick('Төлемнің түсініктемесіне аккаунт поштасын жазыңыз:', 'В комментарии к платежу укажите почту аккаунта:', 'Write the account email in the payment comment:')} <b class="plus-email">${esc(data.email)}</b></li>
-        <li>${pick('Сайт иесі төлемді тексеріп, Плюсты бір күн ішінде қосады. Содан кейін бетті жаңартыңыз.', 'Владелец сайта проверит оплату и включит Плюс в течение дня. Потом обновите страницу.', 'The site owner checks the payment and switches Plus on within a day. Then reload the page.')}</li></ol></section>`;
+    if (data.until > Date.now()) return `<p class="plus-status plus-on">✓ ${pick(`Сізде Плюс бар: ${date(data.until)} дейін.`, `У вас Плюс до ${date(data.until)}.`, `You have Plus until ${date(data.until)}.`)}</p>${data.until - Date.now() < SOON ? payHtml(data, true) : ''}`;
+    return `<p class="plus-status">${pick('Плюс әлі қосылмаған.', 'Плюс пока не подключён.', 'Plus is not on yet.')}</p>${payHtml(data)}`;
   }
 
   function render(_, ctx) {

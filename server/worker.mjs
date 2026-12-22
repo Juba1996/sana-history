@@ -36,7 +36,7 @@ export default {
         const response = await handlePlus(request,env);
         if (response) return response;
       }
-      if (url.pathname === '/api/certs' || url.pathname.startsWith('/api/certs/')) {
+      if (url.pathname === '/api/certs' || url.pathname.startsWith('/api/certs/') || url.pathname.endsWith('/cert-name')) {
         const response = await handleCerts(request,env);
         if (response) return response;
       }

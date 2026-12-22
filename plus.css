@@ -23,3 +23,10 @@
 .adm-plus { font: inherit; font-size: .8rem; padding: 4px 6px; margin-right: 6px; border-radius: 7px; border: 1px solid #44525a; background: #1b2a31; color: var(--ink); }
 .adm-tag-plus { background: #3b3423; color: #f2d38b; }
 .plus-card li .text-link { display: inline; min-height: 0; padding: 0; margin: 0; }
+#plus-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; padding: 8px 52px 8px 16px; position: relative; background: #3b3423; color: #f2d38b; border-bottom: 1px solid #685b40; line-height: 1.4; }
+#plus-notice a { color: #fff; font-weight: 700; text-decoration: underline; }
+#plus-notice button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 1.4rem; cursor: pointer; }
+.adm-ending { border-color: #8b7953; }
+.adm-ending ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.adm-ending li { overflow-wrap: anywhere; } .adm-ending span { color: var(--muted); }
+.adm-ending em { font-style: normal; color: #f2d38b; } .adm-ending em.adm-ended { color: #f0a29a; }

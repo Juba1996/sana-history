@@ -125,3 +125,37 @@ test('the worker sends /api/certs to the certificates', async () => {
   assert.equal(r.status, 200);
   assert.equal((await r.json()).name, 'Зере Ахметова');
 });
+
+test('the admin corrects the name on every certificate; numbers stay; others cannot', async () => {
+  const env = await setup();
+  env.ADMIN_EMAILS = 'owner@example.com';
+  env.ACCOUNTS.map.set('session:' + sid(1), JSON.stringify({sub: '111', name: 'Санжар', email: 'owner@example.com'}));
+  const path = '/api/admin/users/222/cert-name';
+  assert.equal((await call(env, path, 'GET', undefined, 1)).status, 404, 'no certificates yet');
+  assert.equal((await call(env, path, 'POST', {name: 'Зере Ахметова'}, 1)).status, 404);
+  const codes = [];
+  for (const ref of ['ancient', 'turkic']) codes.push((await call(env, '/api/certs', 'POST', {ref, name: 'Зере Ахметва'})).body.code);
+  assert.deepEqual((await call(env, path, 'GET', undefined, 1)).body, {name: 'Зере Ахметва', count: 2});
+  assert.equal((await call(env, path, 'POST', {name: 'Зере Ахметова'}, 2)).status, 403, 'only the admin');
+  assert.equal((await call(env, path, 'GET', undefined, 2)).status, 403);
+  assert.equal((await call(env, path, 'GET', undefined, 0)).status, 401);
+  assert.equal((await call(env, path, 'POST', {name: 'Зере Ахметова'}, 1, 'https://evil.example')).status, 403);
+  assert.equal((await call(env, path, 'POST', {name: '<b>'}, 1)).body.error, 'bad_name');
+  assert.equal((await call(env, path, 'DELETE', {}, 1)).status, 405);
+  assert.deepEqual((await call(env, path, 'POST', {name: ' Зере  Ахметова '}, 1)).body, {name: 'Зере Ахметова', count: 2});
+  for (const code of codes) assert.equal((await call(env, '/api/certs/' + code, 'GET', undefined, 0)).body.name, 'Зере Ахметова');
+  assert.equal((await call(env, '/api/certs')).body.name, 'Зере Ахметова');
+  const {default: worker} = await import('../server/worker.mjs');
+  assert.equal((await worker.fetch(req(path, 'GET', undefined, 1), env)).status, 200, 'the worker routes it');
+});
+
+test('deleting a user deletes their certificates', async () => {
+  const {handleUsers} = await import('../server/users.mjs');
+  const env = await setup();
+  env.ADMIN_EMAILS = 'owner@example.com';
+  env.ACCOUNTS.map.set('session:' + sid(1), JSON.stringify({sub: '111', name: 'Санжар', email: 'owner@example.com'}));
+  const {body} = await call(env, '/api/certs', 'POST', {ref: 'ancient', name: 'Зере Ахметова'});
+  assert.equal((await handleUsers(req('/api/admin/users/222', 'DELETE', undefined, 1), env)).status, 200);
+  assert.equal((await call(env, '/api/certs/' + body.code, 'GET', undefined, 0)).status, 404);
+  assert.equal(await env.ACCOUNTS.get('certs:222'), null);
+});

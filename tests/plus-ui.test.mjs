@@ -37,19 +37,26 @@ test('SANA Плюс pages', {skip: !chromium && 'playwright is not installed'}, 
 
   async function open(hash, {user = {name: 'Ата-ана', email: 'parent@example.com', picture: '', profile: true, admin: false, plus: 0},
     plus = {price: 990, text: '', signedIn: true, until: 0, email: 'parent@example.com'}, ai = {configured: true, provider: 'gemini', model: 'm', plus: false, left: 0},
-    store = {}, viewport = {width: 1280, height: 900}} = {}) {
+    store = {}, viewport = {width: 1280, height: 900}, users = null, certName = null, answers = []} = {}) {
     const page = await browser.newPage({viewport});
     const errors = [], posts = [];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('dialog', d => d.accept());
+    const dialogs = [];
+    page.on('dialog', d => { dialogs.push(d.type() + ': ' + d.message() + (d.defaultValue() ? ' [' + d.defaultValue() + ']' : '')); d.accept(d.type() === 'prompt' ? answers.shift() : undefined); });
     await page.route('**/api/auth/me', r => r.fulfill({json: {enabled: true, clientId: 'x', user}}));
     await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
     await page.route('**/api/coins**', r => r.fulfill({json: {balance: 0, today: {earned: 0, cap: 100}, streak: 0, owned: [], log: [], welcomed: true}}));
     await page.route('**/api/plus', r => r.fulfill(user ? {json: plus} : {json: {...plus, signedIn: false, until: 0, email: null}}));
     await page.route('**/api/ai/status', r => r.fulfill({json: ai}));
-    await page.route('**/api/admin/users', r => r.fulfill({json: {users: [
+    await page.route('**/api/admin/users', r => r.fulfill({json: {users: users || [
       {id: '222', name: 'Зере', email: 'parent@example.com', created: 1, lastSeen: 2, role: 'parent', teacher: false, plus: 0, blocked: false, admin: false}], total: 1}}));
     await page.route('**/api/admin/users/222/plus', r => { posts.push({path: '/plus', body: r.request().postDataJSON()}); r.fulfill({json: {ok: true, plus: LATER}}); });
+    await page.route('**/api/admin/users/222/cert-name', r => {
+      if (!certName) return r.fulfill({status: 404, json: {error: 'no_certificates'}});
+      if (r.request().method() === 'GET') return r.fulfill({json: {name: certName, count: 2}});
+      const {name} = r.request().postDataJSON(); posts.push({path: '/cert-name', body: {name}});
+      return name.length < 2 ? r.fulfill({status: 400, json: {error: 'bad_name'}}) : r.fulfill({json: {name, count: 2}});
+    });
     await page.route('**/api/admin/plus-text', r => { posts.push({path: '/plus-text', body: r.request().postDataJSON()}); r.fulfill({json: {ok: true, text: r.request().postDataJSON().text}}); });
     await page.addInitScript(store => {
       if (sessionStorage.getItem('t')) return;
@@ -60,7 +67,7 @@ test('SANA Плюс pages', {skip: !chromium && 'playwright is not installed'}, 
     }, store);
     await page.goto(base + hash);
     await page.waitForTimeout(1000);
-    return {page, errors, posts};
+    return {page, errors, posts, dialogs};
   }
 
   await t.test('without Plus the page shows how to pay, as text, with the account email', async () => {
@@ -142,5 +149,86 @@ test('SANA Плюс pages', {skip: !chromium && 'playwright is not installed'}, 
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
     assert.deepEqual(errors, []);
     await page.close();
+  });
+
+  const DAY = 864e5;
+  const student = over => ({name: 'Зере', email: 'parent@example.com', picture: '', profile: true, admin: false, plus: 0, plusEnded: 0, ...over});
+
+  await t.test('in the last week of Plus a strip offers to renew; closed, it stays closed for that end date', async () => {
+    const until = Date.now() + 3 * DAY;
+    const {page, errors} = await open('#home', {user: student({plus: until}), viewport: {width: 390, height: 844}});
+    await page.waitForSelector('#plus-notice');
+    assert.match(await page.locator('#plus-notice').innerText(), /жақында аяқталады/);
+    assert.equal(await page.locator('#plus-notice a[href="#plus"]').count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
+    await page.click('#plus-notice button');
+    assert.equal(await page.locator('#plus-notice').count(), 0);
+    await page.evaluate(() => dispatchEvent(new CustomEvent('sana:authchange')));
+    assert.equal(await page.locator('#plus-notice').count(), 0);
+    await page.reload();
+    await page.waitForTimeout(1000);
+    assert.equal(await page.locator('#plus-notice').count(), 0);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('after the end the strip says so, even if the earlier one was closed; no strip with a month left or without Plus', async () => {
+    const ended = Date.now() - DAY;
+    let {page, errors} = await open('#home', {user: student({plusEnded: ended}), store: {'sana-plus-notice': 'soon:' + ended}});
+    await page.waitForSelector('#plus-notice');
+    assert.match(await page.locator('#plus-notice').innerText(), /Плюс аяқталды/);
+    assert.deepEqual(errors, []);
+    await page.close();
+    for (const user of [student({plus: LATER}), student(), null]) {
+      ({page, errors} = await open('#home', {user}));
+      assert.equal(await page.locator('#plus-notice').count(), 0);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  });
+
+  await t.test('in the last week the Plus page also shows how to pay; with a month left it does not', async () => {
+    const until = Date.now() + 3 * DAY;
+    const {page, errors} = await open('#plus', {user: student({plus: until}), plus: {price: 990, text: 'Kaspi 777', signedIn: true, until, email: 'parent@example.com'}});
+    await page.waitForSelector('.plus-pay');
+    assert.match(await page.locator('.plus-side').innerText(), /Kaspi 777/);
+    assert.equal(await page.locator('.plus-on').count(), 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  const row = over => ({id: '222', name: 'Зере', email: 'parent@example.com', created: 1, lastSeen: 2, role: 'parent', teacher: false, plus: 0, plusEnded: 0, blocked: false, admin: false, ...over});
+  const owner = student({name: 'Әкімші', email: 'owner@example.com', admin: true});
+
+  await t.test('the admin sees whose Plus is ending or has just ended', async () => {
+    const {page, errors} = await open('#admin', {user: owner, users: [row({id: '1', name: 'Алуа <img src=x onerror="window.hacked=1">', plus: Date.now() + 2 * DAY}), row({id: '2', name: 'Берік', plusEnded: Date.now() - DAY}), row({id: '3', name: 'Дана', plus: LATER}), row({id: '4', name: 'Ерлан'})]});
+    await page.waitForSelector('.adm-ending');
+    const text = await page.locator('.adm-ending').innerText();
+    assert.match(text, /Алуа/); assert.match(text, /Берік/);
+    assert.doesNotMatch(text, /Дана|Ерлан/);
+    assert.equal(await page.evaluate(() => window.hacked), undefined);
+    assert.deepEqual(errors, []);
+    await page.close();
+    const none = await open('#admin', {user: owner, users: [row()]});
+    await none.page.waitForSelector('.adm-table');
+    assert.equal(await none.page.locator('.adm-ending').count(), 0);
+    await none.page.close();
+  });
+
+  await t.test('the admin corrects the name on the certificates', async () => {
+    const {page, errors, posts, dialogs} = await open('#admin', {user: owner, certName: 'Зере Ахметва', answers: ['Зере Ахметова']});
+    await page.click('button[data-do="cert-name"]');
+    await page.waitForFunction(() => true); await page.waitForTimeout(400);
+    assert.deepEqual(posts, [{path: '/cert-name', body: {name: 'Зере Ахметова'}}]);
+    assert.match(dialogs[0], /^prompt: .*\[Зере Ахметва\]$/s);
+    assert.match(dialogs[1], /^alert: .*Зере Ахметова/);
+    assert.deepEqual(errors, []);
+    await page.close();
+    const none = await open('#admin', {user: owner});
+    await none.page.click('button[data-do="cert-name"]');
+    await none.page.waitForTimeout(400);
+    assert.match(none.dialogs[0], /^alert: .*сертификат/i);
+    assert.deepEqual(none.posts, []);
+    await none.page.close();
   });
 });

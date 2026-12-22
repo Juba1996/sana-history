@@ -6,7 +6,7 @@
  * PUT  /api/profile        {role, grade, region, goal, source}
  * GET  /api/admin/users    {users:[...], total}         (signed in, email listed in ADMIN_EMAILS)
  * POST /api/admin/users/<id>/block {blocked}            block or unblock: a blocked user's sessions end and sign-in is refused
- * DELETE /api/admin/users/<id>                          delete the record, saved progress and sessions (they may register again)
+ * DELETE /api/admin/users/<id>                          delete the record, saved progress, certificates and sessions (they may register again)
  * POST /api/admin/users/<id>/teacher {verified}        mark a checked teacher (the AI helpers, server/teacher-ai.mjs); an admin may mark themselves
  * POST /api/admin/users/<id>/plus {months: 0|1|3|12}  SANA Плюс paid by hand: adds calendar months after the current end (0 switches it off)
  *
@@ -78,6 +78,8 @@ export async function plusUntil(env, sub, now = Date.now()) {
   return activePlus(record, now);
 }
 export const activePlus = (record, now = Date.now()) => record && !record.blocked && record.plus > now ? record.plus : 0;
+/** When Plus ended (ms) if that was within the last week, else 0: the pages offer to renew it. */
+export const endedPlus = (record, now = Date.now()) => record && !record.blocked && record.plus <= now && now - record.plus < 7 * 864e5 ? record.plus : 0;
 const PLUS_MONTHS = [0, 1, 3, 12];
 
 /** Records a signed-in user (on sign-in and, at most twice a day, on later visits). Returns the stored record. */
@@ -148,7 +150,10 @@ async function adminAction(request, env, user, id, kind) {
   }
   if (!block && request.method === 'DELETE') {
     await endSessions(env, record);
-    await Promise.all([env.ACCOUNTS.delete('user:' + id), env.ACCOUNTS.delete('progress:' + id)]);
+    /* certificates show a name to anyone with the number, so they go too (server/certs.mjs) */
+    const certs = (await env.ACCOUNTS.get('certs:' + id, 'json'))?.list || [];
+    await Promise.all(certs.map(c => env.ACCOUNTS.delete('cert:' + c.code)));
+    await Promise.all(['user:', 'progress:', 'certs:'].map(prefix => env.ACCOUNTS.delete(prefix + id)));
     return json({ok: true});
   }
   return fail('method_not_allowed', 405);
@@ -189,7 +194,7 @@ export async function handleUsers(request, env) {
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && users.length < MAX_LIST);
     users.sort((a, b) => (b.c || 0) - (a.c || 0));
-    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), teacher: Boolean(m.t), plus: !m.b && m.p > Date.now() ? m.p : 0, admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
+    return json({users: users.map(m => ({id: m.id, blocked: Boolean(m.b), teacher: Boolean(m.t), plus: activePlus({blocked: m.b, plus: m.p}), plusEnded: endedPlus({blocked: m.b, plus: m.p}), admin: adminEmails(env).has(String(m.e || '').toLowerCase()), name: m.n, email: m.e, created: m.c, lastSeen: m.l, role: m.r || null, grade: m.g || null,
       region: m.re || null, goal: m.go || null, source: m.s || null})), total: users.length});
   } catch (error) {
     return fail(error.status ? error.message : 'unavailable', error.status || 503);

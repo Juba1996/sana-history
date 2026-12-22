@@ -13,7 +13,7 @@
  * GET    /api/progress       {data|null, updatedAt}
  * PUT    /api/progress       {data:{key:value}, updatedAt}  (POST is accepted too, for sendBeacon)
  */
-import {touchUser, recordSignIn, isAdmin, adminEmails, activePlus} from './users.mjs';
+import {touchUser, recordSignIn, isAdmin, adminEmails, activePlus, endedPlus} from './users.mjs';
 
 const COOKIE = 'sana_session';
 const SESSION_TTL = 30 * 24 * 3600;
@@ -119,7 +119,7 @@ export async function handleAccounts(request, env) {
     if (!enabled(env)) return json({enabled: false, clientId: null, user: null});
     const user = await currentUser(request, env);
     if (!user) return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: null});
-    let profile = false, plus = 0;
+    let profile = false, plus = 0, plusEnded = 0;
     try {
       const record = await touchUser(env, user);
       if (record.blocked) {
@@ -128,8 +128,9 @@ export async function handleAccounts(request, env) {
       }
       profile = Boolean(record.profile);
       plus = activePlus(record);
+      plusEnded = endedPlus(record);
     } catch {}
-    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, plus, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
+    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, plus, plusEnded, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
   }
   if (!enabled(env)) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);

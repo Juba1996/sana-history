@@ -36,7 +36,7 @@
     const active = users.filter(u => Date.now() - u.lastSeen < 7 * 864e5).length, blocked = users.filter(u => u.blocked).length;
     root.innerHTML = `<div class="adm-stats"><div><b>${users.length}</b><span>${pick('тіркелген', 'зарегистрировано', 'registered')}</span></div><div><b>${done}</b><span>${pick('сауалнама толтырды', 'заполнили анкету', 'filled in the questionnaire')}</span></div><div><b>${week}</b><span>${pick('соңғы 7 күнде тіркелді', 'новых за 7 дней', 'new in the last 7 days')}</span></div><div><b>${active}</b><span>${pick('7 күнде кірді', 'заходили за 7 дней', 'active in the last 7 days')}</span></div><div><b>${blocked}</b><span>${pick('бұғатталған', 'заблокировано', 'blocked')}</span></div></div>
       <div class="adm-groups"><div><h3>${pick('Кім', 'Кто', 'Who')}</h3>${counts(users, 'role', L)}</div><div><h3>${pick('Мақсат', 'Цель', 'Goal')}</h3>${counts(users, 'goal', L)}</div><div><h3>${pick('Сынып', 'Класс', 'Grade')}</h3>${counts(users.filter(u => u.role === 'student'), 'grade', L)}</div><div><h3>${pick('Өңір', 'Регион', 'Region')}</h3>${counts(users, 'region', L)}</div><div><h3>${pick('Қайдан білді', 'Откуда узнали', 'Heard from')}</h3>${counts(users, 'source', L)}</div></div>
-      ${plusBox()}
+      ${endingBox()}${plusBox()}
       <div class="adm-tools"><input type="search" class="adm-search" value="${esc(filter)}" placeholder="${pick('Аты, пошта немесе өңір', 'Имя, почта или регион', 'Name, email or region')}" aria-label="${pick('Іздеу', 'Поиск', 'Search')}"><button type="button" class="outline-btn adm-csv">${ic('collection')}${pick('CSV жүктеу', 'Скачать CSV', 'Download CSV')}</button><button type="button" class="outline-btn adm-reload">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div>
       <div class="adm-wrap"><table class="adm-table"><thead><tr><th>${pick('Аты', 'Имя', 'Name')}</th><th>Email</th><th>${pick('Тіркелді', 'Регистрация', 'Registered')}</th><th>${pick('Соңғы кіру', 'Последний вход', 'Last seen')}</th><th>${pick('Кім', 'Кто', 'Who')}</th><th>${pick('Сынып', 'Класс', 'Grade')}</th><th>${pick('Мақсат', 'Цель', 'Goal')}</th><th>${pick('Өңір', 'Регион', 'Region')}</th><th>${pick('Қайдан', 'Откуда', 'Source')}</th><th>${pick('Әрекет', 'Действия', 'Actions')}</th></tr></thead>
       <tbody>${list.map(u => `<tr${u.blocked ? ' class="adm-blocked"' : ''}><td>${esc(u.name || '—')}${u.admin ? ` <span class="adm-tag">${pick('әкімші', 'админ', 'admin')}</span>` : ''}${u.blocked ? ` <span class="adm-tag adm-tag-off">${pick('бұғатталған', 'заблокирован', 'blocked')}</span>` : ''}${u.plus > Date.now() ? ` <span class="adm-tag adm-tag-plus">${pick(`Плюс · ${day(u.plus)} дейін`, `Плюс до ${day(u.plus)}`, `Plus until ${day(u.plus)}`)}</span>` : ''}</td><td>${esc(u.email)}</td><td>${day(u.created)}</td><td>${day(u.lastSeen)}</td><td>${u.role ? esc(L.role?.[u.role] || u.role) : `<span class="adm-none">${pick('сауалнама жоқ', 'нет анкеты', 'no answers')}</span>`}</td><td>${esc(u.grade || '')}</td><td>${esc(L.goal?.[u.goal] || u.goal || '')}</td><td>${esc(L.region?.[u.region] || u.region || '')}</td><td>${esc(L.source?.[u.source] || u.source || '')}</td><td class="adm-act">${actions(u)}</td></tr>`).join('') || `<tr><td colspan="10">${pick('Ешкім табылмады', 'Никого не найдено', 'Nobody found')}</td></tr>`}</tbody></table></div>`;
@@ -51,6 +51,31 @@
       root.querySelector('.adm-plus-save').onclick = () => savePlusText(root);
     }
     root.querySelector('.adm-reload').onclick = () => { users = null; load(root, ic); };
+  }
+  /* whose Plus ends within a week or ended in the last week: nobody else reminds them to pay */
+  function endingBox() {
+    const now = Date.now(), end = u => u.plus || u.plusEnded || 0;
+    const list = users.filter(u => u.plusEnded || (u.plus > now && u.plus - now < 7 * 864e5)).sort((a, b) => end(a) - end(b));
+    if (!list.length) return '';
+    return `<section class="adm-plus-box adm-ending"><h3>${pick('Плюс аяқталуда', 'Плюс заканчивается', 'Plus is ending')} <b>${list.length}</b></h3>
+      <ul>${list.map(u => `<li><b>${esc(u.name || '—')}</b> <span>${esc(u.email)}</span> <em${u.plusEnded ? ' class="adm-ended"' : ''}>${u.plusEnded ? pick(`${day(u.plusEnded)} аяқталды`, `закончился ${day(u.plusEnded)}`, `ended ${day(u.plusEnded)}`) : pick(`${day(u.plus)} дейін`, `до ${day(u.plus)}`, `until ${day(u.plus)}`)}</em></li>`).join('')}</ul></section>`;
+  }
+  /* a typo in the name a student typed for their certificates (server/certs.mjs) */
+  async function certName(u) {
+    const url = `/api/admin/users/${encodeURIComponent(u.id)}/cert-name`;
+    try {
+      const r = await fetch(url, {cache: 'no-store'});
+      if (r.status === 404) { alert(pick('Бұл оқушыда әзірге сертификат жоқ.', 'У этого ученика пока нет сертификатов.', 'This student has no certificates yet.')); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      const now = await r.json();
+      const name = prompt(pick(`Сертификаттағы аты-жөні (сертификат саны: ${now.count}). Барлығында өзгереді, нөмірлері қалады.`, `Имя в сертификатах (их: ${now.count}). Изменится во всех, номера останутся.`, `Name on the certificates (${now.count}). It changes on all of them; the numbers stay.`), now.name);
+      if (name === null || name.trim() === now.name) return;
+      const w = await fetch(url, {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({name})});
+      if (w.status === 400) { alert(pick('Аты-жөнін әріптермен жазыңыз: 2–60 таңба.', 'Напишите имя буквами: 2–60 символов.', 'Write the name in letters: 2–60 characters.')); return; }
+      if (!w.ok) throw new Error(String(w.status));
+      const done = await w.json();
+      alert(pick(`Өзгертілді: ${done.name}`, `Исправлено: ${done.name}`, `Changed: ${done.name}`));
+    } catch { alert(pick('Әрекет орындалмады. Қайталап көріңіз.', 'Не получилось. Попробуйте ещё раз.', 'That did not work. Please try again.')); }
   }
   /* SANA Плюс is paid by hand for now: the admin writes how to pay (shown on #plus) and switches Plus on per user */
   function plusBox() {
@@ -76,6 +101,7 @@
       const r = await fetch(`/api/admin/users/${encodeURIComponent(id)}/plus`, {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({months})});
       if (!r.ok) throw new Error(String(r.status));
       u.plus = (await r.json()).plus;
+      u.plusEnded = 0;
     } catch { alert(pick('Әрекет орындалмады. Қайталап көріңіз.', 'Не получилось. Попробуйте ещё раз.', 'That did not work. Please try again.')); }
     draw(root, ic);
   }
@@ -87,12 +113,14 @@
       ${u.plus > Date.now() ? `<option value="0">${pick('Плюсты өшіру', 'Отключить Плюс', 'Switch Plus off')}</option>` : ''}</select>`;
     /* a checked teacher gets weekly teacher coins for the AI helpers (#teacher-ai); an admin may mark themselves too */
     const teacher = `<button type="button" class="adm-btn${u.teacher ? ' adm-btn-on' : ''}" data-id="${id}" data-do="teacher" aria-pressed="${Boolean(u.teacher)}" title="${pick('Тексерілген мұғалім: ИИ көмекшісіне апта сайын 200 монета', 'Проверенный учитель: 200 монет в неделю на ИИ-помощника', 'Checked teacher: 200 coins a week for the AI helper')}">${pick('Мұғалім', 'Учитель', 'Teacher')} ${u.teacher ? '✓' : '+'}</button>`;
-    if (u.admin) return plus + teacher;
-    return plus + teacher + `<button type="button" class="adm-btn" data-id="${id}" data-do="${u.blocked ? 'unblock' : 'block'}">${u.blocked ? pick('Ашу', 'Разблокировать', 'Unblock') : pick('Бұғаттау', 'Заблокировать', 'Block')}</button><button type="button" class="adm-btn adm-btn-danger" data-id="${id}" data-do="delete">${pick('Жою', 'Удалить', 'Delete')}</button>`;
+    const cert = `<button type="button" class="adm-btn" data-id="${id}" data-do="cert-name">${pick('Сертификат аты', 'Имя в сертификате', 'Certificate name')}</button>`;
+    if (u.admin) return plus + teacher + cert;
+    return plus + teacher + cert + `<button type="button" class="adm-btn" data-id="${id}" data-do="${u.blocked ? 'unblock' : 'block'}">${u.blocked ? pick('Ашу', 'Разблокировать', 'Unblock') : pick('Бұғаттау', 'Заблокировать', 'Block')}</button><button type="button" class="adm-btn adm-btn-danger" data-id="${id}" data-do="delete">${pick('Жою', 'Удалить', 'Delete')}</button>`;
   }
   async function act(root, ic, id, what) {
     const u = users.find(x => x.id === id);
     if (!u) return;
+    if (what === 'cert-name') return certName(u);
     if (what === 'teacher') {
       try {
         const r = await fetch(`/api/admin/users/${encodeURIComponent(id)}/teacher`, {method: 'POST', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({verified: !u.teacher})});
@@ -106,7 +134,7 @@
     const ask = {
       block: pick(`${who} бұғаттау керек пе? Ол сайттан шығарылады және қайта кіре алмайды.`, `Заблокировать ${who}? Пользователь выйдет из аккаунта и не сможет войти снова.`, `Block ${who}? They are signed out and cannot sign in again.`),
       unblock: pick(`${who} бұғаттан шығару керек пе?`, `Разблокировать ${who}?`, `Unblock ${who}?`),
-      delete: pick(`${who} жою керек пе? Аккаунт, сауалнама және сақталған прогресс өшіріледі. Ол қайта тіркеле алады.`, `Удалить ${who}? Удалятся запись, анкета и сохранённый прогресс. Пользователь сможет зарегистрироваться заново.`, `Delete ${who}? Their record, answers and saved progress are removed. They can register again.`)
+      delete: pick(`${who} жою керек пе? Аккаунт, сауалнама, сақталған прогресс және сертификаттар өшіріледі. Ол қайта тіркеле алады.`, `Удалить ${who}? Удалятся запись, анкета, сохранённый прогресс и сертификаты. Пользователь сможет зарегистрироваться заново.`, `Delete ${who}? Their record, answers, saved progress and certificates are removed. They can register again.`)
     }[what];
     if (!ask || !confirm(ask)) return;
     try {

@@ -2,11 +2,12 @@
  *   GET  /api/certs              {name, certs:[{code, ref, at}], plus}       the signed-in student's certificates
  *   POST /api/certs  {ref, name?} {code, name, ref, at}                       issue one (Plus, level passed)
  *   GET  /api/certs/<CODE>       {code, name, ref, at}                       anyone may check a number
+ *   GET|POST /api/admin/users/<id>/cert-name  {name}  → {name, count}         (admin) correct the name on all of a student's certificates
  * ref is a unit id or 'track:<track id>' (every level of the track). A level counts as passed when the account's saved
  * progress (progress:<sub> → tarih-atlas-v1 → passedUnits) has it, counted in track order as the site does.
  * The name is typed once with the first certificate and kept. KV: cert:<CODE> and certs:<sub>. */
 import {json, fail, sameOrigin, readJson, currentUser} from './accounts.mjs';
-import {plusUntil} from './users.mjs';
+import {plusUntil, isAdmin} from './users.mjs';
 import {trackUnits} from './course-ids.mjs';
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'.replace('L', ''); // 31: no I, L, O, 0, 1
@@ -39,11 +40,34 @@ function newCode() {
 }
 const pub = c => ({code: c.code, name: c.name, ref: c.ref, at: c.at});
 
+async function adminName(request, env, id) {
+  if (request.method !== 'GET' && request.method !== 'POST') return fail('method_not_allowed', 405);
+  if (request.method === 'POST' && !sameOrigin(request)) return fail('forbidden', 403);
+  const user = await currentUser(request, env);
+  if (!user) return fail('signed_out', 401);
+  if (!isAdmin(env, user)) return fail('forbidden', 403);
+  const theirs = await env.ACCOUNTS.get('certs:' + id, 'json');
+  if (!theirs?.list?.length) return fail('no_certificates', 404);
+  if (request.method === 'POST') {
+    const name = cleanName((await readJson(request, 1024)).name);
+    if (!name) return fail('bad_name', 400);
+    await Promise.all(theirs.list.map(async c => {
+      const cert = await env.ACCOUNTS.get('cert:' + c.code, 'json');
+      if (cert) await env.ACCOUNTS.put('cert:' + c.code, JSON.stringify({...cert, name}));
+    }));
+    theirs.name = name;
+    await env.ACCOUNTS.put('certs:' + id, JSON.stringify(theirs));
+  }
+  return json({name: theirs.name, count: theirs.list.length});
+}
+
 export async function handleCerts(request, env) {
   const path = new URL(request.url).pathname;
-  if (path !== '/api/certs' && !path.startsWith('/api/certs/')) return null;
+  const admin = path.match(/^\/api\/admin\/users\/([\w-]{1,64})\/cert-name$/);
+  if (!admin && path !== '/api/certs' && !path.startsWith('/api/certs/')) return null;
   if (!env.ACCOUNTS?.get) return fail('not_configured', 503);
   try {
+    if (admin) return await adminName(request, env, admin[1]);
     if (path !== '/api/certs') {
       if (request.method !== 'GET') return fail('method_not_allowed', 405);
       const code = decodeURIComponent(path.slice('/api/certs/'.length)).toUpperCase();

@@ -85,3 +85,26 @@ test('the payment text is the admin\'s; the Plus page reads it with the visitor\
   assert.ok(parent.until > Date.now());
   assert.equal(await handlePlus(req('/api/other'), env), null);
 });
+
+test('for a week after the end the page and the admin list know when Plus ended; switched off or blocked says nothing', async () => {
+  const env = await setup();
+  const put = async over => env.ACCOUNTS.put('user:222', JSON.stringify({...await env.ACCOUNTS.get('user:222', 'json'), ...over}));
+  const me = async () => (await (await handleAccounts(req('/api/auth/me', 'GET', undefined, 2), env)).json()).user;
+  assert.equal((await me()).plusEnded, 0);
+  const ended = Date.now() - 2 * DAY;
+  await put({plus: ended});
+  assert.deepEqual([(await me()).plus, (await me()).plusEnded], [0, ended]);
+  await put({plus: Date.now() - 8 * DAY});
+  assert.equal((await me()).plusEnded, 0);
+  await put({plus: Date.now() + DAY});
+  assert.equal((await me()).plusEnded, 0);
+  await setPlus(env, 0);
+  assert.equal((await me()).plusEnded, 0);
+  /* the admin list reads the metadata */
+  const metaPut = over => { const m = env.ACCOUNTS.meta.get('user:222'); env.ACCOUNTS.meta.set('user:222', {...m, ...over}); };
+  const row = async () => (await (await handleUsers(req('/api/admin/users', 'GET', undefined, 1), env)).json()).users.find(u => u.id === '222');
+  metaPut({p: ended});
+  assert.deepEqual([(await row()).plus, (await row()).plusEnded], [0, ended]);
+  metaPut({b: 1});
+  assert.equal((await row()).plusEnded, 0);
+});
