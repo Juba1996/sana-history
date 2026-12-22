@@ -113,9 +113,9 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
       /* no page.route here: it would switch the browser cache off */
       const context = await browser.newContext(), page = await context.newPage();
       await context.addInitScript(() => localStorage.setItem('sana-language', 'ru'));
-      missing = {what, left: 1};
+      missing = {what, left: what.source.includes('site') ? 3 : 1};
       await page.goto(base + '#home');
-      await page.waitForFunction(() => window.SANA_LATER?.ready && document.querySelector('.cat-card, .ob-gate') && /Защита данных/.test(document.querySelector('#foot').textContent) && [...document.styleSheets].some(s => /site\./.test(s.href) && s.cssRules.length > 100), null, {timeout: 12000});
+      await page.waitForFunction(() => window.SANA_LATER?.ready && document.querySelector('.cat-card, .ob-gate') && /Защита данных/.test(document.querySelector('#foot').textContent) && [...document.styleSheets].some(s => /site\./.test(s.href) && s.cssRules.length > 100), null, {timeout: 20000});
       assert.equal(missing.left, 0);
       await context.close();
     }

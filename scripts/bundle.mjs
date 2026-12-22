@@ -58,9 +58,10 @@ export async function bundle(root, output) {
 
   /* the head: the dictionary of the saved language before the first file, the big picture early, the later files at once for other pages */
   const build = {core: CORE_VIEWS, later, dict};
-  /* during a deploy a new file may be missing for a few seconds: the page tries again by itself, three times at most.
+  /* during a deploy a new file may be missing for a few seconds: the page tries again by itself, for up to 40 seconds.
      The «not found» is kept by the browser like the file itself would be, so the file is first asked for past the cache */
-  const again = `<script>window.sanaAgain=src=>{try{const n=+sessionStorage.getItem('sana-again')||0;if(n<3&&!window.sanaTrying){window.sanaTrying=1;sessionStorage.setItem('sana-again',n+1);setTimeout(()=>fetch(src,{cache:'reload'}).catch(()=>{}).then(()=>location.reload()),3000)}}catch{}}</script>`;
+  const again = `<script>window.sanaAgain=src=>{let n=0;try{n=+sessionStorage.getItem('sana-again')||0;sessionStorage.setItem('sana-again',n+1)}catch{n=9}
+setTimeout(()=>fetch(src,{cache:'reload'}).catch(()=>{}).then(()=>{if(n<8&&!window.sanaTrying){window.sanaTrying=1;location.reload()}}),2000+n*1000)}</script>`;
   const boot = `<script>(()=>{const B=window.SANA_BUILD=${JSON.stringify(build)};let l='kk';try{l=localStorage.getItem('sana-language')||'kk'}catch{}
 const h=location.hash.slice(1).split('/')[0]||'home',p=(as,href,x='')=>document.write('<link rel="preload" as="'+as+'" href="'+href+'"'+x+'>');
 if(B.dict[l]){B.lang=l;document.write('<script defer src="'+B.dict[l][0]+'" onerror="sanaAgain(this.src)"><\\/script>')}
