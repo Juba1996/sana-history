@@ -57,17 +57,17 @@ float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(has
 void main(){
   vec2 p=crop.xy+v*crop.zw,size=vec2(1.,tall);float shine=0.;
   for(int i=0;i<${TAPS};i++){
-    float age=tap[i].z;if(age<0.||age>3.5)continue;
+    float age=tap[i].z;if(age<0.||age>4.)continue;
     vec2 d=(p-tap[i].xy)*size;float r=length(d)+1e-4,front=r-age*.24;
-    float ring=exp(-front*front*700.)*exp(-age*1.1)*min(1.,age*6.);
-    p-=d/r*sin(front*60.)*ring*.014/size;shine+=ring;
+    float ring=exp(-front*front*420.)*exp(-age*.8)*min(1.,age*6.);
+    p-=d/r*sin(front*48.)*ring*.03/size;shine+=ring;
   }
   vec4 m=texture2D(map,p);
-  p.x+=(sin(p.x*34.+p.y*22.-t*1.5)*.6+sin(p.x*71.-t*2.3)*.4)*m.a*.0022;
-  vec2 go=(m.rg-.50196)*2./size*.036;
-  float turn=fract(t*.1+soft(p*size*42.)*.7),other=fract(turn+.5);
+  p.x+=(sin(p.x*34.+p.y*22.-t*1.5)*.6+sin(p.x*71.-t*2.3)*.4)*m.a*.0042;
+  vec2 go=(m.rg-.50196)*2./size*.062;
+  float turn=fract(t*.17+soft(p*size*42.)*.7),other=fract(turn+.5);
   vec3 c=mix(texture2D(img,p-go*(turn-.5)).rgb,texture2D(img,p-go*(other-.5)).rgb,smoothstep(.25,.75,abs(turn*2.-1.)));
-  c+=m.b*vec3(.2,.15,.05)*(sin(t*1.3+p.x*37.+p.y*17.)*.7+sin(t*2.9+p.x*61.)*.3);
+  c+=m.b*vec3(.34,.25,.08)*(sin(t*1.6+p.x*37.+p.y*17.)*.7+sin(t*3.1+p.x*61.)*.3);
   c+=shine*vec3(.10,.12,.14);
   gl_FragColor=vec4(c,1.);
 }`;
