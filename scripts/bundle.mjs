@@ -58,13 +58,16 @@ export async function bundle(root, output) {
 
   /* the head: the dictionary of the saved language before the first file, the big picture early, the later files at once for other pages */
   const build = {core: CORE_VIEWS, later, dict};
+  /* during a deploy a new file may be missing for a few seconds: the page tries again by itself, three times at most.
+     The «not found» is kept by the browser like the file itself would be, so the file is first asked for past the cache */
+  const again = `<script>window.sanaAgain=src=>{try{const n=+sessionStorage.getItem('sana-again')||0;if(n<3&&!window.sanaTrying){window.sanaTrying=1;sessionStorage.setItem('sana-again',n+1);setTimeout(()=>fetch(src,{cache:'reload'}).catch(()=>{}).then(()=>location.reload()),3000)}}catch{}}</script>`;
   const boot = `<script>(()=>{const B=window.SANA_BUILD=${JSON.stringify(build)};let l='kk';try{l=localStorage.getItem('sana-language')||'kk'}catch{}
 const h=location.hash.slice(1).split('/')[0]||'home',p=(as,href,x='')=>document.write('<link rel="preload" as="'+as+'" href="'+href+'"'+x+'>');
-if(B.dict[l]){B.lang=l;document.write('<script defer src="'+B.dict[l][0]+'"><\\/script>')}
+if(B.dict[l]){B.lang=l;document.write('<script defer src="'+B.dict[l][0]+'" onerror="sanaAgain(this.src)"><\\/script>')}
 if(!B.core.includes(h)){p('script',B.later);if(B.dict[l])p('script',B.dict[l][1])}
 if(h==='home')p('image','assets/'+(matchMedia('(max-width: 820px)').matches?'sm/':'')+'auyl-panorama.webp',' fetchpriority="high"')})()</script>`;
   let page = html.replace(/ *<link rel="stylesheet" href="[^"]+">\n/g, '').replace(/ *<script defer(?: data-later)? src="[^"]+"><\/script>\n/g, '');
-  page = page.replace('</head>', () => `  <link rel="stylesheet" href="${site}">\n  ${boot}\n  <script defer src="${core}"></script>\n</head>`);
+  page = page.replace('</head>', () => `  ${again}\n  <link rel="stylesheet" href="${site}" onerror="sanaAgain(this.href)">\n  ${boot}\n  <script defer src="${core}" onerror="sanaAgain(this.src)"></script>\n</head>`);
   if (/<script defer data-later|stylesheet" href="(?!site\.)/.test(page)) throw new Error('index.html has a file that the bundle missed');
   await fs.writeFile(path.join(output, 'index.html'), page);
   /* hashed files never change, so the browser keeps them; the source _headers is one of the preserved files */

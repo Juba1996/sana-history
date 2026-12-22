@@ -18,7 +18,7 @@ const packed = f => zlib.gzipSync(text(f)).length / 1024;
 test('the page asks for one style file and one script; both stay small', () => {
   const styles = [...html.matchAll(/rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
   assert.equal(styles.length, 1);
-  assert.equal([...html.matchAll(/<script defer src="([^"]+)"><\/script>/g)].length, 1);
+  assert.equal([...html.matchAll(/<script defer src="([^"]+)" onerror="sanaAgain\(this\.src\)"><\/script>/g)].length, 1);
   assert.ok(packed(styles[0]) < 75, `styles ${packed(styles[0])} KB`);
   assert.ok(packed(core) < 270, `first script ${packed(core)} KB: mark what the home page does not need with data-later in index.html`);
   assert.ok(packed(build.dict.ru[0]) < 135 && packed(build.dict.en[0]) < 135);
@@ -47,12 +47,16 @@ let chromium = null;
 try { ({chromium} = createRequire(import.meta.url)('playwright')); } catch {}
 test('the built site in a browser', {skip: !chromium && 'playwright is not installed'}, async t => {
   const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp'};
+  let missing = null;
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const kept = /^\/(b\/|site\.)/.test(p) ? {'cache-control': 'public, max-age=31536000, immutable'} : {};
+    if (missing?.left && missing.what.test(p)) { missing.left--; res.writeHead(404, kept); return res.end(); }
+    if (p === '/api/auth/me') { res.writeHead(200, {'content-type': 'application/json'}); return res.end('{"enabled":false}'); }
     if (p.endsWith('/')) p += 'index.html';
     const file = path.join(dist, p);
     if (!file.startsWith(dist) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream'});
+    res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', ...kept});
     fs.createReadStream(file).pipe(res);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -102,6 +106,19 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
     await page.click('.boot button');
     await page.waitForFunction(() => /ҰБТ/.test(document.querySelector('#main h1')?.textContent));
     await page.close();
+  });
+
+  await t.test('files missing for a moment (a deploy): the page tries again, past the «not found» the browser has kept', async () => {
+    for (const what of [/^\/site\./, /^\/b\/core\./, /^\/b\/later\./, /^\/b\/ru\./]) {
+      /* no page.route here: it would switch the browser cache off */
+      const context = await browser.newContext(), page = await context.newPage();
+      await context.addInitScript(() => localStorage.setItem('sana-language', 'ru'));
+      missing = {what, left: 1};
+      await page.goto(base + '#home');
+      await page.waitForFunction(() => window.SANA_LATER?.ready && document.querySelector('.cat-card, .ob-gate') && /Защита данных/.test(document.querySelector('#foot').textContent) && [...document.styleSheets].some(s => /site\./.test(s.href) && s.cssRules.length > 100), null, {timeout: 12000});
+      assert.equal(missing.left, 0);
+      await context.close();
+    }
   });
 
   await t.test('switching the language on an open lesson brings its dictionary and translates the text', async () => {

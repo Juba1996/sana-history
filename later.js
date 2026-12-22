@@ -12,7 +12,7 @@
     if (!got.has(src)) got.set(src, new Promise((done, fail) => {
       const s = Object.assign(document.createElement('script'), {src, async: false});
       s.onload = () => done();
-      s.onerror = () => { s.remove(); got.delete(src); fail(new Error('not loaded: ' + src)); };
+      s.onerror = () => { s.remove(); got.delete(src); /* a kept «not found» would answer every retry */ fetch(src, {cache: 'reload'}).catch(() => {}).then(() => fail(new Error('not loaded: ' + src))); };
       document.head.append(s);
     }));
     return got.get(src);
@@ -28,7 +28,7 @@
     if (ready) return Promise.resolve();
     if (!started) started = Promise.all([script(B.later), dict(window.SANA_I18N?.lang)]).then(() => {
       ready = true;
-      try { sessionStorage.removeItem('sana-reloaded'); } catch {}
+      try { sessionStorage.removeItem('sana-reloaded'); sessionStorage.removeItem('sana-again'); } catch {}
       window.SANA_I18N?.mount();
       for (const f of waiting.splice(0)) f();
     }, error => {
