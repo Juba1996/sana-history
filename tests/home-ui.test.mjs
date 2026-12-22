@@ -86,6 +86,31 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     await page.done();
   });
 
+  await t.test('the switch in the header starts and stops the living picture, and the choice is kept', async () => {
+    const {page, errors} = await open('#home', {store: {'living-picture': 'off'}});
+    const state = () => page.evaluate(() => [document.querySelector('.hm-motion').getAttribute('aria-checked'), SANA_LIVING.running, document.querySelectorAll('.hm-living').length]);
+    await page.waitForFunction(() => window.SANA_LIVING);
+    assert.deepEqual(await state(), ['false', false, 0]);
+    await page.locator('.hm-motion').click();
+    await page.waitForSelector('.hm-living.is-on');
+    assert.deepEqual(await state(), ['true', true, 1]);
+    assert.equal(await text(page, '.hm-say'), 'Анимация қосылды');
+    assert.equal(await page.evaluate(() => localStorage.getItem('living-picture')), 'on');
+    /* the picture never covers the card or its button */
+    assert.equal(await page.evaluate(() => { const r = document.querySelector('.hm-lead a.hm-btn').getBoundingClientRect(); return Boolean(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('a.hm-btn')); }), true);
+    /* another page and back: one picture, not two */
+    await page.evaluate(() => { location.hash = '#library'; });
+    await page.waitForFunction(() => !document.querySelector('.hm-hero') && !SANA_LIVING.running);
+    await page.evaluate(() => { location.hash = '#home'; });
+    await page.waitForSelector('.hm-living.is-on');
+    assert.deepEqual(await state(), ['true', true, 1]);
+    await page.locator('.hm-motion').click();
+    assert.deepEqual(await state(), ['false', false, 0]);
+    assert.equal(await page.evaluate(() => localStorage.getItem('living-picture')), 'off');
+    assert.deepEqual(errors, []);
+    await page.done();
+  });
+
   await t.test('all lessons of a chapter done: the card leads to its check', async () => {
     const {page} = await open('#home', {user: ZERE, store: progress('stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju')});
     assert.equal(await page.locator('.hm-lead a.hm-btn').getAttribute('href'), '#checkpoint/history/ancient');
@@ -106,7 +131,7 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
       const {page} = await open('#home', {lang, view: {width, height}, store: progress('stone-botai')});
       await page.waitForSelector('.hm-ent .acc-lock');
       const seen = await page.evaluate(() => {
-        const row = ['.brand-text', '.hm-coins', '.hm-login', '.user-wrap'].map(q => document.querySelector('#mast ' + q)).filter(el => el?.getClientRects().length).map(el => el.getBoundingClientRect());
+        const row = ['.brand-text', '.hm-motion', '.hm-coins', '.hm-login', '.user-wrap'].map(q => document.querySelector('#mast ' + q)).filter(el => el?.getClientRects().length).map(el => el.getBoundingClientRect());
         const button = document.querySelector('.hm-ent .hm-btn'), words = document.createRange();
         words.selectNode(button.firstChild);
         return {header: row.every((r, i) => !i || r.left >= row[i - 1].right), lock: button.querySelector('.acc-lock').getBoundingClientRect().left >= words.getBoundingClientRect().right,

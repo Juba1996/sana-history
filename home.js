@@ -155,7 +155,9 @@
     main.innerHTML = `<div class="hm"><section class="hm-hero" data-i18n-skip><div class="hm-hero-in"><h1>${greet}</h1>${who.kind === 'newcomer' ? `<p class="hm-sub">${pick('Сабақтар, ойындар және ежелгі қалалар 3D-де', 'Уроки, игры и древние города в 3D', 'Lessons, games and ancient cities in 3D')}</p>` : ''}${card}</div>${band}</section>
       <div class="hm-body">${who.kind === 'student' ? '<div id="classbattle-banner" data-i18n-skip></div>' : ''}<div class="hm-row">${row}</div>${band}
       ${tiles(who.kind === 'teacher' ? pick('Сайт материалдары', 'Материалы сайта', 'Site materials') : who.kind === 'newcomer' ? pick('Мұнда не бар', 'Что здесь есть', 'What is here') : pick('Нені ашқың келеді?', 'Что хочешь открыть?', 'What do you want to open?'), ctx)}</div></div>`;
+    motion();
     login();
+    window.SANA_LIVING?.start(main.querySelector('.hm-hero'));
     main.querySelector('.hm-lead [data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
     const box = document.getElementById('pl-daily');
     if (box) { window.TARIH_PLAY.mountDaily(box, ctx); window.SANA_I18N?.translate(box); }
@@ -175,6 +177,22 @@
   function coins(state) {
     if (view(state).kind !== 'student') return;
     document.querySelector('#mast .user-wrap')?.insertAdjacentHTML('beforebegin', `<a class="hm-coins" href="#shop" data-i18n-skip aria-label="${pick('Сана-коиндер, дүкен', 'Сана-коины, магазин', 'Sana-coins, shop')}">${star()}<b data-coins>${window.SANA_COINS?.view().balance || 0}</b></a>`);
+  }
+  /* the switch of the living picture (living.js); the choice stays on this device */
+  function motion() {
+    const wrap = document.querySelector('#mast .user-wrap');
+    if (!wrap || document.querySelector('#mast .hm-motion')) return;
+    let saved = null; try { saved = localStorage.getItem('living-picture'); } catch {}
+    const on = saved ? saved === 'on' : window.SANA_LIVING ? window.SANA_LIVING.wanted() : !matchMedia('(prefers-reduced-motion: reduce)').matches, name = pick('Анимация', 'Анимация', 'Animation');
+    (document.querySelector('#mast .hm-coins') || wrap).insertAdjacentHTML('beforebegin', `<button type="button" class="hm-motion" role="switch" aria-checked="${on}" aria-label="${name}" title="${name}" data-i18n-skip><i>${star()}</i></button>`);
+    const button = document.querySelector('#mast .hm-motion');
+    button.onclick = () => whenReady(() => {
+      const next = button.getAttribute('aria-checked') !== 'true';
+      window.SANA_LIVING.set(next);
+      document.querySelector('.hm-say')?.remove();
+      button.insertAdjacentHTML('afterend', `<span class="hm-say" role="status" data-i18n-skip>${next && !window.SANA_LIVING.wanted() ? pick('Бұл құрылғы анимацияны көрсете алмайды', 'Это устройство не может показать анимацию', 'This device cannot show the animation') : next ? pick('Анимация қосылды', 'Анимация включена', 'Animation is on') : pick('Анимация өшірілді', 'Анимация выключена', 'Animation is off')}</span>`);
+      const say = button.nextElementSibling; setTimeout(() => say.remove(), 1800);
+    });
   }
   function login() {
     const wrap = document.querySelector('#mast .user-wrap');
