@@ -18,6 +18,8 @@
 
   /* A strip under the header in the last week of Plus and the week after it. Closing it holds for that end date and stage. */
   function notice() {
+    /* the sign-in answer may come before every file has loaded: DOMContentLoaded draws it then */
+    if (document.readyState === 'loading' || !window.SANA_HOMEWORK_CORE) return;
     const user = window.SANA_AUTH?.user, now = Date.now();
     const soon = user?.plus > now && user.plus - now < SOON, end = soon ? user.plus : user?.plusEnded || 0;
     const key = `${soon ? 'soon' : 'ended'}:${end}`;
@@ -29,13 +31,12 @@
     box.setAttribute('role', 'status');
     box.setAttribute('data-i18n-skip', '');
     box.innerHTML = `<span>${soon ? pick(`SANA Плюс жақында аяқталады: ${date(end)}.`, `SANA Плюс скоро закончится: ${date(end)}.`, `SANA Plus ends soon: ${date(end)}.`)
-      : pick(`SANA Плюс аяқталды: ${date(end)}.`, `SANA Плюс закончился: ${date(end)}.`, `SANA Plus ended: ${date(end)}.`)}</span>
-      <a href="#plus">${pick('Ұзарту', 'Продлить', 'Renew')}</a><button type="button" aria-label="${pick('Жабу', 'Закрыть', 'Close')}">×</button>`;
+      : pick(`SANA Плюс аяқталды: ${date(end)}.`, `SANA Плюс закончился: ${date(end)}.`, `SANA Plus ended: ${date(end)}.`)} <a href="#plus">${pick('Ұзарту', 'Продлить', 'Renew')}</a></span><button type="button" aria-label="${pick('Жабу', 'Закрыть', 'Close')}">×</button>`;
     box.querySelector('button').onclick = () => { try { localStorage.setItem(CLOSED, key); } catch {} box.remove(); };
     document.getElementById('main')?.before(box);
   }
   addEventListener('sana:authchange', notice);
-  window.SANA_AUTH?.ready?.then(notice); // the sign-in answer may come before this file has loaded
+  document.addEventListener('DOMContentLoaded', notice);
 
   function payHtml(data, renew) {
     return `<section class="plus-pay"><h2>${renew ? pick('Қалай ұзартуға болады', 'Как продлить', 'How to renew') : pick('Қалай қосуға болады', 'Как подключить', 'How to get it')}</h2>

@@ -158,7 +158,7 @@ test('SANA Плюс pages', {skip: !chromium && 'playwright is not installed'}, 
     const until = Date.now() + 3 * DAY;
     const {page, errors} = await open('#home', {user: student({plus: until}), viewport: {width: 390, height: 844}});
     await page.waitForSelector('#plus-notice');
-    assert.match(await page.locator('#plus-notice').innerText(), /жақында аяқталады/);
+    assert.match(await page.locator('#plus-notice').innerText(), /жақында аяқталады: \d{1,2} \p{L}+ \d{4}\./u, 'the date in words');
     assert.equal(await page.locator('#plus-notice a[href="#plus"]').count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
     await page.click('#plus-notice button');
