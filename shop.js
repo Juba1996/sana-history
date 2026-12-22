@@ -32,7 +32,7 @@
     const person = window.TARIH_ATLAS?.byId.get(item.person);
     return `<article class="shop-item shop-${item.kind === 'wear' ? 'clothes' : item.kind}" data-item="${item.id}"><div class="shop-art">${item.kind === 'card' && person ? window.TARIH_ATLAS.imageOrSeal(person, ctx) :
       item.kind === 'pet' ? svg(ART[item.id] || '') : item.kind === 'wear' ? window.SANA_HERO_CORE?.itemSvg(item.id) || '' : item.kind === 'frame' ? `<span class="shop-frame-demo ${item.id}"></span>` : `<span class="shop-title-demo">${esc(nameOf(item))}</span>`}</div>
-      <div class="shop-body"><h3>${esc(nameOf(item))}</h3>${person ? `<p>${esc(person.role || '')}</p>` : ''}</div></article>`;
+      <div class="shop-body"><h3>${esc(nameOf(item))}</h3>${person ? `<p>${esc(window.SANA_I18N?.ui(person.role) || person.role || '')}</p>` : ''}</div></article>`;
   }
   /* The items bought for the horse, drawn over its picture. */
   function petOverlay(have) {
@@ -71,15 +71,15 @@
     const {state, save, ic, crumbs} = ctx;
     const main = document.getElementById('main');
     const title = pick('Дүкен', 'Магазин', 'Shop');
-    main.innerHTML = `<div class="shell inner shop-page" data-i18n-skip>${crumbs([[title]])}
-      <header class="shop-head"><div><div class="eyebrow">${ic('diamond')} Сана-коин</div><h1 class="page-title">${title}</h1>
+    main.innerHTML = `<div class="shell inner shop-page"><div data-i18n-skip>${crumbs([[title]])}</div>
+      <header class="shop-head" data-i18n-skip><div><div class="eyebrow">${ic('diamond')} Сана-коин</div><h1 class="page-title">${title}</h1>
         <p>${pick('Монеталар сабақ, сынақ пен ойын үшін беріледі. Оларға тек безендіру алуға болады — білім әрқашан тегін.',
           'Монеты даются за уроки, тесты и игры. На них покупается только оформление — знания всегда бесплатны.',
           'Coins come from lessons, tests and games. They buy looks only — knowledge is always free.')}</p></div>
         <div class="shop-wallet" id="shop-wallet"></div></header>
       <section class="shop-pet" id="shop-pet"></section>
-      <p class="shop-status" role="status" aria-live="polite"></p>
-      <div id="shop-shelves"></div></div>`;
+      <p class="shop-status" data-i18n-skip role="status" aria-live="polite"></p>
+      <div id="shop-shelves" data-i18n-skip></div></div>`;
     const petRoot = main.querySelector('#shop-pet');
     const disposePet = window.renderRewards ? window.renderRewards(petRoot, state, save, 'workshop', 'pet', ctx) || (() => {}) : () => {};
     petRoot.querySelectorAll('.rw-heading, [role="tablist"]').forEach(n => n.remove());

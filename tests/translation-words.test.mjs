@@ -13,7 +13,7 @@ const rows = Object.values(window).filter(Array.isArray).flat().filter(r => Arra
 const find = kk => rows.filter(r => r[0] === kk);
 
 test('no indecent words in Russian or English', () => {
-  const bad = /куннил|cunnil|порно|porn|эрот|erotic|оргазм|orgasm|пенис|penis|вагин|vagina|мастурб|проститу|девственниц|раздевани|undressing|наркотик|королева массажа|massage queen|\bfuck|\bshit/i;
+  const bad = /британск[а-яё]* колумб|british columbia|(^|[.!?] )до н\. ?э\. В|^BC In|куннил|cunnil|порно|porn|эрот|erotic|оргазм|orgasm|пенис|penis|вагин|vagina|мастурб|проститу|девственниц|раздевани|undressing|наркотик|королева массажа|massage queen|\bfuck|\bshit/i;
   assert.ok(rows.length > 4000);
   assert.deepEqual(rows.filter(r => bad.test(r[1]) || bad.test(r[2])), []);
 });

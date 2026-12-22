@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import esbuild from 'esbuild';
+import {nightCss, paperCss} from './night.mjs';
 
 /* pages that the first file can draw by itself; every other page waits for the later files */
 const CORE_VIEWS = ['home', 'library', 'path', 'section', 'people', 'person'];
@@ -27,7 +28,19 @@ export async function bundle(root, output) {
   const minify = async (name, loader) => (await esbuild.transform(await read(name), {loader, minify: true, ...(loader === 'js' ? {target: 'es2020'} : {}), charset: 'utf8', legalComments: 'none', sourcefile: name})).code.trim();
 
   const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);
-  const css = (await Promise.all(styles.map(name => minify(name, 'css')))).join('\n')
+  /* theme.css and home.css are drawn for the present look; the older files are recoloured (scripts/night.mjs) */
+  const own = new Set(['theme.css', 'home.css']);
+  /* which cream blocks of theme.css hold the parts of each file */
+  const onPaper = {style: '.reading,.quiz,.path-board,.profile-copy,.profile-study,.snd-game,.hw-step', learning: '.reading,.quiz,.path-board', activities: '.quiz', practice: '.quiz', atlas: '.profile-copy,.profile-study', sound: '.snd-game', discovery: '.reading,.quiz',
+    'lesson-review': '.quiz', 'lesson-formats': '.reading', deep: '.reading', homework: '.hw-step', ent: '.ent-question,.ent-mode', 'ent-plan': '.ep-sample', class: '.cls-hw-item', play: '.pl-stop-panel,.pl-tl-detail',
+    privacy: '.prv-box', plus: '.plus-card', pricing: '.plan-featured', onboarding: '.acc-page', i18n: '.reading,.quiz'};
+  const parts = await Promise.all(styles.map(async name => {
+    const text = await minify(name, 'css');
+    if (own.has(name)) return {name, text};
+    const base = text.replace(/font(-family)?:([^;{}]*?)Georgia,\s*("Times New Roman"|Times New Roman)?,?\s*serif/g, (all, f, before) => before.includes('var(') ? all : `font${f || ''}:${before}var(--serif)`);
+    return {name, text: nightCss(base) + (onPaper[name.slice(0, -4)] ? paperCss(text, `:is(${onPaper[name.slice(0, -4)].split(',').map(c => c + ' *').join(',')})`) : '')};
+  }));
+  const css = parts.map(p => p.text).join('\n')
     .replace(/url\((["']?)assets\/syrmaq\.webp\1\)/g, 'url(assets/sm/syrmaq.webp)'); // a tile of 106–290 px
   const site = await write('site', 'css', css);
 

@@ -28,7 +28,7 @@
   function lessons() {
     const c = window.TARIH_COURSE;
     if (!c) return [];
-    return c.units.map(u => ({name: u.name, lessons: u.lessons.filter(l => c.lessonLocation.has(l.id)).map(l => ({id: l.id, title: l.title}))})).filter(g => g.lessons.length);
+    return c.units.map(u => ({name: window.SANA_I18N?.ui(u.name) || u.name, lessons: u.lessons.filter(l => c.lessonLocation.has(l.id)).map(l => ({id: l.id, title: window.SANA_I18N?.ui(l.title) || l.title}))})).filter(g => g.lessons.length);
   }
   const titleOf = id => lessons().flatMap(g => g.lessons).find(l => l.id === id)?.title || id;
 

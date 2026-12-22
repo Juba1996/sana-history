@@ -155,7 +155,7 @@
     main.innerHTML = `<div class="hm"><section class="hm-hero" data-i18n-skip><div class="hm-hero-in"><h1>${greet}</h1>${who.kind === 'newcomer' ? `<p class="hm-sub">${pick('Сабақтар, ойындар және ежелгі қалалар 3D-де', 'Уроки, игры и древние города в 3D', 'Lessons, games and ancient cities in 3D')}</p>` : ''}${card}</div>${band}</section>
       <div class="hm-body">${who.kind === 'student' ? '<div id="classbattle-banner" data-i18n-skip></div>' : ''}<div class="hm-row">${row}</div>${band}
       ${tiles(who.kind === 'teacher' ? pick('Сайт материалдары', 'Материалы сайта', 'Site materials') : who.kind === 'newcomer' ? pick('Мұнда не бар', 'Что здесь есть', 'What is here') : pick('Нені ашқың келеді?', 'Что хочешь открыть?', 'What do you want to open?'), ctx)}</div></div>`;
-    header(who, ctx);
+    login();
     main.querySelector('.hm-lead [data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
     const box = document.getElementById('pl-daily');
     if (box) { window.TARIH_PLAY.mountDaily(box, ctx); window.SANA_I18N?.translate(box); }
@@ -171,18 +171,17 @@
   /* the ЕНТ questions come with the later files (later.js) */
   const whenReady = f => window.SANA_LATER ? window.SANA_LATER.whenReady(f) : f();
 
-  /* the header of the home page: coins for a student, «Кіру» for a guest */
-  function header(who, {state}) {
+  /* the header: coins for a student on every page (app.js), «Кіру» for a guest on the home page */
+  function coins(state) {
+    if (view(state).kind !== 'student') return;
+    document.querySelector('#mast .user-wrap')?.insertAdjacentHTML('beforebegin', `<a class="hm-coins" href="#shop" data-i18n-skip aria-label="${pick('Сана-коиндер, дүкен', 'Сана-коины, магазин', 'Sana-coins, shop')}">${star()}<b data-coins>${window.SANA_COINS?.view().balance || 0}</b></a>`);
+  }
+  function login() {
     const wrap = document.querySelector('#mast .user-wrap');
-    if (!wrap) return;
-    const brand = document.querySelector('#mast .brand-text');
-    if (brand) brand.innerHTML = `SANA${star()}History`;
-    if (who.kind === 'student') wrap.insertAdjacentHTML('beforebegin', `<a class="hm-coins" href="#shop" data-i18n-skip aria-label="${pick('Сана-коиндер, дүкен', 'Сана-коины, магазин', 'Sana-coins, shop')}">${star()}<b data-coins>${window.SANA_COINS?.view().balance || 0}</b></a>`);
-    if (window.SANA_AUTH?.known && window.SANA_AUTH.enabled && !window.SANA_ACCESS?.full()) {
-      wrap.insertAdjacentHTML('beforebegin', `<button type="button" class="hm-login" data-i18n-skip>${pick('Кіру', 'Войти', 'Sign in')}</button>`);
-      document.querySelector('#mast .hm-login').onclick = () => window.SANA_ONBOARD?.openAuth(false);
-    }
+    if (!wrap || !window.SANA_AUTH?.known || !window.SANA_AUTH.enabled || window.SANA_ACCESS?.full()) return;
+    wrap.insertAdjacentHTML('beforebegin', `<button type="button" class="hm-login" data-i18n-skip>${pick('Кіру', 'Войти', 'Sign in')}</button>`);
+    document.querySelector('#mast .hm-login').onclick = () => window.SANA_ONBOARD?.openAuth(false);
   }
 
-  window.SANA_HOME = {view, render, mark};
+  window.SANA_HOME = {view, render, mark, star, coins};
 })();
