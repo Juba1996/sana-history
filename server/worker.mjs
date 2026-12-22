@@ -6,6 +6,7 @@ import { handleUsers } from './users.mjs';
 import { handlePlus } from './plus.mjs';
 import { handleCerts } from './certs.mjs';
 import { handleCoins } from './coins.mjs';
+import { handlePrivacy } from './privacy.mjs';
 import { handleTeacherAi } from './teacher-ai.mjs';
 
 export { CoinVault } from './coins.mjs';
@@ -30,6 +31,10 @@ export default {
       }
       if (url.pathname === '/api/profile' || url.pathname === '/api/admin/users' || url.pathname.startsWith('/api/admin/users/')) {
         const response = await handleUsers(request,env);
+        if (response) return response;
+      }
+      if (url.pathname === '/api/privacy' || url.pathname === '/api/account' || url.pathname.startsWith('/api/account/') || url.pathname === '/api/admin/privacy' || url.pathname === '/api/admin/old-answers') {
+        const response = await handlePrivacy(request,env);
         if (response) return response;
       }
       if (url.pathname === '/api/plus' || url.pathname === '/api/admin/plus-text') {

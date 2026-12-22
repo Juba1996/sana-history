@@ -13,6 +13,7 @@
 import {json, fail, enabled, sameOrigin, hex, readJson, currentUser} from './accounts.mjs';
 import {lessonIds} from './course-ids.mjs';
 import {isTeacher} from './users.mjs';
+import {eraseClass} from './erase.mjs';
 import '../coin-rules.js';
 import '../battle-core.js';
 
@@ -191,7 +192,7 @@ export async function handleClasses(request, env) {
       const page = await env.ACCOUNTS.list({prefix: `member:${code}:`, limit: MAX_MEMBERS});
       if (page.keys.length >= MAX_MEMBERS) return fail('class_full', 409);
       const id = hex(crypto.getRandomValues(new Uint8Array(8))), token = hex(crypto.getRandomValues(new Uint8Array(32)));
-      await env.ACCOUNTS.put(`member:${code}:${id}`, JSON.stringify({id, name, token: await sha(token), joined: Date.now(), results: []}));
+      await env.ACCOUNTS.put(`member:${code}:${id}`, JSON.stringify({id, name, token: await sha(token), joined: Date.now(), ...(body.consent === true ? {consent: Date.now()} : {}), results: []}));
       return json({class: {code, name: cls.name, teacher: cls.ownerName}, studentId: id, token}, 201);
     }
     const studentHomework = action === 'homework' && parts[5] === 'result' && request.method === 'POST';
@@ -287,12 +288,7 @@ export async function handleClasses(request, env) {
       return json({ok: true});
     }
     if (!action && request.method === 'DELETE') {
-      const members = await listMembers(env, code);
-      await Promise.all(members.map(m => env.ACCOUNTS.delete(`member:${code}:${m.id}`)));
-      await env.ACCOUNTS.delete('class:' + code);
-      await env.ACCOUNTS.delete('hw:' + code);
-      await env.ACCOUNTS.delete('daybattle:' + code);
-      await env.ACCOUNTS.delete('battle:' + code);
+      await eraseClass(env, code);
       const codes = await env.ACCOUNTS.get('teacher:' + user.sub, 'json') || [];
       await env.ACCOUNTS.put('teacher:' + user.sub, JSON.stringify(codes.filter(c => c !== code)));
       return json({ok: true});

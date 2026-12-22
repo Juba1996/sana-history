@@ -13,7 +13,7 @@
  * GET    /api/progress       {data|null, updatedAt}
  * PUT    /api/progress       {data:{key:value}, updatedAt}  (POST is accepted too, for sendBeacon)
  */
-import {touchUser, recordSignIn, isAdmin, adminEmails, activePlus, endedPlus} from './users.mjs';
+import {touchUser, recordSignIn, isAdmin, adminEmails, activePlus, endedPlus, consented} from './users.mjs';
 
 const COOKIE = 'sana_session';
 const SESSION_TTL = 30 * 24 * 3600;
@@ -100,6 +100,7 @@ export async function currentUser(request, env) {
   return session?.sub ? {...session, id} : null;
 }
 const cookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+export const clearedCookie = () => cookie('', 0);
 
 function cleanProgress(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
@@ -119,7 +120,7 @@ export async function handleAccounts(request, env) {
     if (!enabled(env)) return json({enabled: false, clientId: null, user: null});
     const user = await currentUser(request, env);
     if (!user) return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: null});
-    let profile = false, plus = 0, plusEnded = 0;
+    let profile = false, plus = 0, plusEnded = 0, consent = true;
     try {
       const record = await touchUser(env, user);
       if (record.blocked) {
@@ -129,8 +130,9 @@ export async function handleAccounts(request, env) {
       profile = Boolean(record.profile);
       plus = activePlus(record);
       plusEnded = endedPlus(record);
+      consent = consented(record);
     } catch {}
-    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, plus, plusEnded, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
+    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, plus, plusEnded, consent, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
   }
   if (!enabled(env)) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);
@@ -170,6 +172,7 @@ export async function handleAccounts(request, env) {
         const body = await readJson(request, MAX_PROGRESS);
         const data = cleanProgress(body.data);
         if (!data) return fail('invalid_request', 400);
+        if (!consented(await env.ACCOUNTS.get('user:' + user.sub, 'json'))) return fail('consent_required', 403);
         const updatedAt = Math.min(Number(body.updatedAt) || Date.now(), Date.now() + 60000);
         await env.ACCOUNTS.put('progress:' + user.sub, JSON.stringify({data, updatedAt}));
         return json({ok: true, updatedAt});

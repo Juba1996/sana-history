@@ -35,6 +35,8 @@ export class CoinVault {
   async handle(request) {
     const action = new URL(request.url).pathname.slice(1);
     const now = Date.now();
+    /* only server/erase.mjs asks for this: no public path leads here (ACTIONS below) */
+    if (action === 'erase') { await this.ctx.storage.deleteAll(); return json({ok: true}); }
     /* a teacher's weekly coins for the AI helpers live in their own vault ("teacher:<sub>"), under their own key */
     if (action.startsWith('teacher/')) {
       const w = TA.current(await this.ctx.storage.get('teacher'), now);

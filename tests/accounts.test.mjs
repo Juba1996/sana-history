@@ -76,6 +76,9 @@ test('progress is per account, validated and kept private', async () => {
   assert.equal((await handleAccounts(req('/api/progress'), e)).status, 401);
   const c = await signIn(e);
   assert.deepEqual(await (await handleAccounts(req('/api/progress', 'GET', undefined, {cookie: c}), e)).json(), {data: null, updatedAt: 0});
+  /* the user agreed (server/privacy.mjs) */
+  const [key, record] = [...e.ACCOUNTS.map].find(([k]) => k.startsWith('user:'));
+  await e.ACCOUNTS.put(key, JSON.stringify({...JSON.parse(record), consent: {v: 1, by: 'self', at: 1}}));
   const data = {'tarih-atlas-v1': '{"completed":["khanate"]}', 'sana-3d-sauran-v1': '{"seen":["walls"]}'};
   assert.equal((await handleAccounts(req('/api/progress', 'PUT', {data, updatedAt: 5}, {cookie: c}), e)).status, 200);
   assert.deepEqual((await (await handleAccounts(req('/api/progress', 'GET', undefined, {cookie: c}), e)).json()).data, data);

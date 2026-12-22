@@ -28,12 +28,11 @@ const req = (path, method = 'GET', body, session) => new Request(origin + path, 
 
 test('questionnaire answers must come from the fixed lists', () => {
   assert.deepEqual(cleanProfile({role: 'student', grade: 11, region: 'almaty', goal: 'ent', source: 'teacher'}),
-    {role: 'student', grade: '11', region: 'almaty', goal: 'ent', source: 'teacher'});
-  assert.deepEqual(cleanProfile({role: 'teacher', grade: '9', region: 'astana', goal: 'teaching'}), {role: 'teacher', region: 'astana', goal: 'teaching'});
+    {role: 'student', grade: '11', goal: 'ent'}, 'region and source are no longer kept');
+  assert.deepEqual(cleanProfile({role: 'teacher', grade: '9', region: 'astana', goal: 'teaching'}), {role: 'teacher', goal: 'teaching'});
   assert.equal(cleanProfile({role: 'student', region: 'almaty', goal: 'ent'}), null, 'a student gives a grade');
   assert.equal(cleanProfile({role: 'hacker', region: 'almaty', goal: 'ent'}), null);
-  assert.equal(cleanProfile({role: 'parent', region: '<script>', goal: 'ent'}), null);
-  assert.equal(cleanProfile({role: 'parent', region: 'almaty', goal: 'ent', source: 'tv'}), null);
+  assert.equal(cleanProfile({role: 'parent', goal: '<script>'}), null);
 });
 
 test('admins come only from ADMIN_EMAILS, case-insensitively', () => {
@@ -53,6 +52,7 @@ test('a signed-in user saves a profile; only an admin can read the user list', a
   const env = setup();
   assert.equal((await handleUsers(req('/api/profile'), env)).status, 401);
   assert.deepEqual(await (await handleUsers(req('/api/profile', 'GET', undefined, 2), env)).json(), {profile: null});
+  await env.ACCOUNTS.put('user:222', JSON.stringify({...await env.ACCOUNTS.get('user:222', 'json'), consent: {v: 1, by: 'self', at: 1}}));
   assert.equal((await handleUsers(req('/api/profile', 'PUT', {role: 'student', region: 'almaty', goal: 'ent'}, 2), env)).status, 400);
   assert.equal((await handleUsers(req('/api/profile', 'PUT', {role: 'student', grade: '10', region: 'almaty', goal: 'ent'}, 2), env)).status, 200);
   const cross = new Request(origin + '/api/profile', {method: 'PUT', headers: {cookie: 'sana_session=' + sid(2), origin: 'https://evil.example', 'content-type': 'application/json'}, body: '{}'});
@@ -65,7 +65,7 @@ test('a signed-in user saves a profile; only an admin can read the user list', a
   const {users, total} = await r.json();
   assert.equal(total, 2);
   const zere = users.find(u => u.email === 'student@example.com');
-  assert.deepEqual([zere.role, zere.grade, zere.region, zere.goal], ['student', '10', 'almaty', 'ent']);
+  assert.deepEqual([zere.role, zere.grade, zere.region, zere.goal], ['student', '10', null, 'ent']);
   assert.equal(JSON.stringify(users).includes('session'), false);
 });
 
