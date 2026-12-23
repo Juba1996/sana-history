@@ -1,8 +1,8 @@
 'use strict';
-/* «Бүгінгі тапсырма» — the daily homework from the site: the next lesson and five review questions,
-   the student's own mistakes first. A card on the home page and the #homework page.
-   A student in a class sees the teacher's homework instead (#homework/<id>) while one is open; its result goes
-   to the teacher through class.js. Done → 15 Sana-coins once a day, whichever homework it was;
+/* «Күн жоспары» — the plan for the day (docs/superpowers/specs/2026-12-23-day-plan-design.md): the lesson, the student's own
+   mistakes, ЕНТ questions; with SANA Плюс the personal ЕНТ plan fills it (ent-plan.js). The main card of the home page and #homework.
+   While the teacher's homework is open it takes the place of the lesson; it has its own page, #homework/<id>, and its result goes
+   to the teacher through class.js. Done → 15 Sana-coins once a day, whichever was finished first;
    a fixed mistake → 3 (the rules live in coin-rules.js). */
 (() => {
   const KEY = 'sana-homework-v1', ENT_KEY = 'sana-ent-mistakes', TEACHER_KEY = 'sana-class-homework-v1';
@@ -12,32 +12,53 @@
   const core = () => globalThis.SANA_HOMEWORK_CORE;
   const course = () => window.TARIH_COURSE;
   const read = (k, fallback) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : fallback; } catch { return fallback; } };
+  const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const dayNow = () => window.SANA_COIN_RULES.dayKey(Date.now());
   let lessonMap = null;
   const lessons = () => lessonMap || (lessonMap = new Map(course().units.flatMap(u => u.lessons).map(l => [l.id, l])));
   const entById = id => (window.SANA_ENT_DATA?.QUESTIONS || []).find(q => q.id === id);
 
+  /* the next lesson, or the check of a chapter whose lessons are all done */
   function nextOf(state) {
-    const track = course().tracks.find(t => t.id === state.lastTrack) || course().tracks[0];
-    return course().nextIn(track, state);
+    const C = course(), track = C.tracks.find(t => t.id === state.lastTrack) || C.tracks[0], unit = track.units[C.currentIndex(track, state)];
+    const lesson = unit.lessons.find(l => !state.completed.includes(l.id));
+    return {lesson: lesson?.id || null, check: !lesson && !state.passedUnits.includes(unit.id) ? unit.id : null};
   }
-  /* today's homework: the saved one when it is from today, otherwise a new one */
-  function today(state, nextLesson) {
-    const day = dayNow(), saved = read(KEY, null);
-    if (saved && saved.day === day && Array.isArray(saved.items)) return {...saved, answers: {...(saved.answers || {})}};
-    const next = nextLesson || nextOf(state);
-    const fresh = next && !state.completed.includes(next.id) ? next.id : null; // all finished, or a level test is next
-    const hw = core().build({day, nextLessonId: fresh, lessonLocked: false, completed: state.completed,
-      unitOfLesson: id => course().lessonLocation.get(id)?.unit.id || null,
-      lessonMistakes: window.SANA_MISTAKES?.lessonKeys() || [], entMistakes: Object.keys(read(ENT_KEY, {})), termReady,
-      lessons: lessons(), entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era}))});
-    write(KEY, hw);
+  const saved = () => { const hw = read(KEY, null); return hw && hw.day === dayNow() && Array.isArray(hw.items) ? {...hw, answers: {...(hw.answers || {})}} : null; };
+  /* Today's plan: the saved one, or a new one on a new day and when the personal ЕНТ plan gives something else to do.
+     null while the ЕНТ plan is not known yet: it says so with «sana:entplan». */
+  function today(state) {
+    const plan = window.SANA_ENT_PLAN ? window.SANA_ENT_PLAN.day() : null, old = saved();
+    if (plan === undefined) return old;
+    let hw = old && (old.src || '') === core().sourceOf(plan) ? old : null;
+    if (!hw) {
+      const next = nextOf(state);
+      hw = core().build({day: dayNow(), nextLessonId: next.lesson, check: next.check, plan, completed: state.completed,
+        unitOfLesson: id => course().lessonLocation.get(id)?.unit.id || null,
+        lessonMistakes: window.SANA_MISTAKES?.lessonKeys() || [], entMistakes: Object.keys(read(ENT_KEY, {})), termReady,
+        lessons: lessons(), entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era}))});
+      const known = {...old?.answers, ...plan?.answers};
+      for (const i of hw.items) if (has(known, i.key)) hw.answers[i.key] = known[i.key];
+      if (plan?.read) hw.read = true;
+      if (old?.paid) Object.assign(hw, {paid: true, added: old.added});
+      if (old?.teacher) hw.teacher = old.teacher;
+      write(KEY, hw);
+    }
+    /* the teacher's homework stays in the plan of the day it was done; one removed by the teacher goes away */
+    const teacher = hw.teacher && teacherFind(hw.teacher) ? hw.teacher : teacherActive(state)?.id;
+    if (teacher) window.SANA_ENT_PLAN?.note('teacher');
+    if (teacher !== hw.teacher) { if (teacher) hw.teacher = teacher; else delete hw.teacher; write(KEY, hw); }
     return hw;
   }
   /* A lesson closed to a guest is not a step: it opens after sign-in. Until sign-in is known it counts as open. */
   const locked = id => !!id && !!window.SANA_AUTH?.known && !!window.SANA_ACCESS && !window.SANA_ACCESS.allowed('lesson', id);
-  const progress = (hw, state) => core().status(locked(hw.lesson) ? {...hw, lesson: null} : hw, state.completed);
+  function steps(hw, state) {
+    const a = hw.teacher && teacherFind(hw.teacher);
+    return core().steps(hw, {completed: state.completed, passed: state.passedUnits, locked: locked(hw.lesson),
+      teacherDone: !!a && (tStatus(a, state).done || doneOnServer(a, window.SANA_CLASS.homework().mine)), mockDone: !!hw.mock && !!window.SANA_ENT_PLAN?.mockToday()});
+  }
+  const complete = (hw, state) => steps(hw, state).every(s => s.done);
 
   /* Claims wait until sign-in is known: before that a signed-in student would be paid into the guest wallet.
      false when the page is about to reload for the account's progress. */
@@ -61,7 +82,8 @@
   }
   /* pays once when everything is done */
   async function pay(hw, state) {
-    if (hw.paid || !progress(hw, state).done || hw.day !== dayNow()) return false;
+    if (hw.src?.startsWith('study') && steps(hw, state).some(s => s.id === 'lesson' && s.done)) window.SANA_ENT_PLAN?.note('lesson', hw.lesson);
+    if (hw.paid || !complete(hw, state) || hw.day !== dayNow()) return false;
     const r = await claimDay(hw.day);
     if (!r) return false;
     const saved = read(KEY, null);
@@ -93,6 +115,7 @@
       if (!q) return null;
       return {...q, explanation: '', from: lessonTitle(item.ref), link: '#lesson/' + item.ref + '/cards'};
     }
+    if (item.kind === 'date') return window.SANA_ENT_PLAN?.dateQuestion(item.ref, core().seeded(day + item.key)) || null;
     if (item.kind === 'custom') {
       /* the teacher's own question, in the language the teacher made it in */
       const c = item.q;
@@ -107,12 +130,13 @@
     return {text: pick(...q.q), options: order.map(i => ({text: pick(...q.a[i]), i})), correct: 0,
       explanation: q.x ? pick(...q.x) : '', from: pick('ҰБТ', 'ЕНТ', 'UNT'), link: ''};
   }
-  const isMistake = item => item.kind !== 'custom' && (item.kind === 'lesson' || item.kind === 'term' || Object.prototype.hasOwnProperty.call(read(ENT_KEY, {}), item.ref));
+  const isMistake = item => item.kind !== 'custom' && item.kind !== 'date' && (item.kind === 'lesson' || item.kind === 'term' || Object.prototype.hasOwnProperty.call(read(ENT_KEY, {}), item.ref));
 
   function keep(hw, item, right) {
     hw.answers[item.key] = right;
     const saved = read(KEY, null);
     if (saved?.day === hw.day) write(KEY, {...saved, answers: {...(saved.answers || {}), [item.key]: right}});
+    if (item.step === 'ent' || item.step === 'dates') window.SANA_ENT_PLAN?.note(item.step === 'ent' ? 'q' : 'd', item.ref, right);
   }
   /* what an answer does outside the homework: the mistake notebooks and the 3 coins for a fixed mistake */
   function effects(item, right, mistake) {
@@ -120,7 +144,6 @@
     if (!right && item.kind === 'ent') { const all = read(ENT_KEY, {}); all[item.ref] = (Number(all[item.ref]) || 0) + 1; write(ENT_KEY, all); }
   }
 
-  const answered = hw => hw.items.filter(i => Object.prototype.hasOwnProperty.call(hw.answers, i.key)).length;
   const doneLine = hw => `${pick('Бүгін орындалды', 'Сегодня выполнено', 'Done for today')} · +${hw.added ?? 15} Сана-коин`;
   const lockedLine = () => pick('Келесі сабақ тіркелгеннен кейін ашылады', 'Следующий урок откроется после регистрации', 'The next lesson opens after you register');
   const lessonTitle = id => { const l = lessons().get(id); return l ? (window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(l) : l).title : ''; };
@@ -159,24 +182,6 @@
     if (!st.done || rec.paid) return Promise.resolve(false);
     return claimDay(dayNow()).then(r => { if (!r) return false; saveTeacher(a.id, {paid: true, added: r.added}); return true; });
   }
-  function teacherCardHtml(a, state) {
-    const st = tStatus(a, state), rec = teacherRec(a.id), cls = read('sana-auth-class', {});
-    const n = a.questions.filter(id => Object.prototype.hasOwnProperty.call(rec.answers, core().keyOf(a, id))).length;
-    const lessonsDone = a.lessons.filter(id => state.completed.includes(id)).length;
-    const mark = window.SANA_HOME.mark;
-    const late = Date.now() > core().dueEnd(a.due);
-    return `<section class="hw-card hw-card-teacher" aria-labelledby="hw-card-title">
-      <div class="hw-card-text">
-        <h2 id="hw-card-title">${pick('Мұғалімнің тапсырмасы', 'Задание от учителя', "Your teacher's homework")}</h2>
-        <p class="hw-due${late ? ' hw-late' : ''}">${cls?.className ? esc(cls.className) + ', ' : ''}${late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' : ''}${pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}</p>
-        <ul class="hw-card-steps">
-          <li>${mark(st.lessonsDone)}${pick('Сабақтар', 'Уроки', 'Lessons')}: ${lessonsDone}/${a.lessons.length}</li>
-          <li>${mark(st.questionsDone)}${pick('Сұрақтар', 'Вопросы', 'Questions')}: ${n}/${a.questions.length}</li>
-        </ul></div>
-      <div class="hw-card-action"><a class="btn" href="#homework/${esc(a.id)}">${n || lessonsDone ? pick('Жалғастыру', 'Продолжить', 'Continue') : pick('Бастау', 'Начать', 'Start')}</a></div>
-    </section>`;
-  }
-
   /* every homework of the class for «Менің сыныбым», the nearest due day first, the done ones last */
   function classList(state) {
     const data = window.SANA_CLASS?.homework?.();
@@ -185,47 +190,73 @@
     return `<ul class="cls-mine">${rows.map(({a, done}) => { const late = !done && Date.now() > core().dueEnd(a.due); return `<li><a href="#homework/${esc(a.id)}">${window.SANA_HOME.mark(done)}<span><b>${a.lessons.map(id => esc(lessonTitle(id))).join(' · ')}</b>
       <small>${done ? pick('Орындалды', 'Сделано', 'Done') : late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' + fmtDay(a.due) : pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}</small></span></a></li>`; }).join('')}</ul>`;
   }
-  function cardHtml(hw, state) {
-    const p = progress(hw, state), n = answered(hw), closed = locked(hw.lesson);
-    const mark = window.SANA_HOME.mark;
-    return `<section class="hw-card${p.done ? ' hw-card-done' : ''}" aria-labelledby="hw-card-title">
-      <div class="hw-card-text">
-        <h2 id="hw-card-title">${pick('Бүгінгі тапсырма', 'На сегодня', 'For today')}</h2>
-        ${p.done ? '' : `<p class="hw-due">${pick('Орындасаң, 15 Сана-коин аласың', 'Сделай всё и получи 15 Сана-коинов', 'Do it all and get 15 Sana-coins')}</p>`}
-        <ul class="hw-card-steps">
-          ${hw.lesson && !closed ? `<li>${mark(p.lessonDone)}${pick('Жаңа сабақ', 'Новый урок', 'New lesson')}: ${esc(lessonTitle(hw.lesson))}</li>` : ''}
-          <li>${mark(p.questionsDone)}${pick('Қайталау', 'Вопросы на повторение', 'Review questions')}: ${n}/${hw.items.length}</li>
-        </ul>
-        ${closed ? `<p class="hw-locked">${lockedLine()}</p>` : ''}</div>
-      <div class="hw-card-action">${p.done && hw.paid ? `<p class="hw-done">${doneLine(hw)}</p>` : ''}
-        <a class="${p.done ? 'outline-btn' : 'btn'}" href="#homework">${p.done ? pick('Қарау', 'Посмотреть', 'View')
-          : n || p.lessonDone && hw.lesson ? pick('Жалғастыру', 'Продолжить', 'Continue') : pick('Бастау', 'Начать', 'Start')}</a></div>
-    </section>`;
+
+  /* ---------- the plan: words and links of its steps ---------- */
+  const dueText = a => { const late = Date.now() > core().dueEnd(a.due); return `${late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' : ''}${pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}`; };
+  function checkHref(id) { const C = course(), track = C.tracks.find(t => t.units.some(u => u.id === id)); return `#checkpoint/${track?.id}/${id}`; }
+  const unitName = id => ui(course().units.find(u => u.id === id)?.name || '');
+  function words(s, hw) {
+    const a = s.id === 'teacher' ? teacherFind(hw.teacher) : null, count = `${s.n}/${s.total}`;
+    return {
+      teacher: () => ({title: pick('Мұғалімнің тапсырмасы', 'Задание от учителя', "Your teacher's homework"), note: a ? dueText(a) : '', href: '#homework/' + hw.teacher, go: pick('Тапсырманы орындау', 'Сделать задание', 'Do the homework')}),
+      lesson: () => ({title: pick('Жаңа сабақ', 'Новый урок', 'New lesson'), note: lessonTitle(hw.lesson), href: '#lesson/' + hw.lesson, go: pick('Сабақты бастау', 'Начать урок', 'Start the lesson')}),
+      check: () => ({title: pick('Тарау сынағы', 'Проверка главы', 'Chapter check'), note: unitName(hw.check), href: checkHref(hw.check), go: pick('Сынақтан өту', 'Пройти проверку', 'Take the check')}),
+      fix: () => ({title: pick('Қатемен жұмыс', 'Повтор ошибок', 'Your mistakes'), note: count, href: '#homework', go: pick('Қателерді қайталау', 'Повторить ошибки', 'Practise mistakes')}),
+      ent: () => ({title: pick('ҰБТ сұрақтары', 'Вопросы ЕНТ', 'UNT questions'), note: count, href: '#homework', go: pick('Сұрақтарға жауап беру', 'Ответить на вопросы', 'Answer the questions')}),
+      dates: () => ({title: pick('Даталар', 'Даты', 'Dates'), note: count, href: '#homework', go: pick('Даталарды қайталау', 'Повторить даты', 'Practise dates')}),
+      mock: () => ({title: pick('Сынақ тест', 'Пробный тест', 'Mock test'), note: pick('20 сұрақ', '20 вопросов', '20 questions'), href: '#homework', go: pick('Жоспарды ашу', 'Открыть план', 'Open the plan')})
+    }[s.id]();
   }
-  function mountCard(box, ctx, nextLesson) {
-    if (!box || !core() || !course()) return;
+  /* the main card of a student's home page. hw null: the later files or the ЕНТ plan are on their way, the lesson is known already */
+  function cardHtml(hw, state) {
+    hw ||= saved();
+    const next = nextOf(state), plan = hw || {day: dayNow(), items: [], answers: {}, lesson: next.lesson, check: next.check};
+    const list = steps(plan, state), left = list.find(s => !s.done), closed = !plan.teacher && locked(plan.lesson), mark = window.SANA_HOME.mark;
+    const done = hw && !left, more = done && next.lesson && !locked(next.lesson) ? next.lesson : null, w = left && words(left, plan);
+    const btn = (href, label) => `<a class="hm-btn is-wide" href="${esc(href)}">${label}</a>`;
+    return `<div><h2>${pick('Күн жоспары', 'План на день', 'Plan for today')}</h2><p class="${done ? 'hw-done' : 'hw-reward'}">${done ? doneLine(plan) : pick('Бәрін орындасаң, 15 Сана-коин аласың', 'Сделай всё и получи 15 Сана-коинов', 'Do it all and get 15 Sana-coins')}</p></div>
+      <ul class="hw-plan">${list.map(s => { const x = words(s, plan); return `<li${s.done ? ' class="is-done"' : ''}><a href="${esc(x.href)}">${mark(s.done)}<span><b>${x.title}</b><small>${esc(x.note)}</small></span></a></li>`; }).join('')}</ul>
+      ${closed ? `<p class="hw-locked">${lockedLine()}</p><button type="button" class="hm-btn is-wide" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`
+        : w ? btn(w.href, w.go) : more ? btn('#lesson/' + more, pick('Келесі сабақ', 'Следующий урок', 'Next lesson')) : btn('#homework', pick('Жоспарды қарау', 'Посмотреть план', 'See the plan'))}`;
+  }
+  function refreshClass() {
     const C = window.SANA_CLASS, data = C?.homework?.();
     if (data) { C.flushHomework(); if (!(Date.now() - (data.at || 0) < 5 * 60e3)) C.refreshHomework(); }
+  }
+  function mountCard(box, ctx) {
+    if (!box || !core() || !course()) return;
+    const C = window.SANA_CLASS;
+    refreshClass();
+    const show = hw => { box.innerHTML = cardHtml(hw, ctx.state); window.SANA_HOME.register(box); };
     const draw = () => {
       if (!box.isConnected) return;
       /* every homework of the class, not only the one on the card: lessons may have been finished after the questions */
       const list = C?.homework?.()?.list || [];
       Promise.all(list.map(x => teacherSync(x, ctx.state))).then(paid => { if (paid.some(Boolean)) draw(); });
-      const a = teacherActive(ctx.state);
-      if (a) { box.innerHTML = teacherCardHtml(a, ctx.state); return; }
-      const hw = today(ctx.state, nextLesson);
-      box.innerHTML = cardHtml(hw, ctx.state);
-      pay(hw, ctx.state).then(paid => { if (paid && box.isConnected) box.innerHTML = cardHtml(hw, ctx.state); });
+      const hw = today(ctx.state);
+      show(hw);
+      if (hw) pay(hw, ctx.state).then(paid => { if (paid && box.isConnected) show(hw); });
     };
     draw();
-    const onList = () => { if (box.isConnected) draw(); else removeEventListener('sana:classhomework', onList); };
-    addEventListener('sana:classhomework', onList);
+    for (const name of ['sana:classhomework', 'sana:entplan']) {
+      const again = () => { if (box.isConnected) draw(); else removeEventListener(name, again); };
+      addEventListener(name, again);
+    }
+  }
+  /* after a lesson: where the rest of the plan is, '' when the lesson was not part of it or nothing is left */
+  function restAfter(lessonId, state) {
+    const hw = saved();
+    if (!hw) return '';
+    const a = hw.teacher && teacherFind(hw.teacher);
+    if (a) return a.lessons.includes(lessonId) && !tStatus(a, state).done ? '#homework/' + a.id : '';
+    return hw.lesson === lessonId && !complete(hw, state) ? '#homework' : '';
   }
 
-  /* Questions one by one. task: {items, answers, seed, keep(item, right), after()} — the same look for both homeworks. */
+  /* Questions one by one. task: {items, answers, seed, keep(item, right), after(), end()} — the same look for the plan and the teacher's homework. */
   function drawQuiz(quiz, task) {
     const k = task.items.findIndex(i => !Object.prototype.hasOwnProperty.call(task.answers, i.key));
     if (k < 0) {
+      if (task.end) { task.end(); return; }
       const right = task.items.filter(i => task.answers[i.key] === true).length;
       quiz.innerHTML = `<p class="hw-summary">${pick('Дұрыс жауап', 'Верных ответов', 'Correct answers')}: <b>${right}/${task.items.length}</b></p>`;
       task.after();
@@ -271,15 +302,16 @@
     };
   }
 
+  const PLAN = () => pick('Күн жоспары', 'План на день', 'Plan for today');
   function renderTeacher(id, ctx) {
     const {state, crumbs, ic} = ctx;
     const main = document.getElementById('main');
     const title = pick('Мұғалімнің тапсырмасы', 'Задание от учителя', "Your teacher's homework");
     const a = teacherFind(id);
     if (!a) {
-      main.innerHTML = `<div class="shell inner hw-page" data-i18n-skip>${crumbs([[title]])}<h1 class="page-title">${title}</h1>
+      main.innerHTML = `<div class="shell inner hw-page" data-i18n-skip>${crumbs([[PLAN(), '#homework'], [title]])}<h1 class="page-title">${title}</h1>
         <p class="hw-lead">${pick('Тапсырма табылмады: мұғалім оны өшірген болуы мүмкін.', 'Задание не найдено: возможно, учитель его удалил.', 'Homework not found: your teacher may have removed it.')}</p>
-        <a class="btn" href="#homework">${pick('Бүгінгі тапсырма', 'Задание на сегодня', "Today's homework")}</a></div>`;
+        <a class="btn" href="#homework">${PLAN()}</a></div>`;
       /* the class's list may still be loading (or older than the link): show it as soon as it arrives */
       if (window.SANA_CLASS?.joined()) {
         const again = () => { if (teacherFind(id) && location.hash === '#homework/' + id) dispatchEvent(new HashChangeEvent('hashchange')); };
@@ -288,13 +320,16 @@
       }
       return {title};
     }
+    /* the homework a student has opened is the one in today's plan, also when it is not the nearest */
+    const plan = today(state);
+    if (plan && plan.teacher !== a.id && !tStatus(a, state).done && !steps(plan, state).some(s => s.id === 'teacher' && s.done)) write(KEY, {...plan, teacher: a.id});
     const cls = read('sana-auth-class', {});
     const late = Date.now() > core().dueEnd(a.due);
     const lessonsHtml = () => a.lessons.map(lid => {
       const ok = state.completed.includes(lid);
       return `<li class="${ok ? 'hw-ok' : ''}"><span class="hw-mark${ok ? ' hw-ok' : ''}" aria-hidden="true">${ok ? '✓' : '○'}</span><a class="hw-lesson" href="#lesson/${esc(lid)}">${esc(lessonTitle(lid) || lid)}</a></li>`;
     }).join('');
-    main.innerHTML = `<div class="shell inner hw-page" data-i18n-skip>${crumbs([[title]])}
+    main.innerHTML = `<div class="shell inner hw-page" data-i18n-skip>${crumbs([[PLAN(), '#homework'], [title]])}
       <div class="eyebrow">${ic('people')} ${pick('Мұғалімнен', 'От учителя', 'From your teacher')}${cls.className ? ' · ' + esc(cls.className) : ''}${cls.teacher ? ' · ' + esc(cls.teacher) : ''}</div>
       <h1 class="page-title">${title}</h1>
       <p class="hw-due${late ? ' hw-late' : ''}">${late ? pick('Мерзімі өтті', 'Срок прошёл', 'Past due') + ': ' : ''}${pick(`${fmtDay(a.due)} дейін`, `до ${fmtDay(a.due)}`, `due ${fmtDay(a.due)}`)}</p>
@@ -323,35 +358,63 @@
 
   function render(id, ctx) {
     if (id) return renderTeacher(id, ctx);
-    const {state, crumbs, ic} = ctx;
-    const main = document.getElementById('main');
-    const title = pick('Бүгінгі тапсырма', 'Задание на сегодня', "Today's homework");
-    const hw = today(state);
-    const closed = locked(hw.lesson), lessonDone = progress(hw, state).lessonDone;
-    main.innerHTML = `<div class="shell inner hw-page" data-i18n-skip>${crumbs([[title]])}
-      <div class="eyebrow">${ic('book')} ${pick('Күн сайын', 'Каждый день', 'Every day')}</div><h1 class="page-title">${title}</h1>
-      <p class="hw-lead">${pick('Бір жаңа сабақ және бес қайталау сұрағы — алдымен өз қателерің. Орындасаң — 15 Сана-коин, түзетілген әр қате үшін тағы 3.',
-        'Один новый урок и пять вопросов на повтор — сначала твои ошибки. За выполнение — 15 Сана-коинов, за каждую исправленную ошибку ещё 3.',
-        'One new lesson and five review questions, your own mistakes first. Finish it for 15 Sana-coins, plus 3 for every mistake you fix.')}</p>
-      <ol class="hw-steps">
-        ${hw.lesson ? `<li class="hw-step${lessonDone && !closed ? ' hw-step-done' : ''}" id="hw-step-lesson"><h2>${pick('Жаңа сабақ', 'Новый урок', 'New lesson')}</h2>
-          ${closed ? `<p class="hw-locked">${lockedLine()}</p>`
-            : `<a class="hw-lesson" href="#lesson/${esc(hw.lesson)}">${esc(lessonTitle(hw.lesson))}</a>
-               <p>${lessonDone ? `✓ ${pick('Сабақ аяқталды', 'Урок пройден', 'Lesson finished')}` : pick('Сабақты оқып, екі тапсырманы орында.', 'Прочитай урок и выполни два задания.', 'Read the lesson and do its two tasks.')}</p>`}</li>` : ''}
-        <li class="hw-step" id="hw-step-quiz"><h2>${pick('Қайталау', 'Повтор', 'Review')}</h2><div id="hw-quiz"></div></li>
-      </ol>
-      <p class="hw-status" id="hw-status" role="status" aria-live="polite"></p></div>`;
-    const status = main.querySelector('#hw-status');
-    const showStatus = () => {
-      const p = progress(hw, state);
-      status.textContent = p.done ? (hw.paid ? doneLine(hw) : pick('Орындалды', 'Выполнено', 'Done'))
-        : p.questionsDone ? pick('Сұрақтар дайын. Енді сабақты аяқта.', 'Вопросы готовы. Осталось пройти урок.', 'Questions done. Now finish the lesson.') : '';
+    const {state, crumbs} = ctx, main = document.getElementById('main'), title = PLAN();
+    let hw = null, alive = true;
+    main.innerHTML = `<div class="shell inner hw-page" data-i18n-skip>${crumbs([[title]])}<h1 class="page-title">${title}</h1>
+      <div id="hw-body"><p class="hw-lead">${pick('Жүктеліп жатыр…', 'Загрузка…', 'Loading…')}</p></div><p class="hw-status" id="hw-status" role="status" aria-live="polite"></p></div>`;
+    const body = main.querySelector('#hw-body'), status = main.querySelector('#hw-status');
+    const answers = n => `<p class="hw-summary">✓ ${pick('Дұрыс жауап', 'Верных ответов', 'Correct answers')}: <b>${n}</b></p>`;
+    const finished = text => `<p class="hw-summary">✓ ${text}</p>`;
+
+    /* the inside of a step; the first question step with something left to answer gets the quiz */
+    function inside(s, open) {
+      const x = words(s, hw);
+      if (s.id === 'teacher') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(teacherFind(hw.teacher).lessons.map(lessonTitle).join(' · ') || x.title)}</a>
+        ${s.done ? finished(pick('Орындалды', 'Сделано', 'Done')) : `<p>${esc(x.note)}. ${pick('Нәтижені мұғалім көреді.', 'Результат увидит учитель.', 'Your teacher will see the result.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
+      if (s.id === 'lesson') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(x.note)}</a>${s.done ? finished(pick('Сабақ аяқталды', 'Урок пройден', 'Lesson finished'))
+        : hw.again ? `<p>${pick('Бұл сабақты бұрын өткенсің. Қайта оқып шық, сосын белгіле.', 'Этот урок ты уже проходил(а). Прочитай ещё раз и отметь.', 'You have done this lesson before. Read it again, then tick it.')}</p><button type="button" class="outline-btn" data-hw="read">${pick('Оқыдым', 'Прочитал(а)', 'I read it')}</button>`
+        : `<p>${pick('Сабақты оқып, екі тапсырманы орында.', 'Прочитай урок и выполни два задания.', 'Read the lesson and do its two tasks.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
+      if (s.id === 'check') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(x.note)}</a>${s.done ? finished(pick('Тарау өтілді', 'Глава пройдена', 'Chapter passed'))
+        : `<p>${pick('Тараудың барлық сабағы өтілді. Біліміңді тексер.', 'Все уроки главы пройдены. Проверь себя.', 'All lessons of the chapter are done. Check yourself.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
+      if (s.id === 'mock') return s.done ? finished(pick('Тест тапсырылды', 'Тест пройден', 'Test taken')) : `<p>${pick('20 сұрақ, шамамен 25 минут. Нәтижесіне қарай ҰБТ жоспары құрылады.', '20 вопросов, около 25 минут. По результату строится план к ЕНТ.', '20 questions, about 25 minutes. The UNT plan is built from the result.')}</p>
+        <button type="button" class="btn" data-hw="mock">${pick('Тестті бастау', 'Начать тест', 'Start the test')}</button>`;
+      if (s.done) return answers(`${s.right}/${s.total}`);
+      return open ? '<div id="hw-quiz"></div>' : `<p>${pick('Сұрақтар', 'Вопросов', 'Questions')}: ${s.total}</p>`;
+    }
+    function draw(moved) {
+      if (!alive || !body.isConnected) return;
+      hw = today(state);
+      if (!hw) return; // the ЕНТ plan is on its way
+      const plan = window.SANA_ENT_PLAN?.day(), list = steps(hw, state), open = list.find(s => s.total && !s.done);
+      const more = hw.teacher && list[0].done && teacherActive(state);
+      body.innerHTML = `<p class="hw-lead">${pick('Бүкіл жоспар үшін 15 Сана-коин, әр түзетілген қате үшін 3.', 'За весь план 15 Сана-коинов, за исправленную ошибку 3.', 'The whole plan gives 15 Sana-coins, a fixed mistake 3.')}</p>
+        ${plan ? `<p class="hw-lead">${pick(`ҰБТ-ға <b>${plan.left}</b> күн қалды.`, `До ЕНТ осталось дней: <b>${plan.left}</b>.`, `<b>${plan.left}</b> days to the UNT.`)}${plan.eraName ? ` ${pick('Бүгінгі кезең', 'Сегодня период', 'Period of the day')}: ${esc(plan.eraName)}.` : ''}</p><p class="hw-lead"><a class="text-link" href="#ent-plan">${pick('Прогресс пен баптау', 'Прогресс и настройки', 'Progress and settings')}</a></p>` : ''}
+        <ol class="hw-steps">${list.map(s => `<li class="hw-step${s.done ? ' hw-step-done' : ''}" id="hw-step-${s.id}"><h2 tabindex="-1">${words(s, hw).title}</h2>${inside(s, s === open)}</li>`).join('')}</ol>
+        ${!hw.teacher && locked(hw.lesson) ? `<p class="hw-locked">${lockedLine()}</p>` : ''}
+        ${more ? `<p class="hw-more"><a class="text-link" href="#homework/${esc(more.id)}">${pick('Мұғалімнің тағы бір тапсырмасы', 'Ещё одно задание от учителя', 'Another homework from your teacher')}: ${esc(dueText(more))}</a></p>` : ''}`;
+      const showStatus = () => { const rest = steps(hw, state).filter(s => !s.done); status.textContent = !rest.length ? (hw.paid ? doneLine(hw) : pick('Орындалды', 'Выполнено', 'Done'))
+        : rest.every(s => !s.total) ? pick('Сұрақтар дайын. Қалғаны', 'Вопросы готовы. Осталось', 'Questions done. Still to do') + ': ' + rest.map(s => words(s, hw).title.toLowerCase()).join(', ') + '.' : ''; };
+      const after = () => { showStatus(); pay(hw, state).then(paid => { if (paid && alive) showStatus(); }); };
+      const quiz = body.querySelector('#hw-quiz');
+      if (quiz) drawQuiz(quiz, {items: hw.items.filter(i => core().stepOf(i) === open.id), answers: hw.answers, seed: hw.day, keep: (item, right) => keep(hw, item, right), after, end: () => draw(true)});
+      after();
+      if (moved) { const h = body.querySelector('.hw-step:not(.hw-step-done) h2'); if (h) { h.focus({preventScroll: true}); h.closest('.hw-step').scrollIntoView({block: 'nearest'}); } }
+    }
+    const onClick = e => {
+      const act = e.target.closest('[data-hw]')?.dataset.hw;
+      if (act === 'read') { write(KEY, {...saved(), read: true}); draw(true); }
+      else if (act === 'mock') { if (window.SANA_ENT?.start) window.SANA_ENT.start(); else location.hash = '#ent/test'; }
+      else if (hw?.deep && e.target.closest('#hw-step-lesson a')) window.SANA_DEEP?.setMode('deep');
     };
-    drawQuiz(main.querySelector('#hw-quiz'), {items: hw.items, answers: hw.answers, seed: hw.day, keep: (item, right) => keep(hw, item, right),
-      after: () => { showStatus(); pay(hw, state).then(paid => { if (paid && main.contains(status)) showStatus(); }); }});
-    return {title};
+    const onPlan = () => draw(), onList = () => { const before = hw?.teacher; if (hw && (teacherFind(before) ? before : teacherActive(state)?.id) !== before) draw(); };
+    body.addEventListener('click', onClick);
+    addEventListener('sana:entplan', onPlan);
+    addEventListener('sana:classhomework', onList);
+    refreshClass();
+    draw();
+    return {title, dispose: () => { alive = false; removeEventListener('sana:entplan', onPlan); removeEventListener('sana:classhomework', onList); }};
   }
 
   window.TARIH_PLAY?.register('homework', {nav: 'home', render});
-  window.SANA_HOMEWORK = {today, mountCard, classList, active: state => teacherActive(state)?.id || null};
+  window.SANA_HOMEWORK = {today, cardHtml, mountCard, classList, restAfter};
 })();

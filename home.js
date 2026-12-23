@@ -41,16 +41,13 @@
   }
   const lead = (label, title, rest) => `<section class="hm-paper hm-lead"><div><p class="hm-label">${label}</p><h2>${title}</h2></div>${rest}</section>`;
 
-  function lessonCard({next, unit, examReady, review, checkpoint, done, lessonUrl}) {
-    const I = window.SANA_I18N, title = l => esc((I?.lesson ? I.lesson(l) : l).title), unitName = esc(I?.ui ? I.ui(unit.name) : unit.name);
-    if (examReady) return lead(pick('Тарау аяқталды', 'Глава пройдена', 'Chapter finished'), unitName,
-      path(unit, null, done) + `<p>${pick('Біліміңді тексеріп, келесі тарауды аш.', 'Проверь себя и открой следующую главу.', 'Check yourself and open the next chapter.')}</p>` + btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check'), 'is-wide'));
-    if (review) return lead(pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done'), title(next), btn(lessonUrl(next), pick('Сабақты қайталау', 'Повторить урок', 'Repeat the lesson'), 'is-wide'));
-    const chapter = `<p class="hm-chapter">${unitName}, ${pick(`${unit.lessons.indexOf(next) + 1}-сабақ, барлығы ${unit.lessons.length}`, `урок ${unit.lessons.indexOf(next) + 1} из ${unit.lessons.length}`, `lesson ${unit.lessons.indexOf(next) + 1} of ${unit.lessons.length}`)}</p>`;
-    const locked = window.SANA_AUTH?.known && window.SANA_ACCESS && !window.SANA_ACCESS.allowed('lesson', next.id);
-    return lead(pick('Келесі сабағың', 'Твой следующий урок', 'Your next lesson'), title(next), path(unit, next, done) + chapter
-      + (locked ? `<p>${pick('Бұл сабақ тіркелгеннен кейін ашылады. Тіркелу тегін.', 'Этот урок откроется после регистрации. Она бесплатная.', 'This lesson opens after you register. It is free.')}</p><button type="button" class="hm-btn is-wide" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`
-        : btn(lessonUrl(next), pick('Сабақты жалғастыру', 'Продолжить урок', 'Continue the lesson'), 'is-wide')));
+  /* the chapter a student is in, along the stars */
+  function chapterCard({next, unit, examReady, review, checkpoint, done, lessonsUrl}) {
+    const I = window.SANA_I18N, name = esc(I?.ui ? I.ui(unit.name) : unit.name), all = unit.lessons.length, at = unit.lessons.indexOf(next) + 1;
+    return `<h2>${name}</h2>${path(unit, examReady || review ? null : next, done)}
+      <p class="hm-chapter">${review ? pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done') : examReady ? pick('Тараудың барлық сабағы өтілді. Сынақ келесі тарауды ашады.', 'Все уроки главы пройдены. Проверка откроет следующую главу.', 'All lessons of the chapter are done. The check opens the next chapter.')
+        : pick(`${at}-сабақ, барлығы ${all}`, `Урок ${at} из ${all}`, `Lesson ${at} of ${all}`)}</p>
+      ${examReady ? btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check')) : btn(lessonsUrl, pick('Барлық сабақ', 'Все уроки', 'All lessons'))}`;
   }
   function firstCard({next, lessonUrl}) {
     const l = window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(next) : next;
@@ -60,12 +57,11 @@
 
   /* ---------- ЕНТ ---------- */
   function entCard() {
-    const s = window.SANA_ENT?.summary?.(), plan = window.SANA_ENT_PLAN?.today?.();
+    const s = window.SANA_ENT?.summary?.(), plan = window.SANA_ENT_PLAN?.day();
     let line, label = pick('Сұрақ шешу', 'Решать вопросы', 'Answer questions'), href = '#ent';
     if (plan) {
-      href = '#ent-plan'; label = pick('Жоспарды ашу', 'Открыть план', 'Open the plan');
-      line = plan.kind === 'study' ? pick(`Бүгінгі жоспар: ${plan.era}, ${plan.questions} сұрақ.`, `Сегодня по плану: ${plan.era}, вопросов: ${plan.questions}.`, `Today’s plan: ${plan.era}, ${plan.questions} questions.`)
-        : pick('Бүгін жоспар бойынша сынақ тест.', 'Сегодня по плану пробный тест.', 'Today’s plan is a mock test.');
+      href = '#ent-plan'; label = pick('Прогресті көру', 'Посмотреть прогресс', 'See the progress');
+      line = pick(`ҰБТ-ға ${plan.left} күн қалды. Бүгінгі сұрақтар күн жоспарында.`, `До ЕНТ осталось дней: ${plan.left}. Вопросы на сегодня в плане на день.`, `${plan.left} days to the UNT. Today’s questions are in the plan for today.`);
     } else if (s?.last) line = s.weak ? pick(`Ең әлсіз тақырыбың: ${s.weak}. Осыдан бастап қайтала.`, `Больше всего ошибок: ${s.weak}. Повтори эту тему.`, `Most mistakes: ${s.weak}. Review this topic.`)
       : pick('Нәтижең жақсы. Тағы бір тест шешіп көр.', 'Хороший результат. Попробуй ещё один тест.', 'A good result. Try another test.');
     else { line = pick('20 сұрақтық сынақ тест қай тақырыпты қайталау керегін көрсетеді.', 'Пробный тест из 20 вопросов покажет, какие темы повторить.', 'A mock test of 20 questions shows which topics to review.'); label = pick('Тестті бастау', 'Начать тест', 'Start the test'); }
@@ -147,10 +143,10 @@
     const greet = who.kind === 'newcomer' ? pick('Қазақстан тарихы', 'История Казахстана', 'History of Kazakhstan')
       : who.kind === 'teacher' ? (who.name ? pick(`Сәлеметсіз бе, ${esc(who.name)}!`, `Здравствуйте, ${esc(who.name)}!`, `Hello, ${esc(who.name)}!`) : pick('Сәлеметсіз бе!', 'Здравствуйте!', 'Hello!'))
       : who.name ? pick(`Сәлем, ${esc(who.name)}!`, `Привет, ${esc(who.name)}!`, `Hi, ${esc(who.name)}!`) : pick('Сәлем!', 'Привет!', 'Hi!');
-    const card = who.kind === 'teacher' ? `<div class="hm-lead-box">${teacherWait()}</div>` : who.kind === 'newcomer' ? firstCard(ctx) : lessonCard(ctx);
+    const card = who.kind === 'teacher' ? `<div class="hm-lead-box">${teacherWait()}</div>` : who.kind === 'newcomer' ? firstCard(ctx) : `<section id="homework-card" class="hm-paper hm-lead" data-i18n-skip>${window.SANA_HOMEWORK.cardHtml(null, state)}</section>`;
     const row = who.kind === 'teacher' ? `<section class="hm-blue hm-acts" data-i18n-skip>${actions(null)}</section><section class="hm-paper hm-classes" data-i18n-skip hidden></section>`
       : who.kind === 'newcomer' ? `${daily}<section class="hm-blue hm-teach" data-i18n-skip><h2>${pick('Мұғалімсіз бе?', 'Вы учитель?', 'Are you a teacher?')}</h2><p>${pick('Сынып жинап, тапсырма беріңіз, дайын презентация көрсетіңіз.', 'Соберите класс, давайте задания и показывайте готовые презентации.', 'Set up a class, give homework and show ready-made slides.')}</p>${btn('#class/-/teacher', pick('Сынып құру', 'Создать класс', 'Create a class'), 'is-line')}</section>`
-      : `<div id="homework-card" class="hm-blue hm-today" data-i18n-skip></div><section class="hm-paper hm-ent" data-i18n-skip><h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2></section>${daily}`;
+      : `<section class="hm-blue hm-part" data-i18n-skip>${chapterCard(ctx)}</section><section class="hm-paper hm-ent" data-i18n-skip><h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2></section>${daily}`;
     document.documentElement.dataset.home = who.kind;
     main.innerHTML = `<div class="hm"><section class="hm-hero" data-i18n-skip><div class="hm-hero-in"><h1>${greet}</h1>${who.kind === 'newcomer' ? `<p class="hm-sub">${pick('Сабақтар, ойындар және ежелгі қалалар 3D-де', 'Уроки, игры и древние города в 3D', 'Lessons, games and ancient cities in 3D')}</p>` : ''}${card}</div>${band}</section>
       <div class="hm-body">${who.kind === 'student' ? '<div id="classbattle-banner" data-i18n-skip></div>' : ''}<div class="hm-row">${row}</div>${band}
@@ -158,16 +154,18 @@
     motion();
     login();
     window.SANA_LIVING?.start(main.querySelector('.hm-hero'));
-    main.querySelector('.hm-lead [data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
+    register(main);
     const box = document.getElementById('pl-daily');
     if (box) { window.TARIH_PLAY.mountDaily(box, ctx); window.SANA_I18N?.translate(box); }
     if (who.kind === 'teacher') whenReady(() => { if (main.querySelector('.hm-acts')) mountTeacher(main); });
     if (who.kind === 'student') whenReady(() => {
       const card = document.getElementById('homework-card');
       if (!card) return;
-      window.SANA_HOMEWORK?.mountCard(card, ctx, ctx.next);
+      window.SANA_HOMEWORK?.mountCard(card, ctx);
       window.SANA_BATTLE?.mountBanner(document.getElementById('classbattle-banner'));
-      main.querySelector('.hm-ent').innerHTML = entCard();
+      const ent = () => { const box = main.querySelector('.hm-ent'); if (box) box.innerHTML = entCard(); };
+      ent();
+      addEventListener('sana:entplan', ent, {once: true}); // the personal plan may be known a little later
     });
   }
   /* the ЕНТ questions come with the later files (later.js) */
@@ -194,6 +192,7 @@
       const say = button.nextElementSibling; setTimeout(() => say.remove(), 1800);
     });
   }
+  const register = root => root.querySelector('.hm-lead [data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
   function login() {
     const wrap = document.querySelector('#mast .user-wrap');
     if (!wrap || !window.SANA_AUTH?.known || !window.SANA_AUTH.enabled || window.SANA_ACCESS?.full()) return;
@@ -201,5 +200,5 @@
     document.querySelector('#mast .hm-login').onclick = () => window.SANA_ONBOARD?.openAuth(false);
   }
 
-  window.SANA_HOME = {view, render, mark, star, coins};
+  window.SANA_HOME = {view, render, mark, star, coins, register};
 })();

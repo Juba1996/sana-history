@@ -1,6 +1,6 @@
 'use strict';
 /* «Мен» (#me): the person's own page. Everything that is not learning, games or the library lives here, in place of the old
-   phone menu and the drop-down of the profile. app.js draws the header and gives {xp, total, homework, learn}. */
+   phone menu and the drop-down of the profile. app.js draws the header and gives {xp, total, learn}. */
 (() => {
   const pick = (...text) => window.SANA_I18N?.pick(...text) || text[0];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
@@ -11,7 +11,7 @@
     return pick(`${level}-деңгей, ${xp} ұпай, ${coins()} Сана-коин`, `Уровень ${level}, очков: ${xp}, Сана-коинов: ${coins()}`, `Level ${level}, ${xp} points, ${coins()} Sana-coins`);
   };
 
-  function groups({homework, learn, teacher}) {
+  function groups({learn, teacher}) {
     const m = window.SANA_CLASS?.member?.(), admin = window.SANA_AUTH?.user?.admin;
     const own = [
       ['#hero', 'people', pick('Кейіпкерім', 'Мой герой', 'My hero'), pick('Киім мен заттар', 'Одежда и вещи', 'Clothes and things')],
@@ -26,7 +26,7 @@
         ['#games', 'award', pick('Ойындар', 'Игры', 'Games'), pick('Сыныппен ойнауға болады', 'Можно сыграть с классом', 'You can play with the class')]]]
       : [pick('Оқуым', 'Моя учёба', 'My learning'), [
         ['#class', 'people', pick('Менің сыныбым', 'Мой класс', 'My class'), m ? `${esc(m.className)}${m.teacher ? ', ' + esc(m.teacher) : ''}` : pick('Мұғалімнің кодын енгізу', 'Ввести код от учителя', 'Enter the code from your teacher')],
-        [homework, 'check', pick('Тапсырма', 'Задание', 'Homework'), pick('Бүгінге не істеу керек', 'Что сделать сегодня', 'What to do today')],
+        ['#homework', 'check', pick('Күн жоспары', 'План на день', 'Plan for today'), pick('Сабақ, қателер, ҰБТ сұрақтары', 'Урок, ошибки, вопросы ЕНТ', 'A lesson, mistakes, UNT questions')],
         ['#certs', 'award', pick('Сертификаттар', 'Сертификаты', 'Certificates'), pick('Өткен деңгейлер үшін', 'За пройденные уровни', 'For the levels you have passed')]]];
     return [first,
       [teacher ? pick('Ойын бөлігі', 'Игровая часть', 'The game side') : pick('Марапаттарым', 'Мои награды', 'My rewards'), own],
@@ -41,7 +41,7 @@
   function render(ctx) {
     const {ic, state, xp, total, teacher} = ctx, user = window.SANA_AUTH?.user, m = window.SANA_CLASS?.member?.();
     const name = user?.name || m?.name || '', done = state.completed.length, lang = window.SANA_I18N;
-    const row = ([href, icon, text, note]) => `<a class="me-row" href="${esc(href)}"${href === ctx.homework ? ' data-homework' : ''}><span class="me-icon">${ic(icon)}</span><span><b>${text}</b><small>${note}</small></span>${ic('right')}</a>`;
+    const row = ([href, icon, text, note]) => `<a class="me-row" href="${esc(href)}"><span class="me-icon">${ic(icon)}</span><span><b>${text}</b><small>${note}</small></span>${ic('right')}</a>`;
     const account = `<section class="me-account"><h2>${user ? pick('Аккаунт', 'Аккаунт', 'Account') : pick('Кіру', 'Вход', 'Sign in')}</h2><p class="coins-note" id="coins-note" hidden></p><div id="auth-slot"></div></section>`;
     document.getElementById('main').innerHTML = `<div class="shell inner me" data-i18n-skip>
       <section class="hm-blue me-card"><h1>${name ? esc(name) : title()}</h1>

@@ -1,5 +1,5 @@
 /* Personal ЕНТ plan (#ent-plan) in a real browser against dist/: the Plus gate, the start form, the diagnostic,
-   a study day with its three steps, the weekly mock day and the end of the plan. The API is stood in.
+   a study day done in the plan for the day (#homework), the weekly mock day and the end of the plan. The API is stood in.
    Skipped where Playwright is not installed. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -106,8 +106,8 @@ test('ЕНТ plan page', {skip: !chromium && 'playwright is not installed'}, asy
     const {page, errors} = await open('#ent-plan', {store: {[KEY]: plan({created: today, start: null}), 'sana-ent-results': [result(0)]}});
     await page.waitForSelector('.ep-steps');
     assert.equal((await stored(page)).start, today);
-    assert.equal(await page.locator('.ep-step').count(), 3);
-    assert.match(await page.locator('a.ep-lesson').getAttribute('href'), /^#lesson\/[\w-]+$/);
+    assert.equal(await page.locator('.ep-steps li').count(), 3);
+    assert.equal(await page.locator('.ep-today a.btn').getAttribute('href'), '#homework', 'the tasks are in the plan for the day');
     assert.equal(await page.locator('.ep-week .ep-wd').count(), 7);
     assert.equal(await page.locator('.ep-eras .ep-era-row').count(), 6);
     assert.equal(await page.locator('.ep-chart span').count(), 1);
@@ -120,52 +120,86 @@ test('ЕНТ plan page', {skip: !chromium && 'playwright is not installed'}, asy
     await page.close();
   });
 
-  await t.test('the three steps: read, questions (mistakes go to the notebook), dates; then the day is done', async () => {
-    const {page, errors} = await open('#ent-plan', {store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
-    await page.waitForSelector('.ep-steps');
-    const lesson = await page.locator('a.ep-lesson').getAttribute('href');
-    await page.click('[data-act="read"]');
-    await page.waitForSelector('.ep-step-lesson.ep-step-done');
-    assert.ok((await stored(page)).read.includes(lesson.slice('#lesson/'.length)));
+  const lessonDone = (page, id) => page.evaluate(id => { const s = JSON.parse(localStorage.getItem('tarih-atlas-v1')) || {}; s.completed = [...(s.completed || []), id]; localStorage.setItem('tarih-atlas-v1', JSON.stringify(s)); }, id);
+  async function answer(page, pick) {
+    await page.click(`.hw-option[data-i="${pick}"]`);
+    await page.click('#hw-check'); await page.click('#hw-next');
+  }
 
-    await page.click('[data-act="quiz-q"]');
-    const ids = (await stored(page)).days[today].qs;
-    for (let k = 0; k < ids.length; k++) {
-      await page.waitForSelector('.ep-quiz .ep-option');
-      await page.click(`.ep-quiz .ep-option[data-a="${k === 0 ? 1 : 0}"]`);
-      await page.waitForSelector('.ep-feedback');
-      await page.click('[data-act="quiz-next"]');
-    }
-    await page.waitForSelector('.ep-step-q.ep-step-done');
-    assert.match(await page.locator('.ep-step-q').innerText(), /4\s*\/\s*5/);
-    const mistakes = await stored(page, 'sana-ent-mistakes');
-    assert.equal(mistakes[ids[0]], 1);
-
-    await page.click('[data-act="quiz-d"]');
-    const ds = (await stored(page)).days[today].ds;
-    for (const id of ds) {
-      await page.waitForSelector(`.ep-quiz[data-id="${id}"] .ep-option`);
-      const y = await page.evaluate(id => window.SANA_ENT_DATA.DATES.find(d => d.id === id).y, id);
-      await page.click(`.ep-quiz .ep-option[data-y="${y}"]`);
-      await page.waitForSelector('.ep-feedback');
-      await page.click('[data-act="quiz-next"]');
-    }
-    await page.waitForSelector('.ep-step-d.ep-step-done');
+  await t.test('a study day fills the plan for the day: lesson, questions (mistakes go to the notebook), dates; then the day is done', async () => {
+    const {page, errors} = await open('#homework', {store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
+    await page.waitForSelector('.hw-step');
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-lesson', 'hw-step-ent', 'hw-step-dates']);
+    assert.match(await page.locator('#hw-body').innerText(), /60/);
+    const rec = (await stored(page)).days[today];
+    assert.equal(await page.locator('#hw-step-lesson a.btn').getAttribute('href'), '#lesson/' + rec.lesson);
+    for (const [k] of rec.qs.entries()) await answer(page, k === 0 ? 1 : 0);
+    await page.waitForSelector('#hw-step-ent.hw-step-done');
+    assert.match(await page.locator('#hw-step-ent').innerText(), /4\/5/);
+    assert.equal((await stored(page, 'sana-ent-mistakes'))[rec.qs[0]], 1);
+    for (const id of rec.ds) await answer(page, await page.evaluate(id => window.SANA_ENT_DATA.DATES.find(d => d.id === id).y, id));
+    await page.waitForSelector('#hw-step-dates.hw-step-done');
     const mastery = await stored(page, 'sana-ent-dates');
-    assert.ok(ds.every(id => mastery[id] >= 1));
-    await page.waitForSelector('.ep-day-done');
+    assert.ok(rec.ds.every(id => mastery[id] >= 1));
+    let saved = (await stored(page)).days[today];
+    assert.deepEqual([saved.done.q, saved.done.d, saved.done.lesson], [1, 1, undefined]);
+    await lessonDone(page, rec.lesson);
+    await page.goto(base + 'index.html#homework');
+    await page.waitForSelector('#hw-step-lesson.hw-step-done');
+    assert.equal((await stored(page)).days[today].done.lesson, 1);
+    assert.ok((await stored(page)).read.includes(rec.lesson));
+    await page.goto(base + 'index.html#ent-plan');
+    await page.waitForSelector('.ep-today.ep-day-done');
+    assert.match(await page.locator('.ep-today').innerText(), /5\/5/);
     assert.deepEqual(errors, []);
     await page.close();
   });
 
-  await t.test('the lesson link opens the «Терең» version when the lesson has one', async () => {
-    const {page, errors} = await open('#ent-plan', {store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
-    await page.waitForSelector('a.ep-lesson');
-    const deep = await page.locator('a.ep-lesson').getAttribute('data-deep');
-    await page.click('a.ep-lesson');
+  await t.test('a lesson finished long ago is read again and ticked by hand', async () => {
+    const first = await open('#homework', {store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
+    await first.page.waitForSelector('.hw-step');
+    const id = (await stored(first.page)).days[today].lesson;
+    await first.page.close();
+    const {page, errors} = await open('#homework', {store: {[KEY]: plan(), 'sana-ent-results': [result(2)], 'tarih-atlas-v1': {completed: [id]}}});
+    await page.waitForSelector('#hw-step-lesson:not(.hw-step-done)');
+    await page.click('[data-hw="read"]');
+    await page.waitForSelector('#hw-step-lesson.hw-step-done');
+    assert.equal((await stored(page)).days[today].done.lesson, 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the lesson of the plan opens in the «Терең» version when it has one', async () => {
+    const {page, errors} = await open('#homework', {store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
+    await page.waitForSelector('#hw-step-lesson');
+    const deep = (await stored(page, 'sana-homework-v1')).deep;
+    await page.click('#hw-step-lesson a.btn');
     await page.waitForTimeout(400);
     assert.match(await page.evaluate(() => location.hash), /^#lesson\//);
-    if (deep === '1') assert.equal(await page.evaluate(() => localStorage.getItem('sana-deep-mode')), 'deep');
+    if (deep) assert.equal(await page.evaluate(() => localStorage.getItem('sana-deep-mode')), 'deep');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('on the day of the mock test the plan for the day is the test', async () => {
+    const store = {[KEY]: plan({start: addDays(today, -6), created: addDays(today, -6)}), 'sana-ent-results': [result(6)]};
+    const {page, errors} = await open('#homework', {store});
+    await page.waitForSelector('.hw-step');
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-mock']);
+    await page.click('[data-hw="mock"]');
+    await page.waitForSelector('.ent-test .ent-question');
+    await page.close();
+    const again = await open('#homework', {store: {...store, 'sana-ent-results': [result(6), result(0, 14)]}});
+    await again.page.waitForSelector('#hw-step-mock.hw-step-done');
+    assert.deepEqual([...errors, ...again.errors], []);
+    await again.page.close();
+  });
+
+  await t.test('without Plus an old plan does not fill the day', async () => {
+    const {page, errors} = await open('#homework', {plus: 0, store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
+    await page.waitForSelector('.hw-step');
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-lesson', 'hw-step-ent']);
+    assert.equal(await page.locator('#hw-step-lesson a.btn').getAttribute('href'), '#lesson/stone-botai');
     assert.deepEqual(errors, []);
     await page.close();
   });
@@ -196,18 +230,17 @@ test('ЕНТ plan page', {skip: !chromium && 'playwright is not installed'}, asy
     const {page, errors} = await open('#ent-plan', {viewport: {width: 390, height: 844}, store: {[KEY]: plan(), 'sana-ent-results': [result(2)]}});
     await page.waitForSelector('.ep-steps');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.click('[data-act="quiz-q"]');
-    await page.waitForSelector('.ep-quiz .ep-option');
+    await page.evaluate(() => { location.hash = '#homework'; });
+    await page.waitForSelector('.hw-option');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     await page.close();
   });
 
-  await t.test('the ЕНТ page and the menu lead to the plan', async () => {
+  await t.test('the ЕНТ page leads to the plan', async () => {
     const {page, errors} = await open('#ent', {plus: 0});
     await page.waitForSelector('.ent-page');
     assert.equal(await page.locator('.ent-page a[href="#ent-plan"]').count(), 1);
-    assert.ok(await page.locator('a[href="#ent-plan"]').count() >= 2);
     assert.deepEqual(errors, []);
     await page.close();
   });

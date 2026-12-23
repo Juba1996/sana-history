@@ -1,4 +1,4 @@
-/* Daily homework in a real browser against dist/. Skipped where Playwright is not installed. */
+/* The plan for the day in a real browser against dist/. Skipped where Playwright is not installed. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -13,7 +13,7 @@ const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.woff2': 'font/woff2'};
 
-test('daily homework in the browser', {skip: !chromium && 'playwright is not installed'}, async t => {
+test('the plan for the day in the browser', {skip: !chromium && 'playwright is not installed'}, async t => {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
@@ -47,8 +47,8 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
   }
   const balance = page => page.evaluate(() => window.SANA_COINS.view().balance);
   const stored = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), key);
-  async function answerAll(page) {
-    for (let i = 0; i < 5; i++) {
+  async function answerAll(page, n = 5) {
+    for (let i = 0; i < n; i++) {
       await page.locator('.hw-option').first().click();
       await page.locator('#hw-check').click();
       await page.locator('#hw-next').click();
@@ -91,7 +91,7 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
     await page.close();
   });
 
-  await t.test('a homework already paid shows as paid', async () => {
+  await t.test('a plan already paid shows as paid; the homework of the older version still opens', async () => {
     const day = today();
     const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai']}, 'sana-homework-v1': doneHomework(),
       'sana-coins-v1': {balance: 15, day, earnedToday: 15, gamesToday: 0, claimed: {lesson: [], unit: []}, lastHomework: day, owned: [], purchases: [], log: []}});
@@ -106,15 +106,44 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
     const {page, errors} = await open('#homework', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju']}});
     assert.equal((await stored(page, 'sana-homework-v1')).lesson, null);
     assert.equal(await page.locator('#hw-step-lesson').count(), 0);
+    assert.equal(await page.locator('#hw-step-check a.btn').getAttribute('href'), '#checkpoint/history/ancient', 'the chapter is done: its check is the first step');
     assert.deepEqual(errors, []);
     await page.close();
   });
 
-  await t.test('the homework card is on the home page', async () => {
-    const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai']}});
+  await t.test('the plan is the main card of the home page: its steps in order and one button for the first of them', async () => {
+    const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai']}, 'sana-mistakes-v1': {'lesson:stone-botai:main': 1}});
     const card = page.locator('#homework-card');
-    assert.match(await card.innerText(), /Бүгінгі тапсырма/);
-    assert.equal(await card.locator('a[href="#homework"]').count(), 1);
+    assert.match(await card.innerText(), /Күн жоспары/);
+    assert.deepEqual(await card.locator('.hw-plan a').evaluateAll(n => n.map(a => [a.getAttribute('href'), a.querySelector('b').textContent])),
+      [['#lesson/bronze-steppe', 'Жаңа сабақ'], ['#homework', 'Қатемен жұмыс'], ['#homework', 'ҰБТ сұрақтары']]);
+    assert.deepEqual(await card.locator('.hm-btn').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#lesson/bronze-steppe']);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('one step at a time: the mistakes, then the ЕНТ questions; the lesson leads back to the plan', async () => {
+    const {page, errors} = await open('#homework', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk']}, 'sana-mistakes-v1': {'lesson:stone-botai:main': 1, 'lesson:stone-botai:practice': 2}});
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-lesson', 'hw-step-fix', 'hw-step-ent']);
+    assert.equal(await page.locator('#hw-step-fix #hw-quiz').count(), 1);
+    assert.equal(await page.locator('#hw-quiz').count(), 1);
+    await answerAll(page, 2);
+    assert.match(await page.locator('#hw-step-fix').innerText(), /[0-2]\/2/);
+    assert.equal(await page.locator('#hw-step-ent #hw-quiz').count(), 1);
+    await page.goto(base + '#lesson/usun-kangju');
+    await page.waitForTimeout(600);
+    for (const [i, answer] of [[0, 0], [1, 1]]) {
+      await page.locator(`#quiz input[value="${answer}"]`).check();
+      await page.locator('#quiz #submit-answer').click();
+      if (i === 0) await page.locator('#quiz #result button').click();
+    }
+    await page.waitForSelector('#quiz .win-actions');
+    assert.equal(await page.locator('#quiz .win-actions .btn').getAttribute('href'), '#homework');
+    assert.equal(await page.locator('#quiz .win-actions .btn').count(), 1);
+    await page.locator('#quiz .win-actions .btn').click();
+    await page.waitForSelector('#hw-step-lesson.hw-step-done');
+    await answerAll(page);
+    assert.match(await page.locator('#hw-status').innerText(), /Бүгін орындалды · \+15 Сана-коин/);
     assert.deepEqual(errors, []);
     await page.close();
   });
@@ -122,7 +151,7 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
   await t.test('answering five questions and finishing the lesson pays 15 once', async () => {
     const {page, errors} = await open('#homework', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk']}});
     assert.equal((await stored(page, 'sana-homework-v1')).lesson, 'usun-kangju');
-    assert.equal(await page.locator('#hw-step-lesson a[href="#lesson/usun-kangju"]').count(), 1);
+    assert.equal(await page.locator('#hw-step-lesson a.btn').getAttribute('href'), '#lesson/usun-kangju');
     await answerAll(page);
     assert.equal(await balance(page), 0, 'the lesson is not done yet');
     await page.goto(base + '#lesson/usun-kangju');
@@ -194,7 +223,7 @@ test('daily homework in the browser', {skip: !chromium && 'playwright is not ins
     await page.close();
   });
 
-  await t.test('a locked next lesson does not block the homework', async () => {
+  await t.test('a locked next lesson does not block the plan', async () => {
     const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju', 'yurt'], passedUnits: ['ancient']}});
     assert.match(await page.locator('#homework-card').innerText(), /Келесі сабақ тіркелгеннен кейін ашылады/);
     await page.goto(base + '#homework');

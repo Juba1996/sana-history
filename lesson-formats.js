@@ -224,7 +224,7 @@
       function result() {
         earn('cards');
         box.innerHTML = `<div class="cards-result"><h2>${pick('Білдің', 'Знаешь', 'You knew')}: ${known} / ${deck.length}</h2>
-          <p>${pick('Білмеген терминдерді күнделікті тапсырма қайта сұрайды.', 'Незнакомые термины повторит ежедневное задание.', 'The daily homework will ask the terms you did not know.')}</p>
+          <p>${pick('Білмеген терминдер күн жоспарында қайта сұралады.', 'Незнакомые термины спросит план на день.', 'The plan for today will ask the terms you did not know.')}</p>
           <div class="cards-marks"><button type="button" class="outline-btn cards-again">${pick('Қайтадан', 'Ещё раз', 'Again')}</button>
           <a class="btn" href="#lesson/${esc(lesson.id)}/game">${pick('Ойынға өту', 'К игре', 'To the game')}</a></div></div>`;
         box.querySelector('.cards-again').onclick = start;

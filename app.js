@@ -113,7 +113,6 @@
   const tr=(kk,ru,en)=>window.SANA_I18N?.pick(kk,ru,en)||kk;
   /* The main menu: five places for a student, four tools and the own page for a teacher. The same list draws the top row on a
      computer and the bottom bar on a phone; the own page is the profile button and the last tab. */
-  const homeworkHref=()=>{const id=window.SANA_HOMEWORK?.active?.(state);return id?'#homework/'+id:'#homework';};
   const teaching=()=>window.SANA_HOME.view(state).kind==='teacher';
   const PLACE={};
   for(const [place,views] of Object.entries({home:'home',learn:'path lesson checkpoint practice ent ent-plan homework',
@@ -135,9 +134,9 @@
   function learnTabs(){
     const [view,id]=route();
     if(!['path','practice','ent','ent-plan','homework'].includes(view)||id&&!['path','homework'].includes(view))return '';
-    const tabs=[['path','#path/'+preferredTrack().id,tr('Сабақтар','Уроки','Lessons')],['homework',homeworkHref(),tr('Тапсырма','Задание','Homework')],['practice','#practice',tr('Жаттығу','Тренировка','Practice')],
-      ['ent','#ent',tr('ҰБТ','ЕНТ','UNT')],['ent-plan','#ent-plan',tr('Жоспар','План к ЕНТ','UNT plan')]];
-    return `<nav class="sec-tabs" aria-label="${tr('Оқу бөлімдері','Разделы учёбы','Learning sections')}" data-i18n-skip><div class="shell">${tabs.map(([v,href,text])=>`<a href="${href}"${v==='homework'?' data-homework':''}${v===view?' aria-current="page"':''}>${text}</a>`).join('')}</div></nav>`;
+    const tabs=[['path','#path/'+preferredTrack().id,tr('Сабақтар','Уроки','Lessons')],['homework','#homework',tr('Күн жоспары','План на день','Day plan')],['practice','#practice',tr('Жаттығу','Тренировка','Practice')],
+      ['ent','#ent',tr('ҰБТ','ЕНТ','UNT')]];
+    return `<nav class="sec-tabs" aria-label="${tr('Оқу бөлімдері','Разделы учёбы','Learning sections')}" data-i18n-skip><div class="shell">${tabs.map(([v,href,text])=>`<a href="${href}"${v===(view==='ent-plan'?'ent':view)?' aria-current="page"':''}>${text}</a>`).join('')}</div></nav>`;
   }
   function tabbar(){
     let bar=el('tabbar');
@@ -146,7 +145,6 @@
     const now=placeNow();
     bar.innerHTML=[...places(),['me','#me','diamond',tr('Мен','Я','Me')]].map(([id,href,icon,text])=>`<a href="${href}" data-tab="${id}"${id===now?' aria-current="page"':''}>${ic(icon)}<span>${text}</span></a>`).join('');
   }
-  addEventListener('sana:classhomework',()=>document.querySelectorAll('[data-homework]').forEach(a=>a.setAttribute('href',homeworkHref())));
   function header(){
     const now=placeNow();
     const navHtml=places().map(([id,href,icon,text])=>`<a href="${href}" data-nav="${id}"${id===now?' class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`).join('');
@@ -279,7 +277,11 @@
     state.completed.push(l.id);
     save();
     /* the lesson's finish screen (journey.js) still names the old materials: say what is given now */
-    setTimeout(()=>{const note=document.querySelector('.completion-note');if(note)note.textContent=tr('Сыйлығың: 10 Сана-коин және 10 тәжірибе ұпайы.','Награда: 10 Сана-коинов и 10 очков опыта.','Reward: 10 Sana-coins and 10 experience points.');},0);
+    queueMicrotask(()=>{const note=document.querySelector('.completion-note');if(note)note.textContent=tr('Сыйлығың: 10 Сана-коин және 10 тәжірибе ұпайы.','Награда: 10 Сана-коинов и 10 очков опыта.','Reward: 10 Sana-coins and 10 experience points.');
+      /* a lesson of the day's plan: the finish screen leads back to the plan, not only to the next lesson */
+      const rest=window.SANA_HOMEWORK.restAfter(l.id,state),actions=note?.parentElement.querySelector('.win-actions');
+      if(rest&&actions){actions.querySelector('.btn')?.classList.replace('btn','outline-btn');actions.insertAdjacentHTML('afterbegin',`<a class="btn" href="${rest}" data-i18n-skip>${ic('check')} ${tr('Күн жоспарын жалғастыру','Продолжить план на день','Back to the plan for today')}</a>`);}
+    });
     return true;
   }
   function lesson(c,l,stage){
@@ -399,7 +401,7 @@
     else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header();dispose=lesson(c,l,stage)||(()=>{});title=l.title;}
     else if(view==='collection'){header();el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header();const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
-    else if(view==='me'){header();title=window.SANA_ME.render({...context(),xp:xp(),total,teacher:teaching(),homework:homeworkHref(),learn:preferredTrack().id});}
+    else if(view==='me'){header();title=window.SANA_ME.render({...context(),xp:xp(),total,teacher:teaching(),learn:preferredTrack().id});}
     else if(view==='library'){header();title=libraryPage();}
     else{header();home();}
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});

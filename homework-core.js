@@ -1,5 +1,5 @@
 'use strict';
-/* Daily homework: one new lesson and five review questions, the student's own mistakes first.
+/* The plan for the day: a lesson, the student's own mistakes, ЕНТ questions (docs/superpowers/specs/2026-12-23-day-plan-design.md).
    Pure functions, shared by the page (homework.js) and the tests. */
 (() => {
   const SIZE = 5;
@@ -27,36 +27,49 @@
   }
   const choice = q => !!q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.correct) && !q.type;
 
-  function build({day, nextLessonId, lessonLocked, completed = [], unitOfLesson, lessonMistakes = [], entMistakes = [], lessons, entQuestions = [], termReady = () => false}) {
-    const items = [];
-    const bank = new Map(entQuestions.map(q => [q.id, q]));
+  /* plan: today of the personal ЕНТ plan (ent-plan.js), null without one. check: a chapter whose lessons are all done */
+  const sourceOf = plan => !plan ? '' : plan.kind === 'study' ? 'study:' + plan.era : plan.kind;
+  function build({day, nextLessonId, lessonLocked, check = null, plan = null, completed = [], unitOfLesson, lessonMistakes = [], entMistakes = [], lessons, entQuestions = [], termReady = () => false}) {
+    const study = plan?.kind === 'study' ? plan : null, bank = new Map(entQuestions.map(q => [q.id, q]));
+    const ent = (id, step) => ({key: 'ent:' + id, kind: 'ent', ref: id, step});
+    const fix = [], planned = new Set(study?.qs || []);
     for (const key of lessonMistakes) {
-      if (items.length >= SIZE) break;
+      if (fix.length >= SIZE) break;
       const t = TERM_KEY.exec(key);
-      if (t) { if (lessons.has(t[1]) && termReady(key)) items.push({key, kind: 'term', ref: t[1], n: +t[2]}); continue; }
+      if (t) { if (lessons.has(t[1]) && termReady(key)) fix.push({key, kind: 'term', ref: t[1], n: +t[2], step: 'fix'}); continue; }
       const m = LESSON_KEY.exec(key), lesson = m && lessons.get(m[1]);
       if (!lesson || !choice(m[2] === 'main' ? lesson : lesson.practice)) continue;
-      items.push({key, kind: 'lesson', ref: m[1], which: m[2]});
+      fix.push({key, kind: 'lesson', ref: m[1], which: m[2], step: 'fix'});
     }
-    for (const id of entMistakes) {
-      if (items.length >= SIZE) break;
-      if (bank.has(id) && !items.some(i => i.key === 'ent:' + id)) items.push({key: 'ent:' + id, kind: 'ent', ref: id});
+    for (const id of entMistakes) if (fix.length < SIZE && bank.has(id) && !planned.has(id)) fix.push(ent(id, 'fix'));
+    let own = [];
+    if (study) own = study.qs.filter(id => bank.has(id));
+    else if (!plan) {
+      const eras = new Set(completed.map(id => UNIT_ERA[unitOfLesson(id)]).filter(Boolean));
+      if (!eras.size) eras.add('ancient');
+      const taken = new Set(fix.map(i => i.key)), missed = new Set(entMistakes);
+      own = shuffle(entQuestions.filter(q => eras.has(q.era) && !taken.has('ent:' + q.id)), seeded('homework:' + day)).map(q => q.id)
+        .sort((a, b) => missed.has(a) - missed.has(b)).slice(0, SIZE);
     }
-    const eras = new Set(completed.map(id => UNIT_ERA[unitOfLesson(id)]).filter(Boolean));
-    if (!eras.size) eras.add('ancient');
-    const taken = new Set(items.map(i => i.key));
-    const pool = shuffle(entQuestions.filter(q => eras.has(q.era) && !taken.has('ent:' + q.id)), seeded('homework:' + day));
-    for (const q of pool) {
-      if (items.length >= SIZE) break;
-      items.push({key: 'ent:' + q.id, kind: 'ent', ref: q.id});
-    }
-    return {day, lesson: lessonLocked ? null : nextLessonId || null, items, answers: {}, paid: false};
+    const lesson = study ? study.lesson || null : plan || lessonLocked ? null : nextLessonId || null;
+    return {day, src: sourceOf(plan), lesson, items: [...fix, ...own.map(id => ent(id, 'ent')), ...(study?.ds || []).map(id => ({key: 'date:' + id, kind: 'date', ref: id, step: 'dates'}))],
+      answers: {}, paid: false, ...(check && !plan ? {check} : {}), ...(plan && !study ? {mock: true} : {}),
+      ...(study?.deep ? {deep: true} : {}), ...(study && completed.includes(lesson) ? {again: true} : {})};
   }
 
-  function status(hw, completed = []) {
-    const lessonDone = !hw.lesson || completed.includes(hw.lesson);
-    const questionsDone = hw.items.every(i => !!hw.answers && Object.prototype.hasOwnProperty.call(hw.answers, i.key));
-    return {lessonDone, questionsDone, done: lessonDone && questionsDone};
+  const stepOf = item => item.step || (item.kind === 'ent' ? 'ent' : 'fix'); // items of the older version have no step
+  /* what is in the plan and what is done: [{id, done}] in order, question steps also {n, right, total} */
+  function steps(hw, {completed = [], passed = [], locked = false, teacherDone = false, mockDone = false} = {}) {
+    const out = [];
+    if (hw.teacher) out.push({id: 'teacher', done: teacherDone});
+    else if (hw.lesson && !locked) out.push({id: 'lesson', done: hw.again ? !!hw.read : completed.includes(hw.lesson)});
+    else if (hw.check) out.push({id: 'check', done: passed.includes(hw.check)});
+    for (const id of ['fix', 'ent', 'dates']) {
+      const items = hw.items.filter(i => stepOf(i) === id), n = items.filter(i => has(hw.answers, i.key)).length;
+      if (items.length) out.push({id, done: n === items.length, n, right: items.filter(i => hw.answers?.[i.key] === true).length, total: items.length});
+    }
+    if (hw.mock) out.push({id: 'mock', done: mockDone});
+    return out;
   }
 
   /* ---- homework from the teacher ---- */
@@ -99,5 +112,5 @@
     en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']};
   const dayText = (day, lang = 'kk') => `${Number(day.slice(8, 10))} ${(MONTHS[lang] || MONTHS.kk)[Number(day.slice(5, 7)) - 1]}`;
 
-  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, status, seeded, shuffle, pickQuestions, keyOf, teacherItems, teacherStatus, dueEnd, report, dayText});
+  globalThis.SANA_HOMEWORK_CORE = Object.freeze({UNIT_ERA, SIZE, build, steps, stepOf, sourceOf, seeded, shuffle, pickQuestions, keyOf, teacherItems, teacherStatus, dueEnd, report, dayText});
 })();

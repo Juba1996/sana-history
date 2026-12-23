@@ -73,13 +73,13 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     await page.done();
   });
 
-  await t.test('a student is greeted and led to the next lesson along the stars', async () => {
+  await t.test('a student is greeted and led to the plan for the day; the chapter is drawn along the stars', async () => {
     const {page, errors} = await open('#home', {user: ZERE, store: progress('stone-botai', 'bronze-steppe')});
     assert.equal(await text(page, '#main h1'), 'Сәлем, Зере!');
     assert.equal(await page.locator('.hm-lead a.hm-btn').getAttribute('href'), '#lesson/saka-issyk');
     assert.deepEqual(await page.locator('.hm-path [data-star]').evaluateAll(n => n.map(x => x.dataset.star)), ['done', 'done', 'now', 'next']);
-    assert.match(await text(page, '.hm-lead'), /3-сабақ/);
-    assert.match(await text(page, '#homework-card'), /Бүгінгі тапсырма/);
+    assert.match(await text(page, '.hm-part'), /3-сабақ/);
+    assert.match(await text(page, '#homework-card'), /Күн жоспары/);
     assert.equal(await page.locator('.hm-login').count(), 0);
     assert.ok(await screens(page) < 3.2, String(await screens(page)));
     assert.deepEqual(errors, []);

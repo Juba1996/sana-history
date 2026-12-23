@@ -1,4 +1,4 @@
-/* Daily homework: which lesson and which five review questions a student gets today. */
+/* Daily homework: what is in a student's plan for the day. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,14 +27,16 @@ test('mistakes come first, oldest first, at most five', () => {
   const lessonMistakes = ['lesson:stone-botai:main', 'lesson:bronze-steppe:practice', 'lesson:saka-issyk:main'];
   const entMistakes = ['soviet-1', 'ancient-2', 'khanate-3', 'medieval-4'];
   const hw = H.build(input({lessonMistakes, entMistakes}));
-  assert.deepEqual(hw.items.map(i => i.key), [...lessonMistakes, 'ent:soviet-1', 'ent:ancient-2']);
+  assert.deepEqual(hw.items.slice(0, 5).map(i => i.key), [...lessonMistakes, 'ent:soviet-1', 'ent:ancient-2']);
+  assert.deepEqual(hw.items.map(i => i.step), [...Array(5).fill('fix'), ...Array(5).fill('ent')]);
+  assert.ok(!hw.items.slice(5).some(i => entMistakes.includes(i.ref)), 'the other mistakes wait for another day');
   assert.deepEqual(hw.items.slice(0, 3).map(i => [i.kind, i.ref, i.which]),
     [['lesson', 'stone-botai', 'main'], ['lesson', 'bronze-steppe', 'practice'], ['lesson', 'saka-issyk', 'main']]);
   assert.deepEqual([hw.items[3].kind, hw.items[3].ref], ['ent', 'soviet-1']);
   assert.equal(hw.lesson, 'saka-issyk'); assert.deepEqual(hw.answers, {}); assert.equal(hw.paid, false);
 });
 
-test('the rest are questions from the eras of finished lessons', () => {
+test('five ЕНТ questions come from the eras of finished lessons', () => {
   const hw = H.build(input({completed: ['stone-botai']}));
   assert.equal(hw.items.length, 5);
   assert.ok(hw.items.every(i => i.kind === 'ent' && eraOf[i.ref] === 'ancient' && i.key === 'ent:' + i.ref));
@@ -49,9 +51,11 @@ test('a new student gets ancient questions', () => {
   assert.ok(hw.items.every(i => eraOf[i.ref] === 'ancient'));
 });
 
-test('the filler never repeats a question that is already a mistake', () => {
+test('the ЕНТ questions never repeat a question that is already a mistake', () => {
   const hw = H.build(input({entMistakes: ['ancient-1', 'ancient-2']}));
-  assert.equal(new Set(hw.items.map(i => i.key)).size, 5);
+  assert.equal(new Set(hw.items.map(i => i.key)).size, 7);
+  const all = H.build(input({entMistakes: entQuestions.filter(q => q.era === 'ancient').map(q => q.id)}));
+  assert.equal(new Set(all.items.map(i => i.key)).size, 10, 'when every question is a mistake they are used');
 });
 
 test('the same day gives the same homework, another day a different one', () => {
@@ -63,7 +67,7 @@ test('the same day gives the same homework, another day a different one', () => 
 
 test('stale mistakes are skipped', () => {
   const hw = H.build(input({lessonMistakes: ['lesson:gone:main', `lesson:${noPractice}:practice`, 'lesson:stone-botai:main'], entMistakes: ['ancient-999']}));
-  assert.equal(hw.items.length, 5);
+  assert.equal(hw.items.length, 6);
   assert.equal(hw.items[0].key, 'lesson:stone-botai:main');
   assert.ok(!hw.items.some(i => ['lesson:gone:main', `lesson:${noPractice}:practice`, 'ent:ancient-999'].includes(i.key)));
 });
@@ -75,21 +79,58 @@ test('a fixed mistake is not in tomorrow\'s homework', () => {
   assert.ok(!tomorrow.items.some(i => i.key === 'lesson:stone-botai:main'));
 });
 
+const ids = list => list.map(s => s.id), done = list => list.map(s => s.done);
+const answerAll = (hw, v = true) => ({...hw, answers: Object.fromEntries(hw.items.map(i => [i.key, v]))});
+
 test('a locked or missing next lesson is not a step', () => {
-  const locked = H.build(input({lessonLocked: true}));
-  assert.equal(locked.lesson, null);
-  assert.equal(H.status(locked, []).lessonDone, true);
-  assert.equal(H.build(input({nextLessonId: null})).lesson, null);
+  assert.equal(H.build(input({lessonLocked: true})).lesson, null);
+  assert.deepEqual(ids(H.steps(H.build(input({nextLessonId: null})))), ['ent']);
+  assert.deepEqual(ids(H.steps(H.build(input()), {locked: true})), ['ent']);
 });
 
-test('status follows lessons finished anywhere and every answer', () => {
-  const hw = H.build(input());
-  assert.deepEqual(H.status(hw, []), {lessonDone: false, questionsDone: false, done: false});
-  assert.equal(H.status(hw, ['saka-issyk']).lessonDone, true);
-  const answered = {...hw, answers: Object.fromEntries(hw.items.map(i => [i.key, {right: true}]))};
-  assert.deepEqual(H.status(answered, ['saka-issyk']), {lessonDone: true, questionsDone: true, done: true});
-  assert.equal(H.status(answered, []).done, false);  const wrongToo = {...hw, answers: Object.fromEntries(hw.items.map(i => [i.key, false]))};
-  assert.equal(H.status(wrongToo, ['saka-issyk']).questionsDone, true, 'a wrong answer is still an answer');
+test('the steps of a day: the lesson, the mistakes when there are any, the ЕНТ questions', () => {
+  const hw = H.build(input({lessonMistakes: ['lesson:stone-botai:main']}));
+  assert.deepEqual(H.steps(hw), [{id: 'lesson', done: false}, {id: 'fix', done: false, n: 0, right: 0, total: 1}, {id: 'ent', done: false, n: 0, right: 0, total: 5}]);
+  assert.deepEqual(done(H.steps(hw, {completed: ['saka-issyk']})), [true, false, false]);
+  assert.deepEqual(done(H.steps(answerAll(hw), {completed: ['saka-issyk']})), [true, true, true]);
+  assert.deepEqual(H.steps(answerAll(hw, false)).at(-1), {id: 'ent', done: true, n: 5, right: 0, total: 5}, 'a wrong answer is still an answer');
+  assert.deepEqual(ids(H.steps(H.build(input()))), ['lesson', 'ent']);
+});
+
+test('the homework of the older version still opens', () => {
+  const old = {day: '2026-12-19', lesson: 'saka-issyk', items: [{key: 'lesson:stone-botai:main', kind: 'lesson', ref: 'stone-botai', which: 'main'}, {key: 'ent:ancient-1', kind: 'ent', ref: 'ancient-1'}], answers: {'ent:ancient-1': true}, paid: true};
+  assert.deepEqual(H.steps(old).map(s => [s.id, s.done]), [['lesson', false], ['fix', false], ['ent', true]]);
+});
+
+test('a finished chapter puts its check into the plan', () => {
+  const hw = H.build(input({nextLessonId: null, check: 'ancient'}));
+  assert.deepEqual(ids(H.steps(hw)), ['check', 'ent']);
+  assert.equal(H.steps(hw, {passed: ['ancient']})[0].done, true);
+});
+
+test('the teacher\'s homework takes the place of the lesson', () => {
+  const hw = {...H.build(input({lessonMistakes: ['lesson:stone-botai:main']})), teacher: 'a'.repeat(16)};
+  assert.deepEqual(ids(H.steps(hw, {teacherDone: false})), ['teacher', 'fix', 'ent']);
+  assert.equal(H.steps(hw, {teacherDone: true})[0].done, true);
+});
+
+test('the personal ЕНТ plan fills the day: its lesson, questions and dates; mistakes are not asked twice', () => {
+  const plan = {kind: 'study', era: 'soviet', lesson: 'saka-issyk', deep: true, qs: ['soviet-1', 'soviet-2'], ds: ['d1', 'd2']};
+  const hw = H.build(input({plan, nextLessonId: 'stone-botai', completed: ['saka-issyk'], entMistakes: ['soviet-1', 'ancient-2']}));
+  assert.equal(hw.src, 'study:soviet'); assert.equal(hw.lesson, 'saka-issyk'); assert.equal(hw.deep, true);
+  assert.deepEqual(hw.items.map(i => [i.step, i.key]), [['fix', 'ent:ancient-2'], ['ent', 'ent:soviet-1'], ['ent', 'ent:soviet-2'], ['dates', 'date:d1'], ['dates', 'date:d2']]);
+  assert.equal(H.steps(hw, {completed: ['saka-issyk']})[0].done, false, 'a lesson finished before is read again');
+  assert.equal(H.steps({...hw, read: true}, {completed: ['saka-issyk']})[0].done, true);
+  assert.equal(H.steps(H.build(input({plan})), {completed: ['saka-issyk']})[0].done, true);
+});
+
+test('on the day of a mock test the plan is the test and the mistakes', () => {
+  for (const kind of ['mock', 'diag']) {
+    const hw = H.build(input({plan: {kind}, entMistakes: ['ancient-2']}));
+    assert.equal(hw.src, kind);
+    assert.deepEqual(ids(H.steps(hw)), ['fix', 'mock']);
+    assert.equal(H.steps(hw, {mockDone: true})[1].done, true);
+  }
 });
 
 test('units map to ENT eras', () => {
@@ -144,7 +185,7 @@ test('a wrong answer in a lesson goes to the notebook', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const at = s => html.indexOf(`src="${s}"`);
   assert.ok(at('mistakes.js') > 0 && at('mistakes.js') < at('lesson-review.js'));
-  assert.ok(at('homework-core.js') > at('coin-rules.js'));
+  assert.ok(at('homework-core.js') > 0 && at('homework-core.js') < at('homework.js') && at('coin-rules.js') < at('app.js'));
 });
 
 test('teacher questions come from the eras of the chosen lessons', () => {

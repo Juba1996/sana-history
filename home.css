@@ -39,7 +39,7 @@
 .hm-btn:hover{background:#f0c765}
 .hm-btn.acc-locked{opacity:1}
 .hm-btn>.acc-lock{position:static;flex:none;margin-left:10px}
-.hm-btn.is-navy{background:#14305c;color:var(--cream);margin-top:auto}.hm-btn.is-navy:hover{background:#1d417a}
+.hm-row .hm-btn{margin-top:auto}.hm-btn.is-navy{background:#14305c;color:var(--cream)}.hm-btn.is-navy:hover{background:#1d417a}
 .hm-btn.is-line{background:#0f1e3166;color:var(--cream);box-shadow:inset 0 0 0 1.5px #c9d5e6}.hm-btn.is-line:hover{background:#0f1e31b3}
 
 /* greeting and the main card */
@@ -73,18 +73,16 @@
 .hm-row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
 .hm-row>*{flex:1 1 300px}
 
-/* today: homework.js draws .hw-card, battle.js the banners */
-.hm-today{min-height:250px}
-.hm-today .hw-card{margin:0;padding:0;background:none;border:0;flex:1;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px}
-.hm-today .hw-card h2{font-size:1.9rem;line-height:1.1;margin:0 0 8px}
-.hm-today .hw-card-steps{color:var(--cream);gap:10px;margin-top:10px}
-.hm-today .hw-card-steps li{display:flex;align-items:center;gap:12px;min-height:34px;font-weight:600;line-height:1.35}
-.hm-today .hw-due{margin:0;font-size:.95rem}.hm-today .hw-late{color:#ffc9b8}
-.hm-today .hw-locked{color:#e3eaf6;margin-top:10px;font-size:.95rem}
-.hm-today .hw-card-action{margin-top:auto;justify-items:start}
-.hm-today .hw-done{color:#f1d17d}
-.hm-today .btn,.hm-today .outline-btn{min-height:50px;box-sizing:border-box;padding:8px 24px;border:0;border-radius:9px;background:var(--gold);color:var(--ink-dark);font-weight:700;font-size:1rem}
-.hm-today .outline-btn{background:#0f1e3166;color:var(--cream);box-shadow:inset 0 0 0 1.5px #c9d5e6}
+/* the plan for the day: homework.js draws it into the main card */
+.hw-plan{list-style:none;margin:0;padding:0;border-top:1px solid #d8cba9}
+.hw-plan li{border-bottom:1px solid #d8cba9}
+.hw-plan a{display:flex;align-items:center;gap:12px;min-height:48px;color:var(--ink-dark)}
+.hw-plan a:hover b{text-decoration:underline;text-underline-offset:3px}
+.hw-plan span{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;justify-content:space-between;padding:4px 0;line-height:1.3}
+.hw-plan small{font-size:.95rem;color:#3f4b58;overflow-wrap:anywhere}
+.hw-plan .is-done b{font-weight:500;color:#545f6b}
+.hm .hw-reward,.hm .hw-done{margin-top:6px;font-size:.95rem;color:#545f6b}.hm .hw-done{font-weight:600;color:#2e6b43}
+.hm .hw-locked{font-size:.95rem;color:#3f4b58}
 #classbattle-banner:empty{display:none}
 .hm .cb-banners{margin:0}
 .hm .cb-banner{border-color:#e4b64c80;background:#1a2f4c}
@@ -169,3 +167,5 @@
   .hm-lead{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.hm-tile:hover img{transform:none}}
+/* a step of the plan that is still to do */
+.hw-plan .hm-star.is-open{fill:#fffdf6;stroke:#8a6a24;stroke-width:1.6}

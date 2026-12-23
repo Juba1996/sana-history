@@ -81,17 +81,6 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     await page.done();
   });
 
-  await t.test('«Тапсырма» in «Оқу» and on «Мен» opens the teacher\'s homework when there is one', async () => {
-    const me = (m, p) => p.endsWith('/me') ? {json: {class: {code: 'ABCDEF', name: '9 А', teacher: 'Айгүл'}, name: 'Дана', results: 0, homework: [HW], mine: {}}} : {status: 404};
-    const {page} = await open('#me', {store: {'sana-auth-class': MEMBER, 'sana-auth-class-hw': {code: 'ABCDEF', at: Date.now(), list: [HW], mine: {}}}, classApi: me});
-    assert.equal(await page.locator('.me-row[data-homework]').getAttribute('href'), '#homework/' + HW.id);
-    await page.locator('#tabbar [data-tab="learn"]').click(); await page.waitForTimeout(400);
-    assert.equal(await page.locator('.sec-tabs [data-homework]').getAttribute('href'), '#homework/' + HW.id);
-    const {page: alone} = await open('#path/history');
-    assert.equal(await alone.locator('.sec-tabs [data-homework]').getAttribute('href'), '#homework');
-    await page.done(); await alone.done();
-  });
-
   await t.test('«Мен» has the class, the rewards, the language and sign-in; what is in other tabs is not repeated', async () => {
     const {page, errors} = await open('#home');
     await page.locator('#tabbar [data-tab="me"]').click();
@@ -112,7 +101,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     const library = await page.locator('.library-links a').evaluateAll(n => n.map(a => a.getAttribute('href')));
     for (const href of ['#people/all', '#maps', '#worlds', '#timeline', '#videos']) assert.ok(library.includes(href), href);
     await page.locator('#tabbar [data-tab="learn"]').click(); await page.waitForSelector('.sec-tabs');
-    assert.deepEqual(await page.locator('.sec-tabs a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#path/history', '#homework', '#practice', '#ent', '#ent-plan']);
+    assert.deepEqual(await page.locator('.sec-tabs a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#path/history', '#homework', '#practice', '#ent']);
     /* a guest's locked section asks to sign in */
     await page.locator('.sec-tabs a[href="#ent"]').click(); await page.waitForTimeout(300);
     assert.equal(await visible(page, '.ob-gate'), true);

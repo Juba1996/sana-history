@@ -149,7 +149,7 @@
         <button type="button" class="${wrong.length ? 'outline-btn' : 'btn'}" data-act="new-test">${pick('Жаңа тест', 'Новый тест', 'New test')}</button>
         ${left && !wrong.length ? `<button type="button" class="outline-btn" data-act="notebook">${pick(`Қателер дәптері (${left})`, `Тетрадь ошибок (${left})`, `Mistakes notebook (${left})`)}</button>` : ''}
         <a class="outline-btn" href="#ent">${pick('ҰБТ бетіне', 'К разделу ЕНТ', 'Back to UNT')}</a>
-        ${mock && localStorage.getItem('sana-ent-plan-v1') ? `<a class="outline-btn" href="#ent-plan">${pick('Жоспарға оралу', 'Вернуться к плану', 'Back to the plan')}</a>` : ''}</div>`;
+        ${mock && localStorage.getItem('sana-ent-plan-v1') ? `<a class="outline-btn" href="#homework">${pick('Жоспарға оралу', 'Вернуться к плану', 'Back to the plan')}</a>` : ''}</div>`;
   }
 
   function drillView() {

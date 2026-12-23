@@ -3,7 +3,8 @@
 /* #ent-plan — the personal ЕНТ plan of SANA Плюс. A diagnostic mock test first; then each day one era: its lesson
    («Терең» when there is one), questions of that era (own mistakes first) and its dates; every seventh day a mock test,
    after which the next week is planned again from the newest results (ent-plan-core.js). The plan lives in
-   localStorage (sana-ent-plan-v1), so it follows the account; answers feed the same notebook and dates memory as #ent. */
+   localStorage (sana-ent-plan-v1), so it follows the account. The tasks of today are done in the plan for the day
+   (homework.js, through day() and note()); this page shows the progress and the settings. */
 (() => {
   const P = window.TARIH_PLAY, DATA = window.SANA_ENT_DATA, C = window.SANA_ENT_PLAN_CORE, H = window.SANA_HOMEWORK_CORE;
   if (!P || !DATA || !C || !H) return;
@@ -18,15 +19,16 @@
   const dateText = day => `${H.dayText(day, lang())} ${day.slice(0, 4)}`;
   const QUESTIONS = new Map(DATA.QUESTIONS.map(q => [q.id, q])), DATES = new Map(DATA.DATES.map(d => [d.id, d]));
   const BANK = DATA.QUESTIONS.map(({id, era}) => ({id, era})), DATE_LIST = DATA.DATES.map(({id, era}) => ({id, era}));
-  const LETTERS = ['A', 'B', 'C', 'D'];
   const eraName = era => esc(p(DATA.ERAS[era] || [era, era, era]));
   const fmtYear = y => y < 0 ? pick(`б.з.б. ${-y} ж.`, `${-y} г. до н. э.`, `${-y} BC`) : String(y);
   const course = () => window.TARIH_COURSE;
   const lessonList = () => (course()?.units || []).flatMap(u => u.lessons.map(l => ({id: l.id, unit: u.id})));
-  const lessonTitle = id => course()?.lessonLocation.get(id)?.unit.lessons.find(l => l.id === id)?.title || id;
+  const lessonTitle = id => { const l = course()?.lessonLocation.get(id)?.unit.lessons.find(l => l.id === id); return l ? (window.SANA_I18N?.lesson?.(l) || l).title : id; };
   let deepIds = null, deep = [];
   const deepList = () => deepIds ||= fetch('deep/index.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : []).catch(() => []);
 
+  let ready = false, settling = null;
+  const settle = () => settling ||= Promise.all([Promise.resolve(window.SANA_AUTH?.ready).catch(() => {}), deepList()]).then(([, list]) => { deep = Array.isArray(list) ? list : []; ready = true; });
   const plusOn = () => (window.SANA_AUTH?.user?.plus || 0) > Date.now();
   const validPlan = x => x && x.v === 1 && typeof x.exam === 'string' && C.SIZES[x.minutes] ? x : null;
   const blank = (exam, minutes, today) => ({v: 1, created: today, start: null, exam, minutes, weeks: {}, days: {}, read: []});
@@ -72,6 +74,11 @@
     if (pool.length < 3) pool = pool.concat(years.filter(y => y !== d.y && !pool.includes(y)).sort((a, b) => Math.abs(a - d.y) - Math.abs(b - d.y)));
     return H.shuffle([d.y, ...pool.slice(0, 3)], rand);
   }
+  /* a date as a question of the day's plan: the options carry their years */
+  function dateQuestion(id, rand) {
+    const d = DATES.get(id);
+    return d && {text: `${p(d.e)}. ${pick('Бұл қай жылы болды?', 'В каком году это было?', 'What year was it?')}`, options: yearOptions(d, rand).map(y => ({text: fmtYear(y), i: y})), correct: d.y, explanation: '', from: p(DATA.ERAS[d.era]), link: ''};
+  }
 
   /* ---------- views ---------- */
   const sizeText = m => ({20: pick('сабақ, 5 сұрақ, 5 дата', 'урок, 5 вопросов, 5 дат', 'a lesson, 5 questions, 5 dates'),
@@ -107,46 +114,15 @@
 
   const leftText = (left, exam, minutes) => `<p class="ep-left">${pick(`ҰБТ-ға <b>${left}</b> күн қалды`, `До ЕНТ осталось дней: <b>${left}</b>`, `<b>${left}</b> days to the UNT`)} · ${esc(dateText(exam))} · ${pick(`күніне ${minutes} минут`, `${minutes} минут в день`, `${minutes} minutes a day`)}</p>`;
 
-  function stepsView(plan, st) {
-    const rec = st.rec, done = rec.done || {};
-    const okQ = rec.qs.filter(id => rec.qa?.[id] === 1).length, okD = rec.ds.filter(id => rec.da?.[id] === 1).length;
-    const lessonDone = done.lesson || !rec.lesson, all = lessonDone && done.q && done.d;
-    const isDeep = !!rec.lesson && deep.includes(rec.lesson);
-    const mark = ok => `<span class="ep-mark${ok ? ' ep-ok' : ''}" aria-hidden="true">${ok ? '✓' : '○'}</span>`;
-    return `<section class="ep-today"><h2>${pick('Бүгін', 'Сегодня', 'Today')}: ${eraName(st.era)}</h2><ol class="ep-steps">
-      <li class="ep-step ep-step-lesson${lessonDone ? ' ep-step-done' : ''}">${mark(lessonDone)}<div><h3>${pick('Сабақ', 'Урок', 'Lesson')}</h3>
-        ${rec.lesson ? `<a class="ep-lesson" href="#lesson/${esc(rec.lesson)}" data-deep="${isDeep ? 1 : 0}">${esc(lessonTitle(rec.lesson))}</a>${isDeep ? ` <span class="ep-tag">Терең</span>` : ''}` : ''}
-        <p>${pick('Оқып шық, сосын белгіле.', 'Прочитай и отметь.', 'Read it, then tick it.')}</p></div>
-        ${lessonDone ? `<span class="ep-done-text">${pick('Оқылды', 'Прочитано', 'Read')}</span>` : `<button type="button" class="outline-btn" data-act="read">${pick('Оқыдым', 'Прочитал(а)', 'I read it')}</button>`}</li>
-      <li class="ep-step ep-step-q${done.q ? ' ep-step-done' : ''}">${mark(done.q)}<div><h3>${pick(`${rec.qs.length} сұрақ`, `${rec.qs.length} вопросов`, `${rec.qs.length} questions`)}</h3>
-        <p>${pick('Осы кезеңнен, алдымен бұрын қате жауап бергендерің.', 'По этому периоду, сначала те, где ты ошибался.', 'From this period, the ones you got wrong first.')}</p></div>
-        ${done.q ? `<span class="ep-done-text">${okQ} / ${rec.qs.length}</span>` : `<button type="button" class="btn" data-act="quiz-q">${Object.keys(rec.qa || {}).length ? pick('Жалғастыру', 'Продолжить', 'Continue') : pick('Бастау', 'Начать', 'Start')}</button>`}</li>
-      <li class="ep-step ep-step-d${done.d ? ' ep-step-done' : ''}">${mark(done.d)}<div><h3>${pick(`${rec.ds.length} дата`, `${rec.ds.length} дат`, `${rec.ds.length} dates`)}</h3>
-        <p>${pick('Әлі жатталмаған даталар.', 'Даты, которые ещё не выучены.', 'Dates not learned yet.')}</p></div>
-        ${done.d ? `<span class="ep-done-text">${okD} / ${rec.ds.length}</span>` : `<button type="button" class="btn" data-act="quiz-d">${Object.keys(rec.da || {}).length ? pick('Жалғастыру', 'Продолжить', 'Continue') : pick('Бастау', 'Начать', 'Start')}</button>`}</li></ol>
-      ${all ? `<p class="ep-day-done">✓ ${pick('Бүгінгі жоспар орындалды. Ертең — келесі қадам!', 'План на сегодня выполнен. Завтра — следующий шаг!', 'Today’s plan is done. Tomorrow, the next step!')}</p>` : ''}</section>`;
+  function stepsView(st) {
+    const rec = st.rec, done = rec.done || {}, count = (ids, got) => `${ids.filter(id => id in (got || {})).length}/${ids.length}`;
+    const all = (done.lesson || !rec.lesson) && done.q && done.d;
+    const row = (ok, text) => `<li${ok ? ' class="ep-step-done"' : ''}><span class="ep-mark${ok ? ' ep-ok' : ''}" aria-hidden="true">${ok ? '✓' : '○'}</span>${text}</li>`;
+    return `<section class="ep-today${all ? ' ep-day-done' : ''}"><h2>${pick('Бүгін', 'Сегодня', 'Today')}: ${eraName(st.era)}</h2><ul class="ep-steps">
+      ${rec.lesson ? row(done.lesson, `${pick('Сабақ', 'Урок', 'Lesson')}: ${esc(lessonTitle(rec.lesson))}`) : ''}
+      ${row(done.q, `${pick('Сұрақтар', 'Вопросы', 'Questions')}: ${count(rec.qs, rec.qa)}`)}${row(done.d, `${pick('Даталар', 'Даты', 'Dates')}: ${count(rec.ds, rec.da)}`)}</ul>
+      <div class="ep-nav"><a class="${all ? 'outline-btn' : 'btn'}" href="#homework">${pick('Күн жоспарын ашу', 'Открыть план на день', 'Open the plan for today')}</a></div></section>`;
   }
-
-  function quizView(rec, quiz, today) {
-    const ids = quiz.kind === 'q' ? rec.qs : rec.ds, id = ids[quiz.i], n = `${quiz.i + 1} / ${ids.length}`;
-    const picked = quiz.picked, shown = picked !== null, rand = H.seeded(`${today}:${id}`);
-    if (quiz.kind === 'q') {
-      const q = QUESTIONS.get(id), order = H.shuffle([0, 1, 2, 3], rand);
-      return `<section class="ep-quiz-wrap"><div class="ep-quiz-head"><span>${pick('Сұрақ', 'Вопрос', 'Question')} ${n}</span><span class="ent-era">${eraName(q.era)}</span></div>
-        <fieldset class="ent-question ep-quiz" data-id="${esc(id)}"><legend>${esc(p(q.q))}</legend>
-        ${order.map((ai, k) => `<button type="button" class="ent-option ep-option${shown && ai === 0 ? ' right' : ''}${shown && ai === picked && ai !== 0 ? ' wrong' : ''}" data-act="answer" data-a="${ai}"${shown ? ' disabled' : ''}><b>${LETTERS[k]}</b><span>${esc(p(q.a[ai]))}</span></button>`).join('')}
-        ${shown ? `<p class="ent-feedback ep-feedback ${picked === 0 ? 'ok' : 'bad'}" role="status">${picked === 0 ? pick('Дұрыс!', 'Верно!', 'Correct!') : `${pick('Дұрыс жауап', 'Верный ответ', 'Correct answer')}: ${esc(p(q.a[0]))}`}</p><p class="ep-why">${esc(p(q.x))}</p>` : ''}</fieldset>
-        ${quizNav(shown, quiz.i === ids.length - 1)}</section>`;
-    }
-    const d = DATES.get(id), years = yearOptions(d, rand);
-    return `<section class="ep-quiz-wrap"><div class="ep-quiz-head"><span>${pick('Дата', 'Дата', 'Date')} ${n}</span><span class="ent-era">${eraName(d.era)}</span></div>
-      <fieldset class="ent-question ent-card ep-quiz" data-id="${esc(id)}"><legend>${esc(p(d.e))}</legend><p class="ent-ask">${pick('Бұл қай жылы болды?', 'В каком году это было?', 'What year was it?')}</p>
-      <div class="ent-years">${years.map(y => `<button type="button" class="ent-option ep-option${shown && y === d.y ? ' right' : ''}${shown && y === picked && y !== d.y ? ' wrong' : ''}" data-act="year" data-y="${y}"${shown ? ' disabled' : ''}>${fmtYear(y)}</button>`).join('')}</div>
-      ${shown ? `<p class="ent-feedback ep-feedback ${picked === d.y ? 'ok' : 'bad'}" role="status">${picked === d.y ? pick('Дұрыс!', 'Верно!', 'Correct!') : pick(`Дұрыс жауап: ${fmtYear(d.y)}`, `Верный ответ: ${fmtYear(d.y)}`, `Correct answer: ${fmtYear(d.y)}`)}</p>` : ''}</fieldset>
-      ${quizNav(shown, quiz.i === ids.length - 1)}</section>`;
-  }
-  const quizNav = (shown, last) => `<div class="ep-nav">${shown ? `<button type="button" class="btn" data-act="quiz-next">${last ? pick('Аяқтау', 'Завершить', 'Finish') : pick('Келесі', 'Далее', 'Next')}</button>` : ''}
-    <button type="button" class="outline-btn" data-act="quiz-stop">${pick('Жоспарға оралу', 'Вернуться к плану', 'Back to the plan')}</button></div>`;
 
   function weekView(plan, st, today, results) {
     const week = plan.weeks[String(st.week)] || [];
@@ -180,7 +156,7 @@
   function render(_, ctx) {
     const {ic, crumbs} = ctx, main = document.getElementById('main');
     const title = pick('ҰБТ жоспары', 'План к ЕНТ', 'UNT plan');
-    let alive = true, ready = false, quiz = null, st = null;
+    let alive = true, st = null;
 
     function body(today) {
       if (!ready) return `<p class="ep-loading">${pick('Жүктеліп жатыр…', 'Загрузка…', 'Loading…')}</p>`;
@@ -194,8 +170,6 @@
         <p>${pick('Сәттілік! Тағы дайындалсаң — жаңа жоспар жаса.', 'Удачи! Если готовишься снова — создай новый план.', 'Good luck! Preparing again? Make a new plan.')}</p>
         <div class="ep-nav"><button type="button" class="btn" data-act="reset">${pick('Жаңа жоспар', 'Новый план', 'New plan')}</button></div></section>`;
       const head = leftText(st.left, plan.exam, plan.minutes);
-      if (quiz && st.kind === 'study') return head + quizView(st.rec, quiz, today);
-      quiz = null;
       let card;
       if (st.kind === 'diag') card = `<section class="ep-diag ep-card"><h2>${pick('Алдымен — диагностикалық сынақ тест', 'Сначала — диагностический пробный тест', 'First, a diagnostic mock test')}</h2>
         <p>${pick('20 сұрақ, шамамен 25 минут. Ол қай кезеңдер әлсіз екенін көрсетеді, жоспар соған қарай құрылады.', '20 вопросов, около 25 минут. Он покажет слабые периоды, и план построится по ним.', '20 questions, about 25 minutes. It shows the weak periods, and the plan is built around them.')}</p>
@@ -204,7 +178,7 @@
         <p>${pick('20 сұрақ. Нәтижесіне қарай келесі аптаның жоспары қайта құрылады.', '20 вопросов. По результату план следующей недели перестроится.', '20 questions. Next week’s plan is rebuilt from the result.')}</p>
         ${st.done ? `<p class="ep-done-text">✓ ${pick(`Бүгін тапсырдың: ${st.done.score} / ${st.done.total}`, `Сегодня сдан: ${st.done.score} из ${st.done.total}`, `Taken today: ${st.done.score} / ${st.done.total}`)}</p>` : ''}
         <div class="ep-nav"><button type="button" class="${st.done ? 'outline-btn' : 'btn'}" data-act="mock">${st.done ? pick('Тағы тапсыру', 'Пройти ещё раз', 'Take it again') : pick('Тестті бастау', 'Начать тест', 'Start the test')}</button></div></section>`;
-      else card = stepsView(plan, st);
+      else card = stepsView(st);
       return head + card + (st.kind === 'diag' ? '' : weekView(plan, st, today, results) + progressView(plan, today, results)) + settings(plan, today);
     }
 
@@ -234,45 +208,15 @@
       draw(); scrollTo(0, 0);
     }
     function onClick(e) {
-      const link = e.target.closest('a.ep-lesson');
-      if (link) { if (link.dataset.deep === '1') window.SANA_DEEP?.setMode('deep'); return; }
       const el = e.target.closest('[data-act]');
       if (!el || !main.contains(el)) return;
-      const act = el.dataset.act, today = dayKey(Date.now()), plan = validPlan(load(KEY, null));
+      const act = el.dataset.act;
       if (act === 'mock') { if (window.SANA_ENT?.start) window.SANA_ENT.start(); else location.hash = '#ent/test'; return; }
       if (act === 'reset') {
         if (st?.kind !== 'over' && !confirm(pick('Жоспарды өшіру керек пе? Тест нәтижелері мен қателер дәптері сақталады.', 'Удалить план? Результаты тестов и тетрадь ошибок сохранятся.', 'Delete the plan? Test results and the mistakes notebook stay.'))) return;
         try { localStorage.removeItem(KEY); } catch {}
-        quiz = null; draw(); scrollTo(0, 0); return;
+        draw(); scrollTo(0, 0);
       }
-      if (!plan || st?.kind !== 'study') return;
-      const rec = plan.days[today];
-      if (!rec) return;
-      rec.done ||= {}; rec.qa ||= {}; rec.da ||= {};
-      if (act === 'read') {
-        rec.done.lesson = 1;
-        if (rec.lesson && !plan.read.includes(rec.lesson)) plan.read = [...plan.read, rec.lesson].slice(-100);
-      } else if (act === 'quiz-q' || act === 'quiz-d') {
-        const kind = act === 'quiz-q' ? 'q' : 'd', ids = kind === 'q' ? rec.qs : rec.ds, got = kind === 'q' ? rec.qa : rec.da;
-        const i = ids.findIndex(id => !(id in got));
-        if (i < 0) { rec.done[kind] = 1; } else quiz = {kind, i, picked: null};
-      } else if (act === 'quiz-stop') { quiz = null; }
-      else if (quiz && act === 'answer' && quiz.picked === null) {
-        const id = rec.qs[quiz.i], a = +el.dataset.a, mistakes = load(MISTAKES_KEY, {});
-        quiz.picked = a; rec.qa[id] = a === 0 ? 1 : 0;
-        if (a === 0) delete mistakes[id]; else mistakes[id] = (mistakes[id] || 0) + 1;
-        save(MISTAKES_KEY, mistakes);
-      } else if (quiz && act === 'year' && quiz.picked === null) {
-        const id = rec.ds[quiz.i], d = DATES.get(id), y = +el.dataset.y, m = load(DATES_KEY, {});
-        quiz.picked = y; rec.da[id] = y === d.y ? 1 : 0;
-        m[id] = y === d.y ? Math.min(3, (m[id] || 0) + 1) : 0; save(DATES_KEY, m);
-      } else if (quiz && act === 'quiz-next' && quiz.picked !== null) {
-        const ids = quiz.kind === 'q' ? rec.qs : rec.ds;
-        if (quiz.i < ids.length - 1) quiz = {...quiz, i: quiz.i + 1, picked: null};
-        else { rec.done[quiz.kind] = 1; quiz = null; }
-      } else return;
-      save(KEY, plan); draw();
-      main.querySelector('.ep-option:not([disabled]), [data-act="quiz-next"], .ep-today h2')?.focus?.({preventScroll: true});
     }
 
     main.addEventListener('click', onClick);
@@ -280,17 +224,47 @@
     const onAuth = () => draw();
     addEventListener('sana:authchange', onAuth);
     draw();
-    Promise.all([Promise.resolve(window.SANA_AUTH?.ready).catch(() => {}), deepList()]).then(([, list]) => { deep = Array.isArray(list) ? list : []; ready = true; draw(); });
+    settle().then(draw);
     return {title, dispose: () => { alive = false; main.removeEventListener('click', onClick); main.removeEventListener('submit', onSubmit); removeEventListener('sana:authchange', onAuth); }};
   }
   P.register('ent-plan', {nav: 'ent', render});
-  /* for the home page: today's step of the plan, or null; only looks, saves nothing */
-  function today() {
-    const plan = plusOn() && validPlan(load(KEY, null)), results = load(RESULTS_KEY, []);
+  /* ---------- for the plan of the day (homework.js) ---------- */
+  /* today of the plan: null without one, undefined until sign-in and the list of «Терең» lessons are known («sana:entplan» follows) */
+  function day() {
+    const plan = validPlan(load(KEY, null));
     if (!plan) return null;
-    const st = prepare(plan, dayKey(Date.now()), Array.isArray(results) ? results : [], []);
+    if (!ready) { settle().then(() => dispatchEvent(new CustomEvent('sana:entplan'))); return undefined; }
+    if (!plusOn()) return null;
+    const results = load(RESULTS_KEY, []), before = JSON.stringify(plan), st = prepare(plan, dayKey(Date.now()), Array.isArray(results) ? results : [], deep);
+    if (JSON.stringify(plan) !== before) save(KEY, plan);
     if (st.kind === 'over') return null;
-    return st.kind === 'study' ? {kind: 'study', era: p(DATA.ERAS[st.era]), questions: st.rec.qs.length} : {kind: 'mock'};
+    if (st.kind !== 'study') return {kind: st.kind, left: st.left};
+    const {lesson, qs, ds, qa = {}, da = {}, done = {}} = st.rec;
+    return {kind: 'study', left: st.left, era: st.era, eraName: p(DATA.ERAS[st.era]), lesson, deep: deep.includes(lesson), qs, ds, read: !!done.lesson,
+      answers: Object.fromEntries([...Object.entries(qa).map(([id, ok]) => ['ent:' + id, ok === 1]), ...Object.entries(da).map(([id, ok]) => ['date:' + id, ok === 1])])};
   }
-  window.SANA_ENT_PLAN = {today};
+  /* what was done in the plan of the day: note('lesson', id), note('q', id, right), note('d', id, right);
+     note('teacher'): today the teacher's homework takes the place of the lesson, which stays unread for another day */
+  function note(step, id, right) {
+    const plan = plusOn() && validPlan(load(KEY, null)), rec = plan && plan.days?.[dayKey(Date.now())];
+    if (!rec) return;
+    rec.done ||= {}; rec.qa ||= {}; rec.da ||= {};
+    if (step === 'teacher') {
+      if (!rec.lesson || rec.done.lesson) return;
+      rec.lesson = null;
+    } else if (step === 'lesson') {
+      if (rec.lesson !== id || rec.done.lesson) return;
+      rec.done.lesson = 1;
+      if (!plan.read.includes(id)) plan.read = [...plan.read, id].slice(-100);
+    } else {
+      const ids = step === 'q' ? rec.qs : rec.ds, got = step === 'q' ? rec.qa : rec.da;
+      if (!ids.includes(id)) return;
+      got[id] = right ? 1 : 0;
+      if (step === 'd') { const m = load(DATES_KEY, {}); m[id] = right ? Math.min(3, (m[id] || 0) + 1) : 0; save(DATES_KEY, m); }
+      if (ids.every(i => i in got)) rec.done[step] = 1;
+    }
+    save(KEY, plan);
+  }
+  const mockToday = () => { const results = load(RESULTS_KEY, []); return Array.isArray(results) && results.some(r => dayKey(r.t) === dayKey(Date.now())); };
+  window.SANA_ENT_PLAN = {day, note, dateQuestion, mockToday};
 })();

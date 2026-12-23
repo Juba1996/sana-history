@@ -1,14 +1,10 @@
-/* «Бүгінгі тапсырма»: the home card and the #homework page */
-.hw-card { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; justify-content: space-between; margin: 0 0 22px;
-  padding: 20px 24px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 12px; }
-.hw-card h2 { margin: .2rem 0 .5rem; font: 600 1.5rem/1.2 var(--serif); }
-.hw-card-done { border-left-color: #9fd8a6; }
-.hw-card-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--muted); }
-.hw-card-action { display: grid; gap: 8px; justify-items: end; }
+/* the plan for the day: the #homework page (its card on the home page is in home.css) */
 .hw-mark { display: inline-block; width: 1.4em; color: var(--dim); }
-.hw-mark.hw-ok, .hw-done, .hw-yes { color: #9fd8a6; }
-.hw-locked { margin: .5rem 0 0; color: var(--dim); font-size: .92rem; }
-.hw-done { margin: 0; font-weight: 600; }
+.hw-mark.hw-ok, .hw-yes { color: #9fd8a6; }
+.hw-locked { color: var(--dim); font-size: .95rem; }
+.hw-step > .btn, .hw-step > .outline-btn { margin-top: 12px; }
+.hw-step h2:focus { outline: none; }
+.hw-more { margin: 18px 0 0; }
 .hw-lead { color: var(--muted); max-width: 64ch; line-height: 1.55; }
 .hw-steps { list-style: none; counter-reset: hw; margin: 26px 0 0; padding: 0; display: grid; gap: 18px; max-width: 760px; }
 .hw-step { counter-increment: hw; padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }

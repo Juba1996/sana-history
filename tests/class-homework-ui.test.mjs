@@ -73,11 +73,14 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.waitForTimeout(500);
   }
 
-  await t.test('a class student sees the teacher\'s homework instead of the site\'s', async () => {
+  await t.test('the teacher\'s homework takes the place of the lesson in the plan of a class student', async () => {
     const {page, errors} = await open('#home', {store: student(), classApi: me()});
     const card = page.locator('#homework-card');
     assert.match(await card.innerText(), /Мұғалімнің тапсырмасы/);
-    assert.equal(await card.locator(`a[href="#homework/${HW.id}"]`).count(), 1);
+    assert.equal(await card.locator('.hm-btn').getAttribute('href'), '#homework/' + HW.id);
+    assert.doesNotMatch(await card.innerText(), /Жаңа сабақ/);
+    await page.goto(base + '#homework'); await page.waitForTimeout(400);
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-teacher', 'hw-step-ent']);
     assert.deepEqual(errors, []);
     await page.close();
   });
@@ -94,7 +97,16 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     assert.equal(await balance(page), 15);
     await page.goto(base + '#home');
     await page.waitForTimeout(800);
-    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.match(await page.locator('#homework-card li.is-done').innerText(), /Мұғалімнің тапсырмасы/, 'done today: it stays in the plan, ticked');
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  await t.test('the homework a student has opened is the one in today\'s plan, also when another is due sooner', async () => {
+    const later = {...HW, id: 'd'.repeat(16), due: day(9)};
+    const {page, errors} = await open('#homework/' + later.id, {store: student(), classApi: me([HW, later])});
+    await page.goto(base + '#homework'); await page.waitForTimeout(400);
+    assert.equal(await page.locator('#hw-step-teacher a.btn').getAttribute('href'), '#homework/' + later.id);
     assert.deepEqual(errors, []);
     await page.close();
   });
@@ -119,7 +131,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   await t.test('homework removed by the teacher disappears', async () => {
     const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}};
     const {page, errors} = await open('#home', {store: student(cached), classApi: me([])});
-    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);
     await page.goto(base + '#homework/' + HW.id);
     await page.waitForTimeout(800);
     assert.match(await page.locator('main').innerText(), /Тапсырма табылмады/);
@@ -178,7 +190,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   await t.test('when the class is deleted its homework goes away', async () => {
     const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}, 'tarih-atlas-v1': {completed: ['stone-botai']}};
     const {page, errors} = await open('#home', {store: student(cached), classApi: () => ({status: 404, json: {error: 'not_found'}})});
-    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);
     assert.equal(await page.evaluate(() => localStorage.getItem('sana-auth-class-hw')), null);
     assert.deepEqual(errors, []);
     await page.close();
@@ -277,9 +289,9 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.close();
   });
 
-  await t.test('a student outside a class still gets the site homework', async () => {
+  await t.test('a student outside a class still gets a plan', async () => {
     const {page, errors, calls} = await open('#home', {store: {'tarih-atlas-v1': {completed: ['stone-botai']}}});
-    assert.match(await page.locator('#homework-card').innerText(), /Бүгінгі тапсырма/);
+    assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);
     assert.deepEqual(calls, []);
     assert.deepEqual(errors, []);
     await page.close();
