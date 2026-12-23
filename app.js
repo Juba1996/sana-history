@@ -50,16 +50,10 @@
     let old = {};
     try{old=JSON.parse(localStorage.getItem(storeKey))||{};}catch{}
     const passed = new Set(Array.isArray(old.passedUnits) ? old.passedUnits : []);
-    const passedUnits = [];
-    for (const track of course.tracks) {
-      for (const unit of track.units) {
-        if (!passed.has(unit.id)) break;
-        passedUnits.push(unit.id);
-      }
-    }
+    const passedUnits = course.units.map(unit=>unit.id).filter(id=>passed.has(id)); // in any order: every lesson is open (route.js)
     const exerciseSteps = Object.fromEntries(Object.entries(old.exerciseSteps || {}).filter(([,n]) => Number.isInteger(n) && n>0 && n<5));
     const atlasLearned=[...new Set((Array.isArray(old.atlasLearned)?old.atlasLearned:[]).filter(id=>window.TARIH_ATLAS.byId.has(id)))];
-    return {...old,atlasLearned,skillHistory:window.TARIH_TUTOR.sanitize(old.skillHistory),passedUnits,exerciseSteps,completed:[...new Set((Array.isArray(old.completed)?old.completed:[]).filter(id=>all.some(l=>l.id===id)))],mats:Object.fromEntries(Object.keys(materials).map(id=>[id,Math.max(0,Math.floor(Number(old.mats?.[id])||0))])),crafted:old.crafted||{},puzzlePlaced:Array.isArray(old.puzzlePlaced)?old.puzzlePlaced:[]};
+    return {...old,atlasLearned,skillHistory:window.TARIH_TUTOR.sanitize(old.skillHistory),passedUnits,exerciseSteps,completed:[...new Set((Array.isArray(old.completed)?old.completed:[]).filter(id=>all.some(l=>l.id===id)))],mats:Object.fromEntries(Object.keys(materials).map(id=>[id,Math.max(0,Math.floor(Number(old.mats?.[id])||0))])),crafted:old.crafted||{},puzzlePlaced:Array.isArray(old.puzzlePlaced)?old.puzzlePlaced:[],start:course.startOf(old)};
   }
   let state=readState();
   /* Sana-coins: a lesson or unit that becomes finished is claimed once; the server (or the guest wallet) decides how much */
@@ -91,7 +85,7 @@
   const context = () => ({state,save,esc,ic,img,media,crumbs});
   let dispose = () => {};
   const booksAt={};
-  const preferredTrack = () => course.tracks.find(t=>t.id===state.lastTrack) || course.tracks[0];
+  const preferredTrack = () => course.mainTrack(state);
   const nextLesson = () => course.nextIn(preferredTrack(),state);
   function updateUser(){
     const coins=window.SANA_COINS?.view().balance||0;
@@ -368,7 +362,7 @@
       box.querySelector('button').onclick=()=>waitPage();
     });
   }
-  function render(rememberTrack=true){
+  function render(){
     dispose();dispose=()=>{};
     const [view,id,stage]=route();let title='Басты бет';
     if(view==='workshop'){location.replace('#shop');return;}
@@ -383,7 +377,6 @@
     const c=view==='section'?category(id):cats.find(c=>c.lessons.some(l=>l.id===id));
     if(view==='path'||view==='checkpoint'){
       const track=course.tracks.find(t=>t.id===id)||preferredTrack();
-      if(rememberTrack && state.lastTrack!==track.id){state.lastTrack=track.id;save();}
       const unit=track.units.find(u=>u.id===stage)||track.units[course.currentIndex(track,state)];
       header();title=unit.name;
       if(view==='checkpoint')title=window.SANA_CHECK.render(track,unit,context());
@@ -407,15 +400,15 @@
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});
   }
   window.addEventListener('hashchange',()=>{render();el('main').focus({preventScroll:true});});
-  window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
+  window.addEventListener('sana:languagechange',()=>{const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});});
   window.addEventListener('sana:coinschange',updateUser);
   window.addEventListener('sana:coinswelcomed',()=>{state=readState();state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
   window.addEventListener('sana:authchange',()=>{
     /* a guest's phone already in a live battle stays there: drawing the page again would enter the room twice */
     if(!window.SANA_AUTH?.user&&/^#classbattle\/live\b/.test(location.hash)&&document.querySelector('.cbl-phone')){header();window.SANA_I18N?.mount();return;}
-    const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
+    const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
-  window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();if(location.hash.startsWith('#slides/'))updateUser();else render(false);}}); // a show keeps its slide
+  window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();if(location.hash.startsWith('#slides/'))updateUser();else render();}}); // a show keeps its slide
   render();
 })();
 

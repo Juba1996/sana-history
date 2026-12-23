@@ -4,7 +4,7 @@
  *   GET  /api/certs/<CODE>       {code, name, ref, at}                       anyone may check a number
  *   GET|POST /api/admin/users/<id>/cert-name  {name}  → {name, count}         (admin) correct the name on all of a student's certificates
  * ref is a unit id or 'track:<track id>' (every level of the track). A level counts as passed when the account's saved
- * progress (progress:<sub> → tarih-atlas-v1 → passedUnits) has it, counted in track order as the site does.
+ * progress (progress:<sub> → tarih-atlas-v1 → passedUnits) has it; levels are passed in any order.
  * The name is typed once with the first certificate and kept. KV: cert:<CODE> and certs:<sub>. */
 import {json, fail, sameOrigin, readJson, currentUser} from './accounts.mjs';
 import {plusUntil, isAdmin} from './users.mjs';
@@ -22,14 +22,13 @@ export function cleanName(value) {
 }
 const knownRef = ref => typeof ref === 'string' && (UNIT_TRACK.has(ref) || (ref.startsWith('track:') && Object.hasOwn(trackUnits, ref.slice(6))));
 
-/* the passed units of each track, in order, stopping at the first gap (like readState in app.js) */
+/* the passed units that are in the course, in any order (like readState in app.js) */
 async function passedUnits(env, sub) {
   const saved = await env.ACCOUNTS.get('progress:' + sub, 'json').catch(() => null);
   let state = null;
   try { state = JSON.parse(saved?.data?.['tarih-atlas-v1'] ?? 'null'); } catch {}
-  const have = new Set(Array.isArray(state?.passedUnits) ? state.passedUnits : []), out = new Set();
-  for (const units of Object.values(trackUnits)) for (const u of units) { if (!have.has(u)) break; out.add(u); }
-  return out;
+  const have = new Set(Array.isArray(state?.passedUnits) ? state.passedUnits : []);
+  return new Set([...UNIT_TRACK.keys()].filter(u => have.has(u)));
 }
 const passed = (ref, units) => ref.startsWith('track:') ? trackUnits[ref.slice(6)].every(u => units.has(u)) : units.has(ref);
 

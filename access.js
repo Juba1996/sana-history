@@ -68,7 +68,7 @@
   }, true);
 
   const DEMO_LIST = () => [
-    pick('«Ежелгі дәуір» деңгейі: 4 сабақ және деңгей сынағы', 'Уровень «Древность»: 4 урока и проверка', 'The “Antiquity” level: 4 lessons and a checkpoint'),
+    pick('«Ежелгі Қазақстан» деңгейі: 4 сабақ және деңгей сынағы', 'Уровень «Древний Казахстан»: 4 урока и проверка', 'The “Ancient Kazakhstan” level: 4 lessons and a checkpoint'),
     pick('«Киіз үйдің құрылысы» сабағы', 'Урок «Устройство юрты»', 'The “How a yurt is built” lesson'),
     pick('3D Сауран қаласы', '3D-город Сауран', 'The 3D city of Sauran'),
     pick('«Жібек жолы саяхаты» квесі және «Тұлғаны таны» ойыны', 'Квест «Шёлковый путь» и игра «Узнай личность»', 'The Silk Road quest and the “Who is it?” game')

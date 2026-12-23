@@ -126,18 +126,16 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     await page.done();
   });
 
-  await t.test('a guest with lessons done: nothing in the header or on a locked button overlaps, the start is in sight', async () => {
+  await t.test('a guest with lessons done: nothing in the header overlaps, no closed test is offered, the start is in sight', async () => {
     for (const lang of ['kk', 'ru', 'en']) for (const [width, height] of [[360, 640], [390, 664]]) {
       const {page} = await open('#home', {lang, view: {width, height}, store: progress('stone-botai')});
-      await page.waitForSelector('.hm-ent .acc-lock');
+      await page.waitForSelector('.hm-ent [data-hm="login"]');
       const seen = await page.evaluate(() => {
         const row = ['.brand-text', '.hm-motion', '.hm-coins', '.hm-login', '.user-wrap'].map(q => document.querySelector('#mast ' + q)).filter(el => el?.getClientRects().length).map(el => el.getBoundingClientRect());
-        const button = document.querySelector('.hm-ent .hm-btn'), words = document.createRange();
-        words.selectNode(button.firstChild);
-        return {header: row.every((r, i) => !i || r.left >= row[i - 1].right), lock: button.querySelector('.acc-lock').getBoundingClientRect().left >= words.getBoundingClientRect().right,
+        return {header: row.every((r, i) => !i || r.left >= row[i - 1].right), closed: document.querySelectorAll('.hm-row a.hm-btn.acc-locked').length,
           start: document.querySelector('.hm-lead .hm-btn').getBoundingClientRect().bottom <= document.querySelector('#tabbar').getBoundingClientRect().top};
       });
-      assert.deepEqual(seen, {header: true, lock: true, start: true}, `${lang} ${width}`);
+      assert.deepEqual(seen, {header: true, closed: 0, start: true}, `${lang} ${width}`);
       await page.done();
     }
   });

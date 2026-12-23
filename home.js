@@ -45,7 +45,7 @@
   function chapterCard({next, unit, examReady, review, checkpoint, done, lessonsUrl}) {
     const I = window.SANA_I18N, name = esc(I?.ui ? I.ui(unit.name) : unit.name), all = unit.lessons.length, at = unit.lessons.indexOf(next) + 1;
     return `<h2>${name}</h2>${path(unit, examReady || review ? null : next, done)}
-      <p class="hm-chapter">${review ? pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done') : examReady ? pick('Деңгейдің барлық сабағы өтілді. Сынақ келесі деңгейді ашады.', 'Все уроки уровня пройдены. Проверка откроет следующий.', 'All lessons of the level are done. The check opens the next one.')
+      <p class="hm-chapter">${review ? pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done') : examReady ? pick('Деңгейдің барлық сабағы өтілді. Енді сынақтан өт.', 'Все уроки уровня пройдены. Теперь пройди проверку.', 'All lessons of the level are done. Now take the check.')
         : pick(`${at}-сабақ, барлығы ${all}`, `Урок ${at} из ${all}`, `Lesson ${at} of ${all}`)}</p>
       ${examReady ? btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check')) : btn(lessonsUrl, pick('Барлық сабақ', 'Все уроки', 'All lessons'))}`;
   }
@@ -68,6 +68,12 @@
     return `<h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2><p>${esc(line)}</p>
       ${s?.last ? `<p class="hm-score">${pick(`<b>${s.last.score}/${s.last.total}</b> соңғы сынақ тестте`, `<b>${s.last.score} из ${s.last.total}</b> в последнем пробном тесте`, `<b>${s.last.score} of ${s.last.total}</b> in the last mock test`)}</p>` : ''}${btn(href, label, 'is-navy')}`;
   }
+
+  /* a guest: the test and most of the site open after registration, so the card says so instead of sending to a closed page */
+  const guest = () => !!window.SANA_AUTH?.known && !!window.SANA_ACCESS && !window.SANA_ACCESS.full();
+  const registerCard = asked => `<h2>${pick('Тіркелгеннен кейін бәрі ашылады', 'После регистрации откроется всё', 'Register to open everything')}</h2>
+    <p>${pick('74 сабақ, ҰБТ сынақ тесті, 100 тұлға, карталар мен ойындар. Тегін, бір минут алады.', '74 урока, пробный тест ЕНТ, 100 личностей, карты и игры. Бесплатно, займёт минуту.', '74 lessons, the UNT mock test, 100 figures, maps and games. Free, takes a minute.')}</p>
+    ${asked ? '' : `<button type="button" class="hm-btn is-navy" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`}`;
 
   /* ---------- the four doors ---------- */
   const TILES = [
@@ -163,7 +169,7 @@
       if (!card) return;
       window.SANA_HOMEWORK?.mountCard(card, ctx);
       window.SANA_BATTLE?.mountBanner(document.getElementById('classbattle-banner'));
-      const ent = () => { const box = main.querySelector('.hm-ent'); if (box) box.innerHTML = entCard(); };
+      const ent = () => { const box = main.querySelector('.hm-ent'); if (!box) return; box.innerHTML = guest() ? registerCard(!!main.querySelector('.hm-lead [data-hm="login"]')) : entCard(); register(box); };
       ent();
       addEventListener('sana:entplan', ent, {once: true}); // the personal plan may be known a little later
     });
@@ -192,7 +198,7 @@
       const say = button.nextElementSibling; setTimeout(() => say.remove(), 1800);
     });
   }
-  const register = root => root.querySelector('.hm-lead [data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
+  const register = root => root.querySelector('[data-hm="login"]')?.addEventListener('click', () => window.SANA_ONBOARD?.openAuth(false));
   function login() {
     const wrap = document.querySelector('#mast .user-wrap');
     if (!wrap || !window.SANA_AUTH?.known || !window.SANA_AUTH.enabled || window.SANA_ACCESS?.full()) return;

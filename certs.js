@@ -17,13 +17,12 @@
   };
   const NOTE = () => pick('SANA History платформасының сертификаты. Мемлекеттік құжат емес.', 'Сертификат платформы SANA History. Не является государственным документом.', 'A SANA History platform certificate. Not a state document.');
 
-  /* passed levels as the site counts them: in track order, up to the first gap (app.js readState) */
+  /* passed levels, in any order (route.js) */
   function passedLocal() {
     let state = {};
     try { state = JSON.parse(localStorage.getItem('tarih-atlas-v1')) || {}; } catch {}
-    const have = new Set(Array.isArray(state.passedUnits) ? state.passedUnits : []), out = new Set();
-    for (const track of course()?.tracks || []) for (const u of track.units) { if (!have.has(u.id)) break; out.add(u.id); }
-    return out;
+    const have = new Set(Array.isArray(state.passedUnits) ? state.passedUnits : []);
+    return new Set((course()?.units || []).map(u => u.id).filter(id => have.has(id)));
   }
   function describe(ref) {
     const tracks = course()?.tracks || [];

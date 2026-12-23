@@ -68,10 +68,11 @@ test('a Plus student gets a numbered certificate for a passed level; the name is
   }
 });
 
-test('only passed levels, counted in order like the site; unknown refs refused; tracks need every level', async () => {
+test('only passed levels, in any order; unknown refs refused; tracks need every level', async () => {
   const env = await setup({passed: ['ancient', 'medieval']});
   const ask = ref => call(env, '/api/certs', 'POST', {ref, name: 'Зере Ахметова'});
-  assert.equal((await ask('medieval')).body.error, 'not_passed', 'turkic is missing before it');
+  assert.equal((await ask('medieval')).status, 200, 'levels are passed in any order');
+  assert.equal((await ask('turkic')).body.error, 'not_passed');
   assert.equal((await ask('ancient')).status, 200);
   assert.equal((await ask('nope')).body.error, 'unknown_ref');
   assert.equal((await ask('track:nope')).body.error, 'unknown_ref');
