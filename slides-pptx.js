@@ -106,10 +106,7 @@
     a.href = url; a.download = fileName; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
-  /* the file name in Latin letters: some browsers and mail systems turn a Cyrillic name into «download» */
-  const LATIN = {а:'a',ә:'a',б:'b',в:'v',г:'g',ғ:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',к:'k',қ:'q',л:'l',м:'m',н:'n',ң:'n',о:'o',ө:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ұ:'u',ү:'u',ф:'f',х:'h',һ:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',і:'i',ь:'',э:'e',ю:'iu',я:'ia'};
-  const fileName = slides => 'SANA-' + ([...String(slides[0]?.title || 'slides').toLowerCase()].map(ch => LATIN[ch] ?? ch).join('')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'slides') + '.pptx';
+  const fileName = slides => 'SANA-' + (window.SANA_XLSX.latin(slides[0]?.title || 'slides', 50) || 'slides') + '.pptx';
 
   /* a button that makes the file: busy while it works, a message if it fails, ready again either way */
   async function download(slides, button, status) {

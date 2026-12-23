@@ -289,6 +289,24 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     await page.close();
   });
 
+  await t.test('the teacher downloads the class report in Excel', async () => {
+    const done = {first: 1000, t: 1000, score: 4, total: 5, wrong: ['ancient-2'], lessons: ['stone-botai']};
+    const students = [{id: '1'.repeat(16), name: 'Әли', joined: 1, homework: {[HW.id]: done}, results: [{t: 1000, score: 12, total: 20, sec: 60, eras: {ancient: [1, 4]}, wrong: ['ancient-1']}]}];
+    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW], students)});
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('[data-class-excel]').click()]);
+    assert.match(file.suggestedFilename(), /^SANA-9-a-\d{4}-\d\d-\d\d\.xlsx$/);
+    const text = fs.readFileSync(await file.path()).toString('utf8');
+    assert.equal(text.slice(0, 2), 'PK');
+    for (const word of ['Қорытынды', 'Тапсырмалар', 'Әли', 'Сынып есебі: 9 А']) assert.ok(text.includes(word), word);
+    assert.doesNotMatch(text, /stone-botai/); // the lesson by its name, not its id
+    assert.match(await page.locator('.cls-excel .cls-msg').innerText(), /Файл жүктелді/);
+    assert.deepEqual(errors, []);
+    await page.close();
+    const none = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW], [])});
+    assert.equal(await none.page.locator('[data-class-excel]').count(), 0, 'nothing to report on an empty class');
+    await none.page.close();
+  });
+
   await t.test('a student outside a class still gets a plan', async () => {
     const {page, errors, calls} = await open('#home', {store: {'tarih-atlas-v1': {completed: ['stone-botai']}}});
     assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);

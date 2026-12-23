@@ -312,6 +312,8 @@
       <div class="cls-tiles"><div><strong>${students.length}</strong><span>${pick('оқушы', 'учеников', 'students')}</span></div><div><strong>${s.tests}</strong><span>${pick('тест тапсырылды', 'тестов пройдено', 'tests taken')}</span></div>
         <div><strong>${s.tests ? s.avg + '%' : '—'}</strong><span>${pick('орташа нәтиже', 'средний результат', 'average score')}</span></div><div><strong>${s.last ? fmtDate(s.last) : '—'}</strong><span>${pick('соңғы белсенділік', 'последняя активность', 'last activity')}</span></div></div>
       <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
+        ${students.length && window.SANA_CLASS_EXCEL ? `<div class="cls-excel"><button type="button" class="btn" data-class-excel>${pick('Excel есебін жүктеу', 'Скачать отчёт в Excel', 'Download the Excel report')}</button>
+          <p class="prv-note">${pick('Файлда оқушылардың аты мен нәтижелері бар: оны ашық жерге салмаңыз.', 'В файле имена и результаты учеников: не выкладывайте его в открытый доступ.', 'The file holds students’ names and results: do not post it publicly.')}</p><p class="cls-msg" role="status"></p></div>` : ''}
         ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
           <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>
       ${s.tests && D ? `<div class="cls-grid"><section class="cls-box"><h2>${pick('Кезеңдер бойынша сынып', 'Класс по периодам', 'The class by period')}</h2>
@@ -370,6 +372,14 @@
     out.innerHTML = classTabs(c.code, part) + (part === 'homework' ? homeworkView([data])
       : part === 'battle' ? window.SANA_BATTLE?.teacherSection(c, students, data.daybattles || [], data.livebattles || []) || '' : studentsView(data));
     if (part === 'homework') bindHomework(out);
+    const excel = out.querySelector('[data-class-excel]');
+    if (excel) excel.onclick = () => {
+      const msg = excel.parentElement.querySelector('.cls-msg');
+      try {
+        window.SANA_CLASS_EXCEL.download(data, id => lessonById(id) ? lessonName(lessonById(id)) : id);
+        msg.textContent = pick('Файл жүктелді.', 'Файл скачан.', 'The file is downloaded.');
+      } catch { msg.textContent = pick('Файл жасалмады. Бетті жаңартып, қайталап көріңіз.', 'Не удалось сделать файл. Обновите страницу и попробуйте ещё раз.', 'Could not make the file. Refresh the page and try again.'); }
+    };
     if (part === 'battle') window.SANA_BATTLE?.bindTeacher(out, c.code);
   }
 
