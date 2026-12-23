@@ -105,14 +105,14 @@
     function preview() {
       return `<section class="cert-preview"><p class="cert-lead">${pick('Деңгейді аяқтағанда — нөмірлі сертификат. Оны басып шығаруға немесе PDF етіп сақтауға болады, ал мұғалім нөмірі бойынша тексереді. Бұл — SANA Плюс мүмкіндігі.',
           'Закончил уровень — получи сертификат с номером. Его можно распечатать или сохранить в PDF, а учитель проверит по номеру. Это возможность SANA Плюс.',
-          'Finish a level and get a numbered certificate. Print it or save it as PDF; a teacher checks it by number. Part of SANA Плюс.')}</p>
+          'Finish a level and get a numbered certificate. Print it or save it as PDF; a teacher checks it by number. Part of SANA Plus.')}</p>
         ${sheet({code: 'SANA-XXXX-XXXX', name: pick('Айгерім Серікқызы', 'Айгерим Сериккызы', 'Aigerim Serikkyzy'), ref: 'ancient', at: Date.now()}, true)}
-        <div class="cert-actions"><a class="btn" href="#plus">${pick('SANA Плюс туралы', 'О SANA Плюс', 'About SANA Плюс')}</a></div></section>`;
+        <div class="cert-actions"><a class="btn" href="#plus">${pick('SANA Плюс туралы', 'О SANA Плюс', 'About SANA Plus')}</a></div></section>`;
     }
     function draw() {
       if (!alive) return;
-      main.innerHTML = `<div class="shell inner cert-page" data-i18n-skip>${crumbs([[pick('SANA Плюс', 'SANA Плюс', 'SANA Плюс'), '#plus'], [title]])}
-        <div class="eyebrow">${ic('award')} SANA Плюс</div><h1 class="page-title">${title}</h1>${body()}${checkForm()}</div>`;
+      main.innerHTML = `<div class="shell inner cert-page" data-i18n-skip>${crumbs([[pick('SANA Плюс', 'SANA Плюс', 'SANA Plus'), '#plus'], [title]])}
+        <div class="eyebrow">${ic('award')} ${pick('SANA Плюс', 'SANA Плюс', 'SANA Plus')}</div><h1 class="page-title">${title}</h1>${body()}${checkForm()}</div>`;
       const input = main.querySelector('.cert-name-form input');
       if (input) { input.value = typed; input.focus({preventScroll: true}); }
     }
@@ -127,7 +127,7 @@
       bad_name: () => pick('Аты-жөніңді әріптермен жаз: 2–60 таңба.', 'Напиши имя буквами: 2–60 символов.', 'Write your name in letters: 2–60 characters.'),
       name_required: () => pick('Аты-жөніңді жаз.', 'Напиши имя.', 'Write your name.'),
       not_passed: () => pick('Прогресс әлі сақталып жатыр. Бір минуттан соң қайталап көр.', 'Прогресс ещё сохраняется. Попробуй через минуту.', 'Your progress is still saving. Try again in a minute.'),
-      plus_required: () => pick('Жаңа сертификат үшін SANA Плюс керек.', 'Для нового сертификата нужен SANA Плюс.', 'A new certificate needs SANA Плюс.'),
+      plus_required: () => pick('Жаңа сертификат үшін SANA Плюс керек.', 'Для нового сертификата нужен SANA Плюс.', 'A new certificate needs SANA Plus.'),
       signed_out: () => pick('Алдымен аккаунтқа кіріңіз.', 'Сначала войдите в аккаунт.', 'Sign in first.')};
     async function issue(ref, name) {
       busy = true; msg = ''; draw();

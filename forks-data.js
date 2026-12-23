@@ -146,7 +146,7 @@ XI ғасырда Махмұд Қашқари түркі жұрттарының 
 Ортақ мүдде анық айтылар еді. Қол жинау уақыт алар еді.|Общий интерес был бы изложен яснее. Сбор подписей занял бы время.|A shared interest could be stated clearly, but gathering endorsements would take time.
 Жазғы өткелге рұқсат сұрау|Просить разрешение на летний проход|Request permission for a summer crossing
 Бір маусымға жол ашылуы мүмкін, ал ұзақ мерзімді шекара дауы сақталар еді.|Проход могли бы открыть на один сезон, оставив вопрос о границе нерешённым.|A crossing might open for one season while the longer boundary dispute remained.
-1822 жылғы жарғы Орта жүзде хандық билікті округтік басқарумен алмастырды. Ауыл, болыс және округ басқару сатыларына айналды.|Устав 1822 года заменил ханскую власть в Среднем жузе окружным управлением. Аул, волость и округ стали ступенями администрации.|The 1822 charter replaced khanly rule in the Middle Zhuz with district administration, organised into settlements, volosts and districts.
+1822 жылғы жарғы Орта жүзде хандық билікті округтік басқарумен алмастырды. Ауыл, болыс және округ басқару сатыларына айналды.|Устав 1822 года заменил ханскую власть в Среднем жузе окружным управлением. Аул, волость и округ стали ступенями администрации.|The 1822 charter replaced khanly rule in the Middle zhuz with district administration, organised into settlements, volosts and districts.
 `);
   scene('karkaraly-petition','1905','era-imperial', `
 Қояндыдағы петиция|Петиция в Коянды|The petition at Koyandy

@@ -69,11 +69,11 @@
       /* the note about the chosen item sits right under its row, so it is in sight on a phone too */
       const info = `<div class="hero-info" aria-live="polite">${infoHtml(have, v.balance)}</div>`;
       main.innerHTML = `<div class="shell inner hero-page" data-i18n-skip>${crumbs([[pick('Дүкен', 'Магазин', 'Shop'), '#shop'], [title]])}
-        <header class="shop-head"><div><div class="eyebrow">${ic('people')} Сана-коин</div><h1 class="page-title">${title}</h1>
+        <header class="shop-head"><div><div class="eyebrow">${ic('people')} ${pick('Сана-коин', 'Сана-коины', 'Sana-coins')}</div><h1 class="page-title">${title}</h1>
           <p>${pick('Өз кейіпкеріңді жаса да, оны ұлттық киіммен киіндір. Киімді монетаға аласың — бұл тек безендіру, білім әрқашан тегін.',
             'Создай своего героя и одень его в национальную одежду. Одежда покупается за монеты — это только оформление, знания всегда бесплатны.',
             'Make your own hero and dress it in national clothes. Clothes cost coins — they are looks only; knowledge is always free.')}</p></div>
-          <div class="shop-wallet"><strong>${v.balance}</strong><span>Сана-коин</span></div></header>
+          <div class="shop-wallet"><strong>${v.balance}</strong><span>${pick('Сана-коин', 'Сана-коинов', 'Sana-coins')}</span></div></header>
         <div class="hero-layout">
           <div class="hero-figure-card">${H.figureSvg(shown)}<b class="hero-name-show">${esc(shown.name)}</b>
             <a class="btn hero-walk" href="#worlds">${ic('compass')} ${pick('3D қалада серуендеу', 'Гулять по 3D-городу', 'Walk a 3D city')}</a></div>

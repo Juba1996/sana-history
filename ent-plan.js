@@ -99,8 +99,8 @@
         <li>${pick('10 сұрақ — алдымен бұрын қате жауап бергендерің', '10 вопросов — сначала те, где ты ошибался', '10 questions — the ones you got wrong first')}</li>
         <li>${pick('5 дата — әлі жатталмағандары', '5 дат — те, что ещё не выучены', '5 dates — the ones not learned yet')}</li></ol></div>
       ${signedIn ? '' : `<p class="ep-signin">${pick('Жоспар аккаунтқа сақталады. Алдымен мәзірдегі «Google арқылы кіру» батырмасымен кіріңіз.', 'План сохраняется в аккаунте. Сначала войдите через Google в меню.', 'The plan is kept in your account. Sign in with Google from the menu first.')}</p>`}
-      <p>${pick('Жоспар — SANA Плюс мүмкіндігі. Сынақ тест, даталар және қателер дәптері бәріне тегін.', 'План — возможность SANA Плюс. Пробный тест, даты и тетрадь ошибок бесплатны для всех.', 'The plan is part of SANA Плюс. The mock test, dates and the mistakes notebook are free for everyone.')}</p>
-      <div class="ep-cta"><a class="btn" href="#plus">${pick('SANA Плюс туралы', 'О SANA Плюс', 'About SANA Плюс')}</a><a class="outline-btn" href="#ent">${pick('Сынақ тест — тегін', 'Пробный тест — бесплатно', 'Mock test — free')}</a></div></section>`;
+      <p>${pick('Жоспар — SANA Плюс мүмкіндігі. Сынақ тест, даталар және қателер дәптері бәріне тегін.', 'План — возможность SANA Плюс. Пробный тест, даты и тетрадь ошибок бесплатны для всех.', 'The plan is part of SANA Plus. The mock test, dates and the mistakes notebook are free for everyone.')}</p>
+      <div class="ep-cta"><a class="btn" href="#plus">${pick('SANA Плюс туралы', 'О SANA Плюс', 'About SANA Plus')}</a><a class="outline-btn" href="#ent">${pick('Сынақ тест — тегін', 'Пробный тест — бесплатно', 'Mock test — free')}</a></div></section>`;
   }
 
   function examFields(plan, today) {
@@ -186,7 +186,7 @@
       if (!alive) return;
       const today = dayKey(Date.now());
       main.innerHTML = `<div class="shell inner ep-page" data-i18n-skip>${crumbs([[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [title]])}
-        <div class="eyebrow">${ic('award')} ${pick('ҰБТ · SANA Плюс', 'ЕНТ · SANA Плюс', 'UNT · SANA Плюс')}</div><h1 class="page-title">${pick('ҰБТ-ға жеке жоспар', 'Личный план к ЕНТ', 'Personal UNT plan')}</h1>${body(today)}</div>`;
+        <div class="eyebrow">${ic('award')} ${pick('ҰБТ · SANA Плюс', 'ЕНТ · SANA Плюс', 'UNT · SANA Plus')}</div><h1 class="page-title">${pick('ҰБТ-ға жеке жоспар', 'Личный план к ЕНТ', 'Personal UNT plan')}</h1>${body(today)}</div>`;
     }
 
     function setMsg(form, text) { const m = form.querySelector('.ep-msg'); if (m) m.textContent = text; }

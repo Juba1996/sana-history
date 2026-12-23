@@ -56,7 +56,7 @@
 
   function render(_, ctx) {
     const {ic, crumbs} = ctx, main = document.getElementById('main');
-    const title = 'SANA Плюс';
+    const title = pick('SANA Плюс', 'SANA Плюс', 'SANA Plus');
     let alive = true, data = null;
     const draw = () => {
       if (!alive) return;

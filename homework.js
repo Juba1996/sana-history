@@ -144,7 +144,7 @@
     if (!right && item.kind === 'ent') { const all = read(ENT_KEY, {}); all[item.ref] = (Number(all[item.ref]) || 0) + 1; write(ENT_KEY, all); }
   }
 
-  const doneLine = hw => `${pick('Бүгін орындалды', 'Сегодня выполнено', 'Done for today')} · +${hw.added ?? 15} Сана-коин`;
+  const doneLine = hw => `${pick('Бүгін орындалды', 'Сегодня выполнено', 'Done for today')} · +${hw.added ?? 15} ${pick('Сана-коин', 'Сана-коинов', 'Sana-coins')}`;
   const lockedLine = () => pick('Келесі сабақ тіркелгеннен кейін ашылады', 'Следующий урок откроется после регистрации', 'The next lesson opens after you register');
   const lessonTitle = id => { const l = lessons().get(id); return l ? (window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(l) : l).title : ''; };
 
@@ -292,7 +292,7 @@
       const res = quiz.querySelector('.hw-result');
       const rightText = q.options.find(o => o.i === q.correct)?.text || '';
       res.hidden = false;
-      res.innerHTML = `<p class="${right ? 'hw-yes' : 'hw-no'}">${right ? `✓ ${pick('Дұрыс!', 'Верно!', 'Right!')}${mine ? ' +3 Сана-коин' : ''}`
+      res.innerHTML = `<p class="${right ? 'hw-yes' : 'hw-no'}">${right ? `✓ ${pick('Дұрыс!', 'Верно!', 'Right!')}${mine ? pick(' +3 Сана-коин', ' +3 Сана-коина', ' +3 Sana-coins') : ''}`
         : `✗ ${pick('Дұрыс жауап', 'Верный ответ', 'The correct answer')}: <b>${esc(rightText)}</b>`}</p>
         ${q.explanation ? `<p>${esc(q.explanation)}</p>` : ''}${!right && q.link ? `<a class="text-link" href="${q.link}">${pick('Сабақты қайталау', 'Повторить урок', 'Revisit the lesson')}</a>` : ''}
         <button type="button" class="btn" id="hw-next">${k + 1 < task.items.length ? pick('Келесі', 'Дальше', 'Next') : pick('Аяқтау', 'Завершить', 'Finish')}</button>`;

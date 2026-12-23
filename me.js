@@ -32,7 +32,7 @@
       [teacher ? pick('Ойын бөлігі', 'Игровая часть', 'The game side') : pick('Марапаттарым', 'Мои награды', 'My rewards'), own],
       [pick('Сайт', 'Сайт', 'The site'), [
         ...(admin ? [['#admin', 'lock', pick('Пайдаланушылар', 'Пользователи', 'Users'), pick('Тек әкімшіге', 'Только для админа', 'For the administrator only')]] : []),
-        ['#plus', 'spark', 'SANA Плюс', pick('Жазылым не береді', 'Что даёт подписка', 'What the subscription gives')],
+        ['#plus', 'spark', pick('SANA Плюс', 'SANA Плюс', 'SANA Plus'), pick('Жазылым не береді', 'Что даёт подписка', 'What the subscription gives')],
         ['#privacy', 'lock', pick('Менің деректерім', 'Мои данные', 'My data'), pick('Жүктеп алу немесе өшіру', 'Скачать или удалить', 'Download or delete them')],
         ['#about', 'scroll', pick('Жоба туралы', 'О проекте', 'About the project'), pick('Дереккөздер мен команда', 'Источники и команда', 'Sources and the team')],
         ['#tour', 'compass', pick('Жобамен танысу', 'Знакомство с проектом', 'See the project'), pick('2 минут', '2 минуты', '2 minutes')]]]];

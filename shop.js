@@ -72,7 +72,7 @@
     const main = document.getElementById('main');
     const title = pick('Дүкен', 'Магазин', 'Shop');
     main.innerHTML = `<div class="shell inner shop-page"><div data-i18n-skip>${crumbs([[title]])}</div>
-      <header class="shop-head" data-i18n-skip><div><div class="eyebrow">${ic('diamond')} Сана-коин</div><h1 class="page-title">${title}</h1>
+      <header class="shop-head" data-i18n-skip><div><div class="eyebrow">${ic('diamond')} ${pick('Сана-коин', 'Сана-коины', 'Sana-coins')}</div><h1 class="page-title">${title}</h1>
         <p>${pick('Монеталар сабақ, сынақ пен ойын үшін беріледі. Оларға тек безендіру алуға болады — білім әрқашан тегін.',
           'Монеты даются за уроки, тесты и игры. На них покупается только оформление — знания всегда бесплатны.',
           'Coins come from lessons, tests and games. They buy looks only — knowledge is always free.')}</p></div>
@@ -91,7 +91,7 @@
     function draw() {
       const v = window.SANA_COINS?.view() || {balance: 0, today: {earned: 0, cap: 100}, owned: []};
       const have = new Set(v.owned), look = state.look || {};
-      main.querySelector('#shop-wallet').innerHTML = `<strong id="shop-balance">${v.balance}</strong><span>Сана-коин</span>
+      main.querySelector('#shop-wallet').innerHTML = `<strong id="shop-balance">${v.balance}</strong><span>${pick('Сана-коин', 'Сана-коинов', 'Sana-coins')}</span>
         <small>${pick('Бүгін', 'Сегодня', 'Today')}: ${v.today?.earned || 0} / ${v.today?.cap || 100}</small>`;
       main.querySelector('#shop-shelves').innerHTML = SHELVES.map(([kind, name, lead]) => `<section class="shop-shelf" data-kind="${kind}">
         <h2>${esc(pick(...name))}</h2><p>${esc(pick(...lead))}${kind === 'wear' ? ` <a class="text-link" href="#hero">${pick('Кейіпкерім', 'Мой герой', 'My hero')} →</a>` : ''}</p><div class="shop-grid">${catalog().filter(i => i.kind === kind).map(item => {
@@ -102,7 +102,7 @@
           const action = mine
             ? `<span class="shop-owned">${ic('check')} ${pick('Сенде бар', 'Уже есть', 'Owned')}</span>${dress}${wearable ? `<button type="button" class="outline-btn shop-choose" data-wear-choose="${item.id}" aria-pressed="${chosen}">${chosen ? pick('Таңдалды', 'Выбрано', 'Chosen') : pick('Таңдау', 'Выбрать', 'Choose')}</button>` : ''}`
             : `<button type="button" class="btn shop-buy" data-buy="${item.id}" ${v.balance < item.price || busy.has(item.id) ? 'disabled' : ''}>${pick('Сатып алу', 'Купить', 'Buy')} · ${item.price}</button>`;
-          return cardHtml(item, ctx).replace('</div></article>', `</div><div class="shop-foot"><span class="shop-price">${item.price} Сана-коин</span>${action}</div></article>`);
+          return cardHtml(item, ctx).replace('</div></article>', `</div><div class="shop-foot"><span class="shop-price">${item.price} ${pick('Сана-коин', 'Сана-коинов', 'Sana-coins')}</span>${action}</div></article>`);
         }).join('')}</div></section>`).join('');
       main.querySelectorAll('[data-buy]').forEach(b => b.onclick = async () => {
         const item = b.dataset.buy;

@@ -54,7 +54,7 @@
       ['Which experience is chiefly recalled by the expression Aqt​aban shubyryndy?', 'Building the first towns', 'Mass displacement during an invasion', 'All three zhuzes moving to a capital on one day', 'Collective memory links the displacement with the loss of homes, herds and livelihoods.']],
     'imperial-charters': [
       ['Что изменил устав 1822 года в Среднем жузе?', 'Ввёл окружную систему управления', 'Выпустил независимую валюту', 'Создал правительство Алашорды', 'Устав заменил ханскую власть имперской системой аулов, волостей и округов.'],
-      ['What did the 1822 charter introduce in the Middle Zhuz?', 'District administration', 'An independent national currency', 'The Alashorda government', 'The charter replaced khanate rule with an imperial administration of villages, volosts and districts.']],
+      ['What did the 1822 charter introduce in the Middle zhuz?', 'District administration', 'An independent national currency', 'The Alashorda government', 'The charter replaced khanate rule with an imperial administration of villages, volosts and districts.']],
     'kenesary-movement': [
       ['Какова была одна из политических целей Кенесары?', 'Разделить все округа на новые волости', 'Закрыть все пути кочевий', 'Восстановить ханскую власть и сохранить самостоятельность', 'Движение сочетало сопротивление окружной системе с требованием восстановить ханскую власть.'],
       ['What was one of Kenesary’s political goals?', 'Dividing all districts into new volosts', 'Closing every migration route', 'Restoring khanate authority and preserving political autonomy', 'The movement opposed colonial district rule and sought to restore the khan’s authority.']],

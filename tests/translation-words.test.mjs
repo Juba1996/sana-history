@@ -44,7 +44,7 @@ for (const name of ['CORPUS', 'UI', 'NAME', 'MUSIC', 'EDITORIAL', 'EXTRA', 'MAP'
   for (const row of window[name === 'CORPUS' ? 'SANA_CORPUS' : `SANA_${name}_TRANSLATIONS`] || []) shown.set(row[0], row);
 
 test('no known blunder of the machine is shown', () => {
-  const bad = /undefined|голодомор|политическая броня|political armou?r|голубым сыром|blue cheese|cheeseboard|сырные доски|домовое товарищество|алджир|\baljir\b|\balgeria\b|гадалка по очереди|мартовский суп|march soup|rush games|оринбор|orinbor|чистая эрозия/i;
+  const bad = /undefined|голодомор|политическая броня|political armou?r|голубым сыром|blue cheese|cheeseboard|сырные доски|домовое товарищество|алджир|\baljir\b|\balgeria\b|гадалка по очереди|мартовский суп|march soup|rush games|оринбор|orinbor|чистая эрозия|общественное благо|public good|просьба к кордовскому|boiler room|казахских танц|посвящ[её]нной танцу|dedicated to \w+ dance|risk khan|громоздк|bulky road|семи статут|семь устав|seven statutes|ленинградская революц|leningrad revol|сагу об отрар|узкая дорога, скользк|narrow road, slippery|тропа бровей|eyebrow path|портретная сторона видео|portrait side of the video|турецк[а-яё]* каган|turkish khagan|деш кыпшак|desh kypshak|дорога абая|abay road/i;
   assert.ok(shown.size > 4000);
   assert.deepEqual([...shown.values()].filter(r => bad.test(r[1]) || bad.test(r[2])).map(r => r.slice(1)), []);
 });
@@ -59,4 +59,14 @@ test('the lessons speak to the pupil as «ты»', () => {
   assert.ok(seen.length > 1000);
   const formal = /(^|[^а-яё])(вы|вам|вас|вами|ваш[а-яё]*)(?![а-яё])/i;
   assert.deepEqual(seen.filter(r => formal.test(r[1])).map(r => r[1]), []);
+});
+
+test('the whole site speaks to the pupil as «ты»', () => {
+  const formal = /(^|[^а-яё])(вам|вас|вами|ваш[а-яё]*|нажмите|выберите|найдите|попробуйте|посмотрите|представьте|отметьте|введите|прочитайте|прочтите)(?![а-яё])/i;
+  assert.deepEqual([...shown.values()].filter(r => formal.test(r[1])).map(r => r[1]), []);
+});
+
+test('names keep one spelling across the site', () => {
+  const wrong = /джанибек|\bjanibek|\bkerei\b|алджир|\baljir|кюлтегин|культегин|kultegin|\bmahambet|bukeikhan|букейхан(?!ов)|kaganate|turgesh|mangistau|джонгар|dzongh?ar|zheti zhargy/i;
+  assert.deepEqual([...shown.values()].filter(r => wrong.test(r[1]) || wrong.test(r[2])).map(r => r.slice(1)), []);
 });
