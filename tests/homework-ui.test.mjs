@@ -214,7 +214,7 @@ test('the plan for the day in the browser', {skip: !chromium && 'playwright is n
   });
 
   await t.test('a wrong lesson answer is remembered', async () => {
-    const {page, errors} = await open('#lesson/saka-issyk');
+    const {page, errors} = await open('#lesson/saka-issyk', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe']}});
     await page.locator('#quiz input[value="0"]').check();
     await page.locator('#quiz #submit-answer').click();
     await page.waitForTimeout(300);

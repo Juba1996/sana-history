@@ -6,6 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {trackUnits} from '../server/course-ids.mjs';
+
+/* every level passed before: all lessons are open (route.js), these tests are not about the order */
+const PASSED = JSON.stringify({completed: [], passedUnits: Object.values(trackUnits).flat()});
 
 let chromium = null;
 try { ({chromium} = createRequire(import.meta.url)('playwright')); } catch {}
@@ -42,13 +46,14 @@ test('lesson formats in the browser', {skip: !chromium && 'playwright is not ins
     await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
     await page.route('**/api/coins**', r => { if (r.request().method() === 'POST') earned.push(r.request().postDataJSON()); return r.fulfill({status: 500, json: {error: 'unavailable'}}); });
     if (route) await route(page);
-    await page.addInitScript(({lang, mode}) => {
+    await page.addInitScript(({lang, mode, PASSED}) => {
       if (sessionStorage.getItem('t')) return;
       sessionStorage.setItem('t', '1');
       localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
       localStorage.setItem('sana-language', lang);
       localStorage.setItem('sana-deep-mode', mode);
-    }, {lang, mode});
+      localStorage.setItem('tarih-atlas-v1', PASSED);
+    }, {lang, mode, PASSED});
     await page.goto(base + hash);
     await page.waitForTimeout(900);
     return {page, errors, earned};

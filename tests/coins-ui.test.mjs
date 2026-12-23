@@ -42,6 +42,7 @@ test('sana-coins in the browser', {skip: !chromium && 'playwright is not install
       localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
       localStorage.setItem('sana-language', 'kk');
       if (w) localStorage.setItem('sana-coins-v1', JSON.stringify(w));
+      localStorage.setItem('tarih-atlas-v1', JSON.stringify({completed: ['stone-botai', 'bronze-steppe']})); // saka-issyk is the next lesson
     }, wallet);
     await page.goto(base + hash);
     await page.waitForTimeout(1200);

@@ -122,7 +122,7 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
   });
 
   await t.test('switching the language on an open lesson brings its dictionary and translates the text', async () => {
-    const {page, errors, asked} = await open('#lesson/yurt');
+    const {page, errors, asked} = await open('#lesson/stone-botai');
     await page.waitForSelector('#reading-text');
     await page.evaluate(() => window.SANA_I18N.setLang('ru'));
     await page.waitForFunction(() => { const text = document.querySelector('#reading-text')?.innerText || ''; return text.length > 200 && !/[әғқңөұүһі]/i.test(text); });

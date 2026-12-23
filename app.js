@@ -50,7 +50,7 @@
     let old = {};
     try{old=JSON.parse(localStorage.getItem(storeKey))||{};}catch{}
     const passed = new Set(Array.isArray(old.passedUnits) ? old.passedUnits : []);
-    const passedUnits = course.units.map(unit=>unit.id).filter(id=>passed.has(id)); // in any order: every lesson is open (route.js)
+    const passedUnits = course.units.map(unit=>unit.id).filter(id=>passed.has(id)); // what was passed before the order was kept stays (route.js)
     const exerciseSteps = Object.fromEntries(Object.entries(old.exerciseSteps || {}).filter(([,n]) => Number.isInteger(n) && n>0 && n<5));
     const atlasLearned=[...new Set((Array.isArray(old.atlasLearned)?old.atlasLearned:[]).filter(id=>window.TARIH_ATLAS.byId.has(id)))];
     return {...old,atlasLearned,skillHistory:window.TARIH_TUTOR.sanitize(old.skillHistory),passedUnits,exerciseSteps,completed:[...new Set((Array.isArray(old.completed)?old.completed:[]).filter(id=>all.some(l=>l.id===id)))],mats:Object.fromEntries(Object.keys(materials).map(id=>[id,Math.max(0,Math.floor(Number(old.mats?.[id])||0))])),crafted:old.crafted||{},puzzlePlaced:Array.isArray(old.puzzlePlaced)?old.puzzlePlaced:[],start:course.startOf(old)};
@@ -391,6 +391,12 @@
     else if(view==='maps'){header();dispose=window.TARIH_MAP_LIBRARY.render(context(),id);title='Тарихи карталар';}
     else if(view==='about'){header();window.TARIH_PRACTICE.about(context());title='Жоба және дереккөздер';}
     else if(view==='section'&&c){header();library(c,stage);title=c.name;}
+    else if(view==='lesson'&&c&&!course.lessonOpen(id,state)){
+      const l=c.lessons.find(l=>l.id===id),again=()=>{if(course.lessonOpen(id,state))render();};
+      header();course.closedPage(l,context());title=l.title;
+      for(const name of ['sana:classhomework','sana:entplan'])window.addEventListener(name,again); // the teacher's homework or today's ЕНТ lesson opens it
+      dispose=()=>{for(const name of ['sana:classhomework','sana:entplan'])window.removeEventListener(name,again);};
+    }
     else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header();dispose=lesson(c,l,stage)||(()=>{});title=l.title;}
     else if(view==='collection'){header();el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header();const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}

@@ -177,10 +177,10 @@ test('teacher slides in the browser', {skip: !chromium && 'playwright is not ins
   });
 
   await t.test('a lesson page has the button only for a signed-in user', async () => {
-    const {page} = await open('#lesson/saka-issyk');
-    assert.equal(await page.locator('a[href^="#slides/saka-issyk/"]').count(), 1);
-    const {page: guest} = await open('#lesson/saka-issyk', {auth: GUEST});
-    assert.equal(await guest.locator('a[href^="#slides/saka-issyk/"]').count(), 0);
+    const {page} = await open('#lesson/stone-botai');
+    assert.equal(await page.locator('a[href^="#slides/stone-botai/"]').count(), 1);
+    const {page: guest} = await open('#lesson/stone-botai', {auth: GUEST});
+    assert.equal(await guest.locator('a[href^="#slides/stone-botai/"]').count(), 0);
     await page.close(); await guest.close();
   });
 });

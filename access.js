@@ -43,8 +43,11 @@
   const LOCK = '<svg class="i" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>';
   function decorate(root = document) {
     const open = full();
+    let isOpen = null;
     root.querySelectorAll('a[href]').forEach(a => {
       const href = a.getAttribute('href'), locked = !open && !allowedHref(href);
+      const lesson = /^#lesson\/([\w-]+)/.exec(href)?.[1];
+      if (lesson) { if (locked) closedMark(a, false); else closedMark(a, !(isOpen ||= window.TARIH_COURSE.openNow())(lesson)); }
       if (locked === a.classList.contains('acc-locked')) return;
       a.classList.toggle('acc-locked', locked);
       if (locked) {
@@ -56,6 +59,13 @@
         a.querySelectorAll(':scope > .acc-lock').forEach(n => n.remove());
       }
     });
+  }
+  /* a lesson that is not open yet by the order (route.js): the same mark, but the link leads to its page, which says what comes first */
+  function closedMark(a, closed) {
+    if (closed === a.classList.contains('acc-closed')) return;
+    a.classList.toggle('acc-closed', closed);
+    if (closed) a.insertAdjacentHTML('beforeend', `<span class="acc-lock" data-i18n-skip title="${pick('Әзірге жабық', 'Пока закрыт', 'Still closed')}">${LOCK}</span>`);
+    else a.querySelectorAll(':scope > .acc-lock').forEach(n => n.remove());
   }
   let queued = false;
   const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; decorate(); }); };
@@ -102,6 +112,7 @@
   addEventListener('sana:authchange', refresh);
   addEventListener('sana:languagechange', () => setTimeout(bar, 0));
   addEventListener('hashchange', () => setTimeout(refresh, 0));
+  for (const name of ['sana:classhomework', 'sana:entplan']) addEventListener(name, later);
 
   window.SANA_ACCESS = {full, allowed, allowedHref, decorate, lockPage, refresh, DEMO_LESSONS};
   /* the sign-in check can finish before this deferred file runs: catch up once the page is ready */

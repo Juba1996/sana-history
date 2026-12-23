@@ -17,7 +17,7 @@
   };
   const NOTE = () => pick('SANA History платформасының сертификаты. Мемлекеттік құжат емес.', 'Сертификат платформы SANA History. Не является государственным документом.', 'A SANA History platform certificate. Not a state document.');
 
-  /* passed levels, in any order (route.js) */
+  /* the passed levels of the course */
   function passedLocal() {
     let state = {};
     try { state = JSON.parse(localStorage.getItem('tarih-atlas-v1')) || {}; } catch {}

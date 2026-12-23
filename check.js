@@ -21,7 +21,7 @@
 
   function render(track, unit, ctx) {
     const {state, save, ic, crumbs} = ctx, main = document.getElementById('main'), J = window.TARIH_JOURNEY;
-    if (!unit.lessons.every(l => state.completed.includes(l.id))) { J.pathPage(track, unit, ctx); return unit.name; }
+    if (window.TARIH_COURSE.unitState(track, unit, state) === 'locked' || !unit.lessons.every(l => state.completed.includes(l.id))) { J.pathPage(track, unit, ctx); return unit.name; }
     const total = C().pick(unit.lessons, unit.id).length, need = C().need(total), at = track.units.indexOf(unit),
       next = [...track.units.slice(at + 1), ...track.units.slice(0, at)].find(u => !state.passedUnits.includes(u.id)); // the next one still to pass
     main.innerHTML = `<div class="shell inner exam-page">${crumbs([['Оқу жолы', J.pathUrl(track, unit)], ['Деңгей сынағы']])}

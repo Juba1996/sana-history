@@ -45,7 +45,7 @@
   function chapterCard({next, unit, examReady, review, checkpoint, done, lessonsUrl}) {
     const I = window.SANA_I18N, name = esc(I?.ui ? I.ui(unit.name) : unit.name), all = unit.lessons.length, at = unit.lessons.indexOf(next) + 1;
     return `<h2>${name}</h2>${path(unit, examReady || review ? null : next, done)}
-      <p class="hm-chapter">${review ? pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done') : examReady ? pick('Деңгейдің барлық сабағы өтілді. Енді сынақтан өт.', 'Все уроки уровня пройдены. Теперь пройди проверку.', 'All lessons of the level are done. Now take the check.')
+      <p class="hm-chapter">${review ? pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done') : examReady ? pick('Деңгейдің барлық сабағы өтілді. Сынақ келесі деңгейді ашады.', 'Все уроки уровня пройдены. Проверка откроет следующий.', 'All lessons of the level are done. The check opens the next one.')
         : pick(`${at}-сабақ, барлығы ${all}`, `Урок ${at} из ${all}`, `Lesson ${at} of ${all}`)}</p>
       ${examReady ? btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check')) : btn(lessonsUrl, pick('Барлық сабақ', 'Все уроки', 'All lessons'))}`;
   }

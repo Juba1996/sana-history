@@ -6,6 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
+import {trackUnits} from '../server/course-ids.mjs';
+
+/* every level passed before: all lessons are open (route.js), these tests are not about the order */
+const PASSED = JSON.stringify({completed: [], passedUnits: Object.values(trackUnits).flat()});
 
 let chromium = null;
 try { ({chromium} = createRequire(import.meta.url)('playwright')); } catch {}
@@ -51,13 +55,14 @@ test('deep mode on the lesson page', {skip: !chromium && 'playwright is not inst
       if (deep.delay?.[id]) await new Promise(res => setTimeout(res, deep.delay[id]));
       return FIX[id] ? r.fulfill({json: FIX[id]}) : r.fulfill({status: 404, body: ''});
     });
-    await page.addInitScript(([l, m]) => {
+    await page.addInitScript(([l, m, passed]) => {
       if (sessionStorage.getItem('t')) return;
       sessionStorage.setItem('t', '1');
       localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}');
       localStorage.setItem('sana-language', l);
       if (m) localStorage.setItem('sana-deep-mode', m);
-    }, [lang, mode || '']);
+      localStorage.setItem('tarih-atlas-v1', passed);
+    }, [lang, mode || '', PASSED]);
     await page.goto(base + hash);
     await page.waitForTimeout(1200);
     return {page, errors};

@@ -35,7 +35,7 @@ let chromium = null;
 try { ({chromium} = createRequire(import.meta.url)('playwright')); } catch {}
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2'};
 const VIEWS = {phone: {width: 390, height: 844}, tablet: {width: 820, height: 1100}, desk: {width: 1280, height: 900}};
-const PAGES = ['home', 'path/history', 'lesson/saka-issyk', 'lesson/saka-issyk/book', 'lesson/saka-issyk/game', 'people', 'person/abylai', 'collection', 'shop', 'ent', 'ent/dates', 'homework', 'practice', 'privacy', 'pricing', 'timeline', 'class'];
+const PAGES = ['home', 'path/history', 'lesson/saka-issyk', 'lesson/khanate', 'path/culture', 'lesson/saka-issyk/book', 'lesson/saka-issyk/game', 'people', 'person/abylai', 'collection', 'shop', 'ent', 'ent/dates', 'homework', 'practice', 'privacy', 'pricing', 'timeline', 'class'];
 
 test('every page: readable, not wider than the screen, one header and one sky', {skip: !chromium && 'playwright is not installed'}, async t => {
   const audit = fs.readFileSync(path.join(root, 'tests/lib/page-audit.js'), 'utf8');
@@ -57,7 +57,8 @@ test('every page: readable, not wider than the screen, one header and one sky', 
       const user = {name: 'Зере Сапар', email: 's@example.com', picture: '', profile: true, role: hash === 'class' ? 'teacher' : 'student', teacher: hash === 'class', admin: false};
       page.on('pageerror', e => found.push(`${view} ${hash}: ${e.message}`));
       await page.route('**/api/**', r => r.fulfill(r.request().url().endsWith('/api/auth/me') ? {json: {enabled: true, clientId: 'x', user}} : {status: 404, json: {}}));
-      await page.addInitScript(() => { localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}'); localStorage.setItem('sana-language', 'ru'); });
+      await page.addInitScript(() => { localStorage.setItem('sana-onboard', '{"lang":1,"tour":1}'); localStorage.setItem('sana-language', 'ru');
+        localStorage.setItem('tarih-atlas-v1', '{"completed":["stone-botai","bronze-steppe"]}'); /* saka-issyk is open, khanate shows the page of a closed lesson */ });
       await page.goto(`${base}#${hash}`);
       await page.waitForFunction(() => window.SANA_LATER?.ready && window.SANA_AUTH?.known);
       await page.waitForTimeout(500);

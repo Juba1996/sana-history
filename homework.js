@@ -29,8 +29,11 @@
   /* Today's plan: the saved one, or a new one on a new day and when the personal ЕНТ plan gives something else to do.
      null while the ЕНТ plan is not known yet: it says so with «sana:entplan». */
   function today(state) {
-    const plan = window.SANA_ENT_PLAN ? window.SANA_ENT_PLAN.day() : null, old = saved();
+    const plan = window.SANA_ENT_PLAN ? window.SANA_ENT_PLAN.day() : null;
+    let old = saved();
     if (plan === undefined) return old;
+    /* a lesson of today that is not open (route.js) gives way to the next one */
+    if (old?.lesson && !old.src && !course().lessonOpen(old.lesson, state)) { replan(state); old = saved(); }
     let hw = old && (old.src || '') === core().sourceOf(plan) ? old : null;
     if (!hw) {
       const next = nextOf(state);
@@ -51,7 +54,7 @@
     if (teacher !== hw.teacher) { if (teacher) hw.teacher = teacher; else delete hw.teacher; write(KEY, hw); }
     return hw;
   }
-  /* the student chose another level for the plan (route.js): a lesson or check of today that is not done gives way to the new one */
+  /* the student chose another track for the plan (route.js): a lesson or check of today that is not done gives way to the new one */
   function replan(state) {
     const hw = saved();
     if (!hw || hw.src || hw.paid || (hw.lesson && state.completed.includes(hw.lesson)) || (hw.check && state.passedUnits.includes(hw.check))) return;
@@ -382,7 +385,7 @@
         : hw.again ? `<p>${pick('Бұл сабақты бұрын өткенсің. Қайта оқып шық, сосын белгіле.', 'Этот урок ты уже проходил(а). Прочитай ещё раз и отметь.', 'You have done this lesson before. Read it again, then tick it.')}</p><button type="button" class="outline-btn" data-hw="read">${pick('Оқыдым', 'Прочитал(а)', 'I read it')}</button>`
         : `<p>${pick('Сабақты оқып, екі тапсырманы орында.', 'Прочитай урок и выполни два задания.', 'Read the lesson and do its two tasks.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
       if (s.id === 'check') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(x.note)}</a>${s.done ? finished(pick('Деңгей өтілді', 'Уровень пройден', 'Level passed'))
-        : `<p>${pick('Деңгейдің барлық сабағы өтілді. Сұрақтардың 70 пайызына дұрыс жауап берсең, деңгей тапсырылды деп белгіленеді.', 'Все уроки уровня пройдены. Ответь верно на 70% вопросов, и уровень будет сдан.', 'All lessons of the level are done. Get 70% right to pass it.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
+        : `<p>${pick('Деңгейдің барлық сабағы өтілді. Сұрақтардың 70 пайызына дұрыс жауап берсең, келесі деңгей ашылады.', 'Все уроки уровня пройдены. Ответь верно на 70% вопросов, и откроется следующий уровень.', 'All lessons of the level are done. Get 70% right to open the next one.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
       if (s.id === 'mock') return s.done ? finished(pick('Тест тапсырылды', 'Тест пройден', 'Test taken')) : `<p>${pick('20 сұрақ, шамамен 25 минут. Нәтижесіне қарай ҰБТ жоспары құрылады.', '20 вопросов, около 25 минут. По результату строится план к ЕНТ.', '20 questions, about 25 minutes. The UNT plan is built from the result.')}</p>
         <button type="button" class="btn" data-hw="mock">${pick('Тестті бастау', 'Начать тест', 'Start the test')}</button>`;
       if (s.done) return answers(`${s.right}/${s.total}`);

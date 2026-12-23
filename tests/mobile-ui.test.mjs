@@ -70,7 +70,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     const {page} = await open('#games');
     const current = () => page.locator('#tabbar [aria-current="page"]').evaluateAll(n => n.map(x => x.dataset.tab));
     assert.deepEqual(await current(), ['games']);
-    await page.goto(base + '#lesson/saka-issyk'); await page.waitForTimeout(500);
+    await page.goto(base + '#lesson/stone-botai'); await page.waitForTimeout(500);
     assert.deepEqual(await current(), ['learn']);
     await page.goto(base + '#homework'); await page.waitForTimeout(500);
     assert.deepEqual(await current(), ['learn']);
@@ -161,7 +161,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     const bar = () => page.locator('#tabbar').evaluate(n => n.getBoundingClientRect().top);
     await page.locator('#hw-check').scrollIntoViewIfNeeded();
     assert.ok(await page.locator('#hw-check').evaluate(n => n.getBoundingClientRect().bottom) <= await bar());
-    for (const hash of ['#homework', '#lesson/saka-issyk', '#home']) {
+    for (const hash of ['#homework', '#lesson/stone-botai', '#home']) {
       await page.evaluate(h => { location.hash = h; }, hash);
       await page.waitForTimeout(450);
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -201,7 +201,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
   });
 
   await t.test('scrolling something into view keeps it above the bar', async () => {
-    const {page} = await open('#lesson/saka-issyk');
+    const {page} = await open('#lesson/stone-botai');
     const [bottom, bar] = await page.evaluate(() => {
       const n = [...document.querySelectorAll('#main .btn, #main .answer')].pop();
       window.scrollTo(0, 0); n.scrollIntoView({block: 'nearest', behavior: 'instant'});

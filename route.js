@@ -1,87 +1,116 @@
 'use strict';
-/* Open lessons and the route of the plan (docs/superpowers/specs/2026-12-23-open-lessons-design.md).
-   curriculum.js and journey.js are original files: this one changes what a level's state means and finishes the page they draw.
-   Every lesson is open; the check gives a level the mark «passed». The plan goes by the course from state.start
-   ({track, unit}, the history track by default) and moves only with passed levels, or when the student says so on a level's page. */
+/* The order of lessons and the track of the plan (docs/superpowers/specs/2026-12-23-lesson-order-design.md).
+   curriculum.js and journey.js are original files: this one adds the rule «only the next lesson is open» and finishes the page
+   they draw. The rule is asked by app.js (the lesson's address), access.js (locks on links) and the learning path. */
 (() => {
-  const C = window.TARIH_COURSE, J = window.TARIH_JOURNEY;
+  const C = window.TARIH_COURSE, J = window.TARIH_JOURNEY, KEY = 'tarih-atlas-v1';
   const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const ui = s => esc(window.SANA_I18N?.ui ? window.SANA_I18N.ui(s) : s);
-  const passed = (unit, state) => (state.passedUnits || []).includes(unit.id);
+  const list = v => Array.isArray(v) ? v : [];
+  const passed = (unit, state) => list(state.passedUnits).includes(unit.id);
+  const teacher = state => window.SANA_HOME?.view({completed: list(state.completed)}).kind === 'teacher';
 
-  /* a saved choice that is still in the course; before there was one, the last track opened, if most lessons were read there */
+  /* ---------- the track of the plan ---------- */
+  /* the student's choice; before there was one, the last track opened, if most lessons were read there */
   function startOf(state) {
-    const track = C.tracks.find(t => t.id === state.start?.track), unit = track?.units.find(u => u.id === state.start.unit);
-    if (track) return unit ? {track: track.id, unit: unit.id} : {track: track.id};
-    const read = t => t.units.flatMap(u => u.lessons).filter(l => (state.completed || []).includes(l.id)).length;
+    const own = C.tracks.find(t => t.id === state.start?.track);
+    if (own) return {track: own.id};
+    const read = t => t.units.flatMap(u => u.lessons).filter(l => list(state.completed).includes(l.id)).length;
     const last = C.tracks.find(t => t.id === state.lastTrack);
     return {track: last && C.tracks.every(t => t === last || read(t) < read(last)) ? last.id : C.tracks[0].id};
   }
-  /* the track of the plan; a finished one gives way to the other */
+  /* a finished track gives way to the other */
   function mainTrack(state) {
-    const own = C.tracks.find(t => t.id === startOf(state).track), open = t => t.units.some(u => !passed(u, state));
-    return open(own) ? own : C.tracks.find(open) || own;
+    const own = C.tracks.find(t => t.id === startOf(state).track), left = t => t.units.some(u => !passed(u, state));
+    return left(own) ? own : C.tracks.find(left) || own;
   }
-  /* the first level not passed yet, from the start; the levels before the start come after the last one */
-  function currentIndex(track, state) {
-    const start = startOf(state), from = track.id === start.track ? Math.max(0, track.units.findIndex(u => u.id === start.unit)) : 0;
-    const left = track.units.map((u, i) => i).filter(i => !passed(track.units[i], state));
-    return left.find(i => i >= from) ?? left[0] ?? track.units.length - 1;
-  }
-  const unitState = (track, unit, state) => passed(unit, state) ? 'passed' : track.units[currentIndex(track, state)] === unit ? 'current' : 'open';
-  function nextIn(track, state) {
-    const unit = track.units[currentIndex(track, state)];
-    return unit.lessons.find(l => !state.completed.includes(l.id)) || unit.lessons[0];
-  }
-  const planUnit = state => { const track = mainTrack(state); return track.units[currentIndex(track, state)]; };
-  Object.assign(C, {startOf, mainTrack, currentIndex, unitState, nextIn, planUnit});
+  const planUnit = state => { const track = mainTrack(state); return track.units[C.currentIndex(track, state)]; };
 
-  /* not for a teacher, not for a level closed to a guest, not while the personal ЕНТ plan leads the day */
-  const canStart = (unit, state) => window.SANA_HOME?.view(state).kind !== 'teacher' && !window.SANA_ENT_PLAN?.day()
-    && (!window.SANA_ACCESS || window.SANA_ACCESS.allowed('lesson', unit.lessons[0].id));
+  /* ---------- the order ---------- */
+  const unitState = (track, unit, state) => passed(unit, state) ? 'passed'
+    : teacher(state) || track.units[C.currentIndex(track, state)] === unit ? 'current' : 'locked';
+  /* which lessons are open now: the function is made once for many links */
+  function openLessons(state) {
+    if (teacher(state)) return () => true;
+    const open = new Set(list(state.completed)), plan = window.SANA_ENT_PLAN?.day?.();
+    for (const track of C.tracks) {
+      for (const unit of track.units) if (passed(unit, state)) unit.lessons.forEach(l => open.add(l.id));
+      const next = track.units[C.currentIndex(track, state)].lessons.find(l => !open.has(l.id));
+      if (next) open.add(next.id);
+    }
+    for (const hw of window.SANA_CLASS?.homework?.()?.list || []) list(hw.lessons).forEach(id => open.add(id));
+    if (plan?.lesson) open.add(plan.lesson);
+    /* the demo promises the yurt lesson */
+    if (window.SANA_ACCESS && !window.SANA_ACCESS.full()) open.add('yurt');
+    return id => open.has(id) || !C.lessonLocation.has(id);
+  }
+  const lessonOpen = (id, state) => openLessons(state)(id);
+  /* the same for the links (access.js), by the saved progress */
+  function openNow() {
+    let state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+    return openLessons({...state, completed: list(state.completed), passedUnits: list(state.passedUnits)});
+  }
+  Object.assign(C, {startOf, mainTrack, planUnit, unitState, lessonOpen, openNow, closedPage: (...args) => closedPage(...args)});
 
+  /* ---------- the address of a closed lesson ---------- */
+  const asked = new Set(); // the class list is asked once for a lesson: the teacher may have just given it
+  function closedPage(lesson, {state, ic, crumbs}) {
+    const {track} = C.lessonLocation.get(lesson.id), unit = track.units[C.currentIndex(track, state)];
+    const next = unit.lessons.find(l => !state.completed.includes(l.id)), show = l => esc((window.SANA_I18N?.lesson?.(l) || l).title);
+    document.getElementById('main').innerHTML = `<div class="shell inner">${crumbs([['Оқу жолы', J.pathUrl(track)], [lesson.title]])}
+      <section class="acc-page closed-lesson" data-i18n-skip><span class="acc-page-icon">${ic('lock')}</span>
+        <h1>${pick('Сабақ әзірге жабық', 'Урок пока закрыт', 'This lesson is still closed')}</h1><p><b>${show(lesson)}</b></p>
+        <p>${next ? pick(`Сабақтар ретімен ашылады. Алдымен мына сабақты өт: «${show(next)}».`, `Уроки открываются по порядку. Сначала пройди урок «${show(next)}».`, `Lessons open in order. First finish the lesson “${show(next)}”.`)
+          : pick(`Сабақтар ретімен ашылады. Алдымен «${ui(unit.name)}» деңгейінің сынағынан өт.`, `Уроки открываются по порядку. Сначала пройди проверку уровня «${ui(unit.name)}».`, `Lessons open in order. First pass the check of the level “${ui(unit.name)}”.`)}</p>
+        <div class="acc-actions"><a class="btn" href="${next ? '#lesson/' + next.id : '#checkpoint/' + track.id + '/' + unit.id}">${next ? pick('Осы сабаққа өту', 'Перейти к этому уроку', 'Go to that lesson') : pick('Сынақтан өту', 'Пройти проверку', 'Take the check')}</a>
+          <a class="outline-btn" href="${J.pathUrl(track)}">${pick('Барлық сабақ', 'Все уроки', 'All lessons')}</a></div>
+        <p class="closed-note">${pick('Мұғалім берген тапсырмадағы сабақ бірден ашылады.', 'Урок из задания учителя открывается сразу.', 'A lesson your teacher sets as homework opens at once.')}</p></section></div>`;
+    if (!asked.has(lesson.id)) { asked.add(lesson.id); window.SANA_CLASS?.refreshHomework?.(); }
+  }
+
+  /* ---------- the learning path ---------- */
   const draw = J.pathPage;
   J.pathPage = (track, unit, ctx) => {
     draw(track, unit, ctx);
-    const {state, save, ic} = ctx, page = document.querySelector('.path-page');
-    /* the lessons after the next one: journey.js draws them sealed */
+    const {state, save, ic} = ctx, page = document.querySelector('.path-page'), open = openLessons(state);
     page.querySelectorAll('.lesson-nodes .node').forEach((node, i) => {
-      if (!state.completed.includes(unit.lessons[i].id)) {
-        const word = node.querySelector('.node-state');
-        word.textContent = pick('Оқу', 'Читать', 'Read');
-        word.setAttribute('data-i18n-skip', '');
+      const id = unit.lessons[i].id, done = state.completed.includes(id);
+      if (!open(id)) return;
+      /* open out of order (done before, homework, a teacher): journey.js draws it sealed */
+      if (node.classList.contains('sealed')) {
+        const box = node.firstElementChild, link = document.createElement('a');
+        link.href = '#lesson/' + id;
+        link.innerHTML = box.innerHTML;
+        link.querySelector('.node-coin').innerHTML = ic(done ? 'check' : 'book');
+        node.classList.replace('sealed', done ? 'complete' : 'playable');
+        box.replaceWith(link);
       }
-      if (!node.classList.contains('sealed')) return;
-      const box = node.firstElementChild, link = document.createElement('a');
-      link.href = '#lesson/' + unit.lessons[i].id;
-      link.innerHTML = box.innerHTML;
-      link.querySelector('.node-coin').innerHTML = ic('book');
-      node.classList.remove('sealed');
-      box.replaceWith(link);
+      const word = node.querySelector('.node-state');
+      word.textContent = done ? pick('Қайталау', 'Повторить', 'Review') : pick('Оқу', 'Читать', 'Read');
+      word.setAttribute('data-i18n-skip', '');
     });
+    /* the library is no way around the order: the old words of this link said it was */
+    const shelf = page.querySelector('.path-footer a');
+    shelf.setAttribute('data-i18n-skip', '');
+    shelf.textContent = pick('Кітапханадан қарау', 'Смотреть в библиотеке', 'See it in the library');
     /* on a phone the levels are a row: the chosen one is in sight */
     const chosen = page.querySelector('.unit-pick.selected'), row = chosen?.closest('ol');
     if (row && row.scrollWidth > row.clientWidth) row.scrollLeft += chosen.getBoundingClientRect().left - row.getBoundingClientRect().left - 12;
-    const badge = page.querySelector('.level-state'), done = passed(unit, state);
-    const mark = () => {
-      const here = planUnit(state) === unit;
-      badge.hidden = !done && !here;
-      badge.setAttribute('data-i18n-skip', '');
-      badge.innerHTML = done ? ic('check') + pick('Тапсырылды', 'Сдано', 'Passed') : ic('compass') + pick('Жоспарың осында', 'Твой план здесь', 'Your plan is here');
-      return here;
-    };
-    if (mark() || done || !canStart(unit, state)) return;
-    page.querySelector('.unit-intro').insertAdjacentHTML('afterend', `<div class="route-start" data-i18n-skip><p>${pick(`Қазір күн жоспары «${ui(planUnit(state).name)}» деңгейімен жүріп жатыр.`,
-      `Сейчас план на день идёт по уровню «${ui(planUnit(state).name)}».`, `The plan for the day now follows the level “${ui(planUnit(state).name)}”.`)}</p>
-      <button type="button" class="outline-btn" data-route="start">${pick('Жоспарды осы деңгейден жүргізу', 'Вести план с этого уровня', 'Start my plan here')}</button></div>`);
-    page.querySelector('[data-route="start"]').onclick = () => {
-      state.start = {track: track.id, unit: unit.id};
+
+    /* the other track: the plan goes there when the student says so (the personal ЕНТ plan leads the day by itself) */
+    const main = mainTrack(state);
+    if (track === main || teacher(state) || window.SANA_ENT_PLAN?.day?.() || track.units.every(u => passed(u, state))) return;
+    page.querySelector('.path-heading').insertAdjacentHTML('afterend', `<div class="route-start" data-i18n-skip><p>${pick(`Күн жоспары «${ui(main.name)}» бағытымен жүріп жатыр.`,
+      `План на день идёт по направлению «${ui(main.name)}».`, `The plan for the day follows the track “${ui(main.name)}”.`)}</p>
+      <button type="button" class="outline-btn" data-route="track">${pick('Жоспарды осы бағытқа ауыстыру', 'Вести план по этому направлению', 'Move the plan to this track')}</button></div>`);
+    page.querySelector('[data-route="track"]').onclick = () => {
+      state.start = {track: track.id};
       save();
       window.SANA_HOMEWORK?.replan(state);
-      mark();
       const box = page.querySelector('.route-start');
-      box.innerHTML = `<p role="status" tabindex="-1">${pick('Дайын. Күн жоспары енді осы деңгеймен жүреді.', 'Готово. Теперь план на день идёт по этому уровню.', 'Done. The plan for the day now follows this level.')} <a href="#homework">${pick('Жоспарды ашу', 'Открыть план', 'Open the plan')}</a></p>`;
+      box.innerHTML = `<p role="status" tabindex="-1">${pick('Дайын. Күн жоспары енді осы бағытпен жүреді.', 'Готово. Теперь план на день идёт по этому направлению.', 'Done. The plan for the day now follows this track.')} <a href="#homework">${pick('Жоспарды ашу', 'Открыть план', 'Open the plan')}</a></p>`;
       box.firstElementChild.focus({preventScroll: true});
     };
   };

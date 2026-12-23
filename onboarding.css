@@ -44,12 +44,12 @@ html.ob-locked,html.ob-locked body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ob-card{animation:none}.ob-tour .pl-tour-hole{transition:none}}
 
 /* ---- demo: locks, the strip under the menu, the locked page ---- */
-.acc-locked{opacity:.82}
+:is(.acc-locked,.acc-closed){opacity:.82}
 .acc-locked-card{position:relative}
 .acc-locked-card>.acc-lock{position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#17262df0;border:1px solid #8b7953;color:var(--gold)}
 .acc-locked-card>.acc-lock .i{width:13px;height:13px}
-.acc-locked:not(.acc-locked-card)>.acc-lock{display:inline-grid;vertical-align:-2px;margin-left:5px;color:var(--gold)}
-.acc-locked:not(.acc-locked-card)>.acc-lock .i{width:13px;height:13px}
+:is(.acc-locked:not(.acc-locked-card),.acc-closed)>.acc-lock{display:inline-grid;vertical-align:-2px;margin-left:5px;color:var(--gold)}
+:is(.acc-locked:not(.acc-locked-card),.acc-closed)>.acc-lock .i{width:13px;height:13px}
 .demo-bar{background:#2d2c24;border-bottom:1px solid #685b40;color:#efe3c6;font-size:.88rem}
 .demo-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
 .demo-bar b{color:var(--gold)}.demo-bar .btn{flex:none}
@@ -93,7 +93,7 @@ html.ob-locked,html.ob-locked body{overflow:hidden}
 .adm-table tr:last-child td{border-bottom:0}.adm-none{color:var(--dim)}
 .adm-note{color:var(--muted);padding:20px 0}
 @media(max-width:650px){.adm-stats{grid-template-columns:1fr 1fr}}
-#mast .nav a.acc-locked>.acc-lock .i,.acc-locked>.acc-lock .i{display:block!important;width:13px;height:13px}
+#mast .nav a.acc-locked>.acc-lock .i,:is(.acc-locked,.acc-closed)>.acc-lock .i{display:block!important;width:13px;height:13px}
 .adm-act{white-space:nowrap}
 .adm-btn{font:inherit;font-size:.8rem;padding:5px 10px;margin-right:6px;border-radius:7px;border:1px solid #44525a;background:#1b2a31;color:var(--ink);cursor:pointer}
 .adm-btn:hover{border-color:#8b7953}
