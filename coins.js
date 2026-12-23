@@ -111,6 +111,6 @@
   }
 
   addEventListener('sana:authchange', onAuth);
-  window.SANA_COINS = {view, earn, buy, refresh, level: R.level, catalog};
+  window.SANA_COINS = {view, earn, buy, refresh, catalog};
   if (window.SANA_AUTH?.known && signedIn()) onAuth();
 })();

@@ -18,7 +18,6 @@
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
   const dayKey = now => new Date(now + KZ_OFFSET).toISOString().slice(0, 10);
-  const level = xp => Math.floor(Math.max(0, Number(xp) || 0) / 50) + 1;
   const count = v => typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
   const nextDay = d => new Date(Date.parse(d + 'T00:00:00Z') + DAY).toISOString().slice(0, 10);
 
@@ -134,5 +133,5 @@
       streak, owned: w.owned, log: w.log, welcomed: w.welcomed};
   }
 
-  globalThis.SANA_COIN_RULES = Object.freeze({RULES, GAMES, MATERIAL_VALUE, RECIPE_COST, dayKey, level, emptyWallet, earn, buy, legacyValue, welcome, view});
+  globalThis.SANA_COIN_RULES = Object.freeze({RULES, GAMES, MATERIAL_VALUE, RECIPE_COST, dayKey, emptyWallet, earn, buy, legacyValue, welcome, view});
 })();

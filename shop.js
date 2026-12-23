@@ -45,6 +45,20 @@
     art.querySelector('.shop-wear-row')?.remove();
     art.insertAdjacentHTML('beforeend', petOverlay(owned()));
   }
+  /* rewards.js (an original file) counts the horse's growth in experience points, ten for a lesson: say it in lessons */
+  function petLessons(root) {
+    const old = root.querySelector('.rw-pet-xp:not([data-i18n-skip])'), goal = root.querySelector('.rw-pet-goal'), bar = goal?.querySelector('progress');
+    if (!old) return;
+    const set = (el, text) => { el.setAttribute('data-i18n-skip', ''); el.textContent = text; };
+    const lessons = parseInt(old.textContent.trim(), 10) / 10;
+    old.setAttribute('data-i18n-skip', '');
+    old.lastChild.textContent = ' ' + pick(`Өтілген сабақ: ${lessons}`, `Пройдено уроков: ${lessons}`, `Lessons done: ${lessons}`);
+    if (bar) {
+      const left = bar.max / 10 - lessons;
+      goal.setAttribute('data-i18n-skip', '');
+      goal.innerHTML = `<span>${pick(`Келесі кезеңге дейін қалған сабақ: ${left}`, `До следующего этапа осталось уроков: ${left}`, `Lessons left until the next stage: ${left}`)}</span><progress max="${bar.max / 10}" value="${lessons}" aria-hidden="true"></progress>`;
+    } else set(root.querySelector('.rw-pet-info > p:not(.rw-pet-response)'), pick('Тайың құнан болды. Маңдайындағы ақ жұлдызына қарашы.', 'Твой стригунок стал кунаном. Посмотри на белую звёздочку у него на лбу.', 'Your yearling is now a kunan. Look at the white star on its forehead.'));
+  }
   /* Header badge frame and title, from state.look; only what the student owns is shown. */
   function applyLook(state) {
     const have = owned(), look = state?.look || {};
@@ -83,7 +97,8 @@
     const petRoot = main.querySelector('#shop-pet');
     const disposePet = window.renderRewards ? window.renderRewards(petRoot, state, save, 'workshop', 'pet', ctx) || (() => {}) : () => {};
     petRoot.querySelectorAll('.rw-heading, [role="tablist"]').forEach(n => n.remove());
-    const watch = new MutationObserver(() => { if (petRoot.querySelector('.rw-pet-art') && !petRoot.querySelector('.rw-pet-art .shop-wear-row') && owned().size) wearPet(petRoot); });
+    petLessons(petRoot);
+    const watch = new MutationObserver(() => { petLessons(petRoot); if (petRoot.querySelector('.rw-pet-art') && !petRoot.querySelector('.rw-pet-art .shop-wear-row') && owned().size) wearPet(petRoot); });
     watch.observe(petRoot, {childList: true, subtree: true});
     const status = main.querySelector('.shop-status');
     let busy = new Set();

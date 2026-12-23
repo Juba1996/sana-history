@@ -156,12 +156,12 @@ test('the order of lessons in the browser', {skip: !chromium && 'playwright is n
 
   await t.test('a look at the other track, or a lesson from it, does not move the plan', async () => {
     const {page, go, done, text} = await open('#home', {completed: ANCIENT.slice(0, 2)});
-    assert.match(await text('.hm-part'), /Древний Казахстан[\s\S]*Урок 3 из 4/);
+    assert.match(await text('.hm-part'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
     await go('#path/culture');
     assert.match(await text('.path-board'), /Гостеприимство/);
     await page.evaluate(() => localStorage.removeItem('sana-homework-v1'));
     await go('#home');
-    assert.match(await text('.hm-part'), /Древний Казахстан[\s\S]*Урок 3 из 4/);
+    assert.match(await text('.hm-part'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
     assert.equal(await page.locator('.hm-lead a[href="#lesson/saka-issyk"]').count() > 0, true);
     await done();
   });

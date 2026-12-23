@@ -72,7 +72,7 @@
       return `<div class="ce-setup">
         <div class="ce-title"><h1>${title()}</h1><p>${tr('Сегіз фигураға тұлға таңда. Ақтармен ойна, жергілікті қарсылас қаралармен жауап береді.','Выбери восемь исторических персонажей. Ты играешь белыми, локальный соперник отвечает чёрными.','Choose eight historical figures for your back rank. You play White against a local opponent.')}</p></div>
         <section class="ce-roster"><h2>${tr('Сенің құрамың','Твой состав','Your lineup')}</h2><div class="ce-lineup">${lineup}</div>
-        <div class="ce-launch"><label>${tr('Қарсылас деңгейі','Уровень соперника','Opponent level')} <select data-level>${Object.entries(levelNames).map(([key,text])=>`<option value="${key}" ${key===state.difficulty?'selected':''}>${text}</option>`).join('')}</select></label>
+        <div class="ce-launch"><label>${tr('Қарсылас күші','Сила соперника','Opponent strength')} <select data-level>${Object.entries(levelNames).map(([key,text])=>`<option value="${key}" ${key===state.difficulty?'selected':''}>${text}</option>`).join('')}</select></label>
         <button class="btn" data-action="start">${tr('Партияны бастау','Начать партию','Start game')}</button></div></section>
         <details class="ce-details"><summary>${tr('Қарсыластың сегіз тұлғасы','Восемь фигур соперника','The eight opposing figures')}</summary>
         <p>${tr('Құрамада әр кезеңдегі саяси қарсыластар бар. Партия — шартты кездесу.','За чёрных играют политические соперники разных эпох. Партия представляет условную встречу.','Black represents political rivals from different periods in an imagined match.')}</p>

@@ -26,7 +26,7 @@ body{background:linear-gradient(#0f1e3180,#0f1e31d0 230px,#0f1e31 400px) 0 0/100
 :root #mast .brand-text{display:flex;align-items:center;gap:8px;font:600 1.75rem/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;white-space:nowrap}
 :root #mast .brand .hm-star{width:13px;height:13px}
 :root #mast .nav{border:0;margin-top:0}
-:root #user-level,:root #mast .sana-language-label{display:none}
+:root #mast .sana-language-label{display:none}
 :root .foot-inner{flex-wrap:wrap;gap:12px 24px}
 :root .foot-brand{white-space:nowrap;flex:none}
 @media(max-width:650px){

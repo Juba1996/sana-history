@@ -92,7 +92,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     assert.equal(new Set(links).size, links.length);
     assert.equal(await page.locator('.me [data-me-lang]').count(), 1);
     assert.equal(await page.locator('.me .auth-google').isVisible(), true);
-    assert.match(await page.locator('[data-me-level]').innerText(), /Сана-коин/);
+    assert.match(await page.locator('[data-me-coins]').innerText(), /Сана-коин/);
     assert.equal(await page.locator('#auth-slot').count(), 1);
     await page.locator('.me-row[href="#about"]').click(); await page.waitForTimeout(500);
     assert.match(page.url(), /#about$/);
@@ -196,7 +196,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     await page.evaluate(() => window.SANA_COINS.earn('lesson', 'saka-issyk'));
     await page.waitForTimeout(300);
     assert.equal(await page.locator('.me-account #coins-note').isVisible(), true);
-    assert.match(await page.locator('[data-me-level]').innerText(), /10 Сана-коин/);
+    assert.match(await page.locator('[data-me-coins]').innerText(), /10 Сана-коин/);
     await page.done();
   });
 

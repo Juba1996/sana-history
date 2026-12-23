@@ -91,7 +91,7 @@
         'Сайт сам говорит, что учить каждый день до ЕНТ. План строится по твоим ошибкам и обновляется каждую неделю.',
         'The site tells you what to study every day until the UNT. The plan is built from your mistakes and renewed every week.')}</p>
       <ol class="ep-how">
-        <li><b>${pick('Сынақ тест', 'Пробный тест', 'Mock test')}</b> — ${pick('бастапқы деңгейді және әлсіз кезеңдерді көрсетеді.', 'показывает исходный уровень и слабые периоды.', 'shows where you start and which periods are weak.')}</li>
+        <li><b>${pick('Сынақ тест', 'Пробный тест', 'Mock test')}</b> — ${pick('неден бастайтыныңды және әлсіз кезеңдерді көрсетеді.', 'показывает, с чего начать и какие периоды слабые.', 'shows where you start and which periods are weak.')}</li>
         <li><b>${pick('Күн сайын 20–60 минут', 'Каждый день 20–60 минут', '20–60 minutes a day')}</b> — ${pick('бір кезеңнің сабағы, сол кезеңнің сұрақтары (алдымен өз қателерің) және даталары.', 'урок одного периода, вопросы по нему (сначала свои ошибки) и даты.', 'a lesson of one period, its questions (your own mistakes first) and its dates.')}</li>
         <li><b>${pick('Аптасына бір сынақ тест', 'Раз в неделю пробный тест', 'A mock test every week')}</b> — ${pick('содан кейін жоспар әлсіз кезеңдерге көбірек күн береді.', 'после него план даёт слабым периодам больше дней.', 'then the plan gives weak periods more days.')}</li></ol>
       <div class="ep-sample"><h3>${pick('Бір күннің мысалы', 'Пример одного дня', 'A sample day')} · ${eraName('soviet')}</h3><ol>

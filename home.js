@@ -39,22 +39,23 @@
   const btn = (href, label, cls = '') => `<a class="hm-btn${cls ? ' ' + cls : ''}" href="${href}">${label}</a>`;
   const band = '<div class="hm-band" aria-hidden="true"></div>';
 
-  /* the thread of the chapter: a star for every lesson */
+  /* the thread of the level: a star for every lesson */
   function path(unit, next, done) {
     const n = unit.lessons.filter(done).length;
-    return `<div class="hm-path" role="img" aria-label="${pick(`Тараудың ${unit.lessons.length} сабағынан ${n} сабақ өтілді`, `Пройдено уроков главы: ${n} из ${unit.lessons.length}`, `${n} of ${unit.lessons.length} lessons in this chapter done`)}">${unit.lessons.map(l => {
+    return `<div class="hm-path" role="img" aria-label="${pick(`Деңгейдің ${unit.lessons.length} сабағынан ${n} сабақ өтілді`, `Пройдено уроков уровня: ${n} из ${unit.lessons.length}`, `${n} of ${unit.lessons.length} lessons of this level done`)}">${unit.lessons.map(l => {
       const at = done(l) ? 'done' : l === next ? 'now' : 'next';
       return star('is-' + at, ` data-star="${at}"`);
     }).join('<i></i>')}</div>`;
   }
   const lead = (label, title, rest) => `<section class="hm-paper hm-lead"><div><p class="hm-label">${label}</p><h2>${title}</h2></div>${rest}</section>`;
 
-  /* the chapter a student is in, along the stars */
+  /* the level a student is in, along the stars */
   function chapterCard({next, unit, examReady, review, checkpoint, done, lessonsUrl}) {
-    const I = window.SANA_I18N, name = esc(I?.ui ? I.ui(unit.name) : unit.name), all = unit.lessons.length, at = unit.lessons.indexOf(next) + 1;
+    const I = window.SANA_I18N, name = esc(I?.ui ? I.ui(unit.name) : unit.name), all = unit.lessons.length, at = unit.lessons.indexOf(next) + 1,
+      level = window.TARIH_COURSE.lessonLocation.get(unit.lessons[0].id).track.units.indexOf(unit) + 1;
     return `<h2>${name}</h2>${path(unit, examReady || review ? null : next, done)}
       <p class="hm-chapter">${review ? pick('Барлық сабақ өтілді', 'Все уроки пройдены', 'All lessons done') : examReady ? pick('Деңгейдің барлық сабағы өтілді. Сынақ келесі деңгейді ашады.', 'Все уроки уровня пройдены. Проверка откроет следующий.', 'All lessons of the level are done. The check opens the next one.')
-        : pick(`${at}-сабақ, барлығы ${all}`, `Урок ${at} из ${all}`, `Lesson ${at} of ${all}`)}</p>
+        : pick(`${level}-деңгей, ${at}-сабақ, барлығы ${all}`, `Уровень ${level}, урок ${at} из ${all}`, `Level ${level}, lesson ${at} of ${all}`)}</p>
       ${examReady ? btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check')) : btn(lessonsUrl, pick('Барлық сабақ', 'Все уроки', 'All lessons'))}`;
   }
   function firstCard({next, lessonUrl}) {

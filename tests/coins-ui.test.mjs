@@ -63,7 +63,7 @@ test('sana-coins in the browser', {skip: !chromium && 'playwright is not install
     await finishLesson(page);
     await page.waitForTimeout(300);
     assert.equal(await page.evaluate(() => window.SANA_COINS.view().balance), 10);
-    assert.match(await page.locator('#user-level').textContent(), /10 Сана-коин/);
+    assert.equal(await page.locator('#mast [data-coins]').textContent(), '10');
     assert.match(await page.locator('#quiz .completion-note').innerText(), /Сана-коин/);
     const mats = await page.evaluate(() => JSON.parse(localStorage.getItem('tarih-atlas-v1')).mats);
     assert.ok(Object.values(mats).every(v => v === 0), 'no materials are handed out any more');

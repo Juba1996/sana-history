@@ -85,7 +85,7 @@
         '<div class="ar-top"><h1>'+esc(name())+'</h1>'+tools+'</div>'+body+'</section>';
     }
     function difficulty() {
-      return '<fieldset class="ar-level"><legend>'+pick('Бот деңгейі','Сложность бота','Bot difficulty')+'</legend>'+
+      return '<fieldset class="ar-level"><legend>'+pick('Боттың күші','Сложность бота','Bot difficulty')+'</legend>'+
         levelNames().map((label,i)=>'<label><input type="radio" name="arena-level" value="'+i+'" '+(i===level?'checked':'')+'><span>'+label+'</span></label>').join('')+'</fieldset>';
     }
     function setup() {

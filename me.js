@@ -1,22 +1,29 @@
 'use strict';
 /* «Мен» (#me): the person's own page. Everything that is not learning, games or the library lives here, in place of the old
-   phone menu and the drop-down of the profile. app.js draws the header and gives {xp, total, learn}. */
+   phone menu and the drop-down of the profile. app.js draws the header and gives {total, learn}.
+   Progress is lessons and the level in each track (docs/superpowers/specs/2026-12-23-one-count-design.md). */
 (() => {
   const pick = (...text) => window.SANA_I18N?.pick(...text) || text[0];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
   const title = () => pick('Менің парақшам', 'Моя страница', 'My page');
   const coins = () => window.SANA_COINS?.view().balance || 0;
-  const levelText = xp => {
-    const level = window.SANA_COINS?.level(xp) || 1;
-    return pick(`${level}-деңгей, ${xp} ұпай, ${coins()} Сана-коин`, `Уровень ${level}, очков: ${xp}, Сана-коинов: ${coins()}`, `Level ${level}, ${xp} points, ${coins()} Sana-coins`);
-  };
+  const coinsText = () => pick(`${coins()} Сана-коин`, `Сана-коинов: ${coins()}`, `Sana-coins: ${coins()}`);
+  /* where the student is in each track */
+  function tracks(state) {
+    const C = window.TARIH_COURSE, ui = s => esc(window.SANA_I18N?.ui ? window.SANA_I18N.ui(s) : s);
+    return `<ul class="me-tracks">${C.tracks.map(t => {
+      const all = t.units.length, unit = t.units.find(u => !state.passedUnits.includes(u.id)), n = t.units.indexOf(unit) + 1, name = ui(t.name);
+      return `<li><a href="#path/${t.id}${unit ? '/' + unit.id : ''}"><b>${unit ? pick(`${name}: ${n}-деңгей, барлығы ${all}`, `${name}: уровень ${n} из ${all}`, `${name}: level ${n} of ${all}`)
+        : pick(`${name}: барлық деңгей өтілді`, `${name}: все уровни пройдены`, `${name}: all levels passed`)}</b>${unit ? `<small>${ui(unit.name)}</small>` : ''}</a></li>`;
+    }).join('')}</ul>`;
+  }
 
   function groups({learn, teacher}) {
     const m = window.SANA_CLASS?.member?.(), admin = window.SANA_AUTH?.user?.admin;
     const own = [
       ['#hero', 'people', pick('Кейіпкерім', 'Мой герой', 'My hero'), pick('Киім мен заттар', 'Одежда и вещи', 'Clothes and things')],
       ['#collection', 'collection', pick('Жинақ', 'Коллекция', 'Collection'), pick('Тапқан карточкаларың', 'Найденные карточки', 'The cards you have found')],
-      ['#shop', 'box', pick('Дүкен', 'Магазин', 'Shop'), pick(`Сенде ${coins()} Сана-коин`, `У тебя Сана-коинов: ${coins()}`, `You have ${coins()} Sana-coins`)]];
+      ['#shop', 'box', pick('Дүкен', 'Магазин', 'Shop'), pick('Сана-коинге безендіру', 'Оформление за Сана-коины', 'Looks for Sana-coins')]];
     const first = teacher
       ? [pick('Сабаққа материал', 'Материалы к уроку', 'For your lessons'), [
         ['#home', 'compass', pick('Басты бет', 'Главная', 'Home'), pick('Сыныптар мен соңғы тапсырма', 'Классы и последнее задание', 'Your classes and the latest homework')],
@@ -39,13 +46,13 @@
   }
 
   function render(ctx) {
-    const {ic, state, xp, total, teacher} = ctx, user = window.SANA_AUTH?.user, m = window.SANA_CLASS?.member?.();
+    const {ic, state, total, teacher} = ctx, user = window.SANA_AUTH?.user, m = window.SANA_CLASS?.member?.();
     const name = user?.name || m?.name || '', done = state.completed.length, lang = window.SANA_I18N;
     const row = ([href, icon, text, note]) => `<a class="me-row" href="${esc(href)}"><span class="me-icon">${ic(icon)}</span><span><b>${text}</b><small>${note}</small></span>${ic('right')}</a>`;
     const account = `<section class="me-account"><h2>${user ? pick('Аккаунт', 'Аккаунт', 'Account') : pick('Кіру', 'Вход', 'Sign in')}</h2><p class="coins-note" id="coins-note" hidden></p><div id="auth-slot"></div></section>`;
     document.getElementById('main').innerHTML = `<div class="shell inner me" data-i18n-skip>
       <section class="hm-blue me-card"><h1>${name ? esc(name) : title()}</h1>
-        ${teacher ? '' : `<p data-me-level>${levelText(xp)}</p><div class="me-done"><span>${pick(`${total} сабақтан ${done} өтілді`, `Пройдено уроков: ${done} из ${total}`, `${done} of ${total} lessons done`)}</span><progress value="${done}" max="${total}"></progress></div>`}</section>
+        ${teacher ? '' : `<div class="me-done"><span>${pick(`${total} сабақтан ${done} өтілді`, `Пройдено уроков: ${done} из ${total}`, `${done} of ${total} lessons done`)}</span><progress value="${done}" max="${total}"></progress></div>${tracks(state)}<p data-me-coins>${coinsText()}</p>`}</section>
       ${user || !window.SANA_AUTH?.enabled ? '' : account}
       <div class="me-groups">${groups(ctx).map(([head, rows]) => `<section><h2>${head}</h2>${rows.map(row).join('')}</section>`).join('')}
         <section><h2>${pick('Баптаулар', 'Настройки', 'Settings')}</h2>
@@ -58,6 +65,6 @@
     window.SANA_AUTH?.mount();
     return title();
   }
-  const update = xp => { const p = document.querySelector('[data-me-level]'); if (p) p.textContent = levelText(xp); };
-  window.SANA_ME = {render, update, levelText};
+  const update = () => { const p = document.querySelector('[data-me-coins]'); if (p) p.textContent = coinsText(); };
+  window.SANA_ME = {render, update};
 })();

@@ -156,10 +156,6 @@ test('catalog ids are unique and prices follow the spec', () => {
   assert.ok(catalog.filter(i => i.kind === 'card').every(i => typeof i.person === 'string'));
 });
 
-test('level grows every 50 points', () => {
-  assert.deepEqual([0, 49, 50, 260].map(R.level), [1, 1, 2, 6]);
-});
-
 test('homework gives 15 once a day and only for today', () => {
   const today = R.dayKey(T0), yesterday = R.dayKey(T0 - DAY), tomorrow = R.dayKey(T0 + DAY);
   const a = R.earn(R.emptyWallet(), {reason: 'homework', ref: today}, ctx());

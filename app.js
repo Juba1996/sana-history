@@ -80,7 +80,6 @@
   };
   const lessonUrl = l => '#lesson/'+l.id;
   const done = l => state.completed.includes(l.id);
-  const xp = () => state.completed.length*10+state.passedUnits.length*20;
   const media = filename => `assets/${filename}`;
   const context = () => ({state,save,esc,ic,img,media,crumbs});
   let dispose = () => {};
@@ -89,9 +88,8 @@
   const nextLesson = () => course.nextIn(preferredTrack(),state);
   function updateUser(){
     const coins=window.SANA_COINS?.view().balance||0;
-    if(el('user-level')) el('user-level').textContent=window.SANA_ME.levelText(xp());
     const chip=document.querySelector('#mast [data-coins]');if(chip)chip.textContent=coins;
-    window.SANA_ME.update(xp());
+    window.SANA_ME.update();
     window.SANA_SHOP?.applyLook(state);
     const note=el('coins-note');
     if(note){note.hidden=!(coins>0&&window.SANA_AUTH?.enabled&&!window.SANA_AUTH?.user);note.textContent=tr('Кіргенде монеталарың аккаунтқа бір рет көшеді (ең көбі 500). Одан кейін басқа құрылғыдағы монеталар көшпейді.','При входе монеты переносятся в аккаунт один раз (не больше 500). Монеты с других устройств после этого не переносятся.','On sign-in your coins move to the account once (up to 500). Coins on other devices are not moved after that.');}
@@ -142,7 +140,7 @@
   function header(){
     const now=placeNow();
     const navHtml=places().map(([id,href,icon,text])=>`<a href="${href}" data-nav="${id}"${id===now?' class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`).join('');
-    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA${window.SANA_HOME.star()}History</span></a><nav class="nav" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><a class="user" id="user-button" href="#me"${now==='me'?' aria-current="page"':''} aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span></a></div></div>${learnTabs()}`;
+    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA${window.SANA_HOME.star()}History</span></a><nav class="nav" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><a class="user" id="user-button" href="#me"${now==='me'?' aria-current="page"':''} aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы</span></a></div></div>${learnTabs()}`;
     tabbar();
     updateUser();
     window.SANA_HOME.coins(state);
@@ -271,7 +269,7 @@
     state.completed.push(l.id);
     save();
     /* the lesson's finish screen (journey.js) still names the old materials: say what is given now */
-    queueMicrotask(()=>{const note=document.querySelector('.completion-note');if(note)note.textContent=tr('Сыйлығың: 10 Сана-коин және 10 тәжірибе ұпайы.','Награда: 10 Сана-коинов и 10 очков опыта.','Reward: 10 Sana-coins and 10 experience points.');
+    queueMicrotask(()=>{const note=document.querySelector('.completion-note');if(note)note.textContent=tr('Сыйлығың: 10 Сана-коин.','Награда: 10 Сана-коинов.','Reward: 10 Sana-coins.');
       /* a lesson of the day's plan: the finish screen leads back to the plan, not only to the next lesson */
       const rest=window.SANA_HOMEWORK.restAfter(l.id,state),actions=note?.parentElement.querySelector('.win-actions');
       if(rest&&actions){actions.querySelector('.btn')?.classList.replace('btn','outline-btn');actions.insertAdjacentHTML('afterbegin',`<a class="btn" href="${rest}" data-i18n-skip>${ic('check')} ${tr('Күн жоспарын жалғастыру','Продолжить план на день','Back to the plan for today')}</a>`);}
@@ -400,7 +398,7 @@
     else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header();dispose=lesson(c,l,stage)||(()=>{});title=l.title;}
     else if(view==='collection'){header();el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header();const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
-    else if(view==='me'){header();title=window.SANA_ME.render({...context(),xp:xp(),total,teacher:teaching(),learn:preferredTrack().id});}
+    else if(view==='me'){header();title=window.SANA_ME.render({...context(),total,teacher:teaching(),learn:preferredTrack().id});}
     else if(view==='library'){header();title=libraryPage();}
     else{header();home();}
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});
