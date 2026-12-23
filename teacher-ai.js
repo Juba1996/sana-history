@@ -77,7 +77,7 @@
     if (a.classes.error) return `<section class="tai-hw">${head}<p>${a.classes.error === 401 ? pick('Алдымен Google арқылы кіріңіз.', 'Сначала войдите через Google.', 'Sign in with Google first.')
       : pick('Сыныптар жүктелмеді. Кейінірек қайталаңыз.', 'Не удалось загрузить классы. Попробуйте позже.', 'Could not load your classes. Try again later.')}</p></section>`;
     if (!a.classes.length) return `<section class="tai-hw">${head}<p>${pick('Алдымен сынып ашыңыз — оқушылар код арқылы қосылады.', 'Сначала создайте класс — ученики войдут по коду.', 'Make a class first — students join with its code.')}
-      <a class="text-link" href="#class/-/teacher">${pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard')}</a></p></section>`;
+      <a class="text-link" href="#class/-/teacher">${pick('Сынып құру', 'Создать класс', 'Create a class')}</a></p></section>`;
     const editor = (it) => `<form class="tai-hw-edit">
         <label>${pick('Сұрақ', 'Вопрос', 'Question')}<textarea name="q" rows="2" maxlength="400">${esc(it.q)}</textarea></label>
         <fieldset><legend>${pick('Жауаптар — дұрысын белгілеңіз', 'Ответы — отметьте верный', 'Options — mark the right one')}</legend>
@@ -114,7 +114,7 @@
     const title = pick('ИИ көмекші', 'ИИ-помощник', 'AI helper');
     let status = null, busy = '', message = '', shown = read()[0] || null, alive = true, assign = null;
     const groups = lessons();
-    let lesson = groups[0]?.lessons[0]?.id || '', language = window.SANA_I18N?.lang === 'ru' ? 'ru' : 'kk';
+    let lesson = groups.flatMap(g => g.lessons).find(l => l.id === id)?.id || groups[0]?.lessons[0]?.id || '', language = window.SANA_I18N?.lang === 'ru' ? 'ru' : 'kk';
 
     function note() {
       if (status === 401) return pick('Алдымен Google арқылы кіріңіз. Көмекшілер тексерілген мұғалімге ашық.', 'Сначала войдите через Google. Помощники открыты проверенным учителям.', 'Sign in with Google first. The helpers are open to checked teachers.');
@@ -131,8 +131,8 @@
       const ready = status && !status.error && status !== 401 && status.verified && status.configured;
       const costs = status?.costs || {plan: 20, simple: 10, quiz: 15}, balance = status?.balance ?? 0, recent = read();
       const n = note();
-      main.innerHTML = `<div class="shell inner tai-page" data-i18n-skip>${crumbs([[pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard'), '#class/-/teacher'], [title]])}
-        <header class="shop-head"><div><div class="eyebrow">${ic('spark')} ${pick('Мұғалімге', 'Учителю', 'For teachers')}</div><h1 class="page-title">${title}</h1>
+      main.innerHTML = `<div class="shell inner tai-page" data-i18n-skip>
+        <header class="shop-head"><div><h1 class="page-title">${title}</h1>
           <p>${pick('Сабақты таңдаңыз — ИИ тек сол сабақтың сайттағы мәтіні бойынша жоба жасайды. Нәтижені міндетті түрде тексеріңіз.',
             'Выберите урок — ИИ сделает черновик только по тексту этого урока на сайте. Результат обязательно проверьте.',
             'Pick a lesson — the AI drafts only from that lesson’s text on this site. Always check the result.')}</p></div>

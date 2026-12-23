@@ -227,7 +227,7 @@
     const main = document.getElementById('main'), [, battleId] = location.hash.slice(1).split('/').slice(1);
     const title = pick('Сынып сайысы', 'Битва класса', 'Class battle');
     const code = String(battleId || '').toUpperCase(), live = (id === 'host' || id === 'live') && /^[A-HJ-NP-Z2-9]{6}$/.test(code);
-    const crumbs = id === 'host' && live ? [[pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard'), '#class/' + code], [title]] : [[pick('Менің сыныбым', 'Мой класс', 'My class'), '#class'], [title]];
+    const crumbs = id === 'host' && live ? [[pick('Сынып', 'Класс', 'Class'), `#class/${code}/battle`], [title]] : [[pick('Менің сыныбым', 'Мой класс', 'My class'), '#class'], [title]];
     main.innerHTML = `<div class="shell inner cb-page${id === 'host' ? ' cbl-wide' : ''}" data-i18n-skip>${ctx.crumbs(crumbs)}<div class="cb-out"></div></div>`;
     const out = main.querySelector('.cb-out');
     if (live && window.SANA_BATTLE_LIVE) return {title, dispose: window.SANA_BATTLE_LIVE[id === 'host' ? 'host' : 'play'](code, out)};

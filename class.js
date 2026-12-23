@@ -4,7 +4,8 @@
    Student: joins a class with the teacher's code and a name (no account needed); UNT mock-test results are sent
    to the teacher. The membership token stays in this browser only (the sana-auth- prefix is never synced).
    Teacher: signs in with Google, creates classes and sees each student's results, the class's weak periods and
-   the questions the class gets wrong most often. Route: #class (list) and #class/CODE (one class). */
+   the questions the class gets wrong most often. One page, one job: see PAGES below and
+   docs/superpowers/specs/2026-12-23-teacher-order-design.md. */
 (() => {
   const P = window.TARIH_PLAY;
   if (!P) return;
@@ -218,13 +219,14 @@
   const lessonName = l => (window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(l) : l).title;
   const unitName = u => (window.SANA_I18N?.ui ? window.SANA_I18N.ui(u.name) : u.name);
   const lessonById = id => window.TARIH_COURSE?.units.flatMap(u => u.lessons).find(l => l.id === id);
-  function lessonSelect(required) {
+  function lessonSelect(required, chosen = '') {
     const units = window.TARIH_COURSE?.units || [];
     return `<select name="lesson" ${required ? 'required' : ''} aria-label="${pick('Сабақ', 'Урок', 'Lesson')}">
       <option value="">${required ? pick('Сабақты таңдаңыз', 'Выберите урок', 'Choose a lesson') : pick('— тағы бір сабақ (міндетті емес)', '— ещё урок (не обязательно)', '— another lesson (optional)')}</option>
-      ${units.map(u => `<optgroup label="${esc(unitName(u))}">${u.lessons.map(l => `<option value="${esc(l.id)}">${esc(lessonName(l))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+      ${units.map(u => `<optgroup label="${esc(unitName(u))}">${u.lessons.map(l => `<option value="${esc(l.id)}"${l.id === chosen ? ' selected' : ''}>${esc(lessonName(l))}</option>`).join('')}</optgroup>`).join('')}</select>`;
   }
-  function homeworkView(c, students, list) {
+  /* the homework of one class (its tab) or of all classes («Задания»): the form, then the list, the newest first and open */
+  function homeworkView(classes, {all = false, lesson = ''} = {}) {
     const D = window.SANA_ENT_DATA, byId = new Map((D?.QUESTIONS || []).map(q => [q.id, q]));
     const STATE = {done: ['Орындады', 'Сделал', 'Done'], questions: ['Тек сұрақтар', 'Только вопросы', 'Questions only'], none: ['Бастамады', 'Не начал', 'Not started']};
     /* a missed question with its right answer: from the ЕНТ bank, or the teacher's own (hw.custom) */
@@ -234,28 +236,33 @@
       const [text, right] = own ? [own.q, own.options[own.answer]] : [p(q.q), p(q.a[0])];
       return `<li><b>${esc(text)}</b><span>✓ ${esc(right)}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`;
     };
-    const item = hw => {
+    const item = ({c, students, hw}, i) => {
       const r = HWC().report(hw, students);
-      return `<article class="cls-hw-item"><header><div><h3>${hw.lessons.map(id => esc(lessonById(id) ? lessonName(lessonById(id)) : id)).join(' · ')}</h3>
-          <small>${pick('Мерзімі', 'Срок', 'Due')}: ${fmtDate(Date.parse(hw.due + 'T12:00:00Z'))} · ${hw.questions.length} ${pick('сұрақ', 'вопросов', 'questions')}${hw.custom ? ` · <span class="cls-ai-tag">${pick('ИИ сұрақтары', 'Вопросы ИИ', 'AI questions')}</span>` : ''}</small></div>
-          <p class="cls-hw-done"><b>${r.done}/${students.length}</b> ${pick('орындады', 'сделали', 'done')}</p></header>
+      return `<article class="cls-hw-item"><details${i ? '' : ' open'}><summary><header><div><h3>${hw.lessons.map(id => esc(lessonById(id) ? lessonName(lessonById(id)) : id)).join(' · ')}</h3>
+          <small>${all ? `<b class="cls-hw-class">${esc(c.name)}</b> · ` : ''}${pick('Мерзімі', 'Срок', 'Due')}: ${fmtDate(Date.parse(hw.due + 'T12:00:00Z'))} · ${hw.questions.length} ${pick('сұрақ', 'вопросов', 'questions')}${hw.custom ? ` · <span class="cls-ai-tag">${pick('ИИ сұрақтары', 'Вопросы ИИ', 'AI questions')}</span>` : ''}</small></div>
+          <p class="cls-hw-done"><b>${r.done}/${students.length}</b> ${pick('орындады', 'сделали', 'done')}</p></header></summary>
         ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Күйі', 'Статус', 'Status')}</th><th>${pick('Нәтиже', 'Результат', 'Score')}</th></tr></thead>
           <tbody>${r.rows.map(x => `<tr class="cls-hw-${x.state}"><th scope="row">${esc(x.name)}</th><td>${p(STATE[x.state])}${x.late ? ` <span class="cls-late">${pick('кеш тапсырды', 'сдал после срока', 'late')}</span>` : ''}</td>
             <td>${x.score === null ? '—' : `${x.score}/${x.total}`}</td></tr>`).join('')}</tbody></table></div>` : ''}
         ${r.missed.length ? `<h4>${pick('Жиі қате жіберілген сұрақтар', 'Чаще всего ошибались', 'Most often wrong')}</h4><ol class="cls-missed">${r.missed.map(({id, n}) => missedLine(hw, id, n)).join('')}</ol>` : ''}
-        <p class="cls-hw-actions"><button type="button" class="outline-btn" data-class-act="delete-hw" data-code="${c.code}" data-id="${esc(hw.id)}">${pick('Тапсырманы өшіру', 'Удалить задание', 'Delete the homework')}</button></p></article>`;
+        <p class="cls-hw-actions"><button type="button" class="outline-btn" data-class-act="delete-hw" data-code="${c.code}" data-id="${esc(hw.id)}">${pick('Тапсырманы өшіру', 'Удалить задание', 'Delete the homework')}</button></p></details></article>`;
     };
-    return `<section class="cls-box cls-hw"><h2>${pick('Үй тапсырмасы', 'Домашнее задание', 'Homework')}</h2>
-      <form class="cls-hw-new"><p>${pick('1–3 сабақ таңдаңыз. Сұрақтарды сайт осы сабақтардың дәуірлерінен ҰБТ банкінен өзі алады және өзі тексереді.',
+    const list = classes.flatMap(({class: c, students, homework}) => (homework || []).map(hw => ({c, students, hw}))).sort((a, b) => (b.hw.created || 0) - (a.hw.created || 0));
+    const one = classes.length === 1 && classes[0].class;
+    return `<section class="cls-box cls-hw"><h2>${pick('Жаңа тапсырма', 'Новое задание', 'New homework')}</h2>
+      <form class="cls-hw-new"${one ? ` data-code="${one.code}"` : ''}><p>${pick('1–3 сабақ таңдаңыз. Сұрақтарды сайт осы сабақтардың дәуірлерінен ҰБТ банкінен өзі алады және өзі тексереді.',
         'Выберите 1–3 урока. Вопросы сайт сам возьмёт из банка ЕНТ по эпохам этих уроков и сам проверит.',
-        'Choose 1–3 lessons. The site picks the questions from the UNT bank for the periods of these lessons and checks them itself.')}</p>
-        <div class="cls-hw-fields">${lessonSelect(true)}${lessonSelect(false)}${lessonSelect(false)}
+        'Choose 1–3 lessons. The site picks the questions from the UNT bank for the periods of these lessons and checks them itself.')}
+          ${pick('Берілген сабақ оқушыға бірден ашылады.', 'Заданный урок сразу откроется ученикам.', 'The lesson you set opens for your students at once.')}</p>
+        ${one ? all ? `<p>${pick('Сынып', 'Класс', 'Class')}: <b>${esc(one.name)}</b></p>` : '' : `<label class="cls-hw-to">${pick('Сынып', 'Класс', 'Class')} <select name="class" required><option value="">${pick('Сыныпты таңдаңыз', 'Выберите класс', 'Choose a class')}</option>${classes.map(({class: c}) => `<option value="${c.code}">${esc(c.name)}</option>`).join('')}</select></label>`}
+        <div class="cls-hw-fields">${lessonSelect(true, lesson)}${lessonSelect(false)}${lessonSelect(false)}
           <label>${pick('Сұрақ саны', 'Вопросов', 'Questions')} <select name="count"><option>5</option><option selected>10</option><option>20</option></select></label>
           <label>${pick('Мерзімі', 'Срок', 'Due')} <input type="date" name="due" value="${dayAt(7)}" min="${dayAt(0)}" max="${dayAt(60)}" required></label></div>
-        <button type="submit" class="btn">${pick('Тапсырма беру', 'Задать', 'Set homework')}</button><p class="cls-msg" role="status"></p></form>
+        <button type="submit" class="btn">${pick('Тапсырма беру', 'Задать', 'Set homework')}</button><p class="cls-msg" role="status"></p></form></section>
+      <section class="cls-box cls-hw-list"><h2>${pick('Берілген тапсырмалар', 'Уже задано', 'Homework you have set')}</h2>
       ${list.length ? list.map(item).join('') : `<p class="cls-empty">${pick('Әзірге тапсырма берілген жоқ.', 'Пока заданий нет.', 'No homework yet.')}</p>`}</section>`;
   }
-  function bindHomework(out, code) {
+  function bindHomework(out) {
     const form = out.querySelector('.cls-hw-new');
     if (!form) return;
     form.onsubmit = async e => {
@@ -268,8 +275,10 @@
         entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era})), rand: Math.random});
       form.querySelector('button').disabled = true; msg.textContent = '…';
       try {
+        const code = form.dataset.code || form.elements.namedItem('class').value;
         const r = await api(`/${code}/homework`, 'POST', {lessons, questions, due: form.elements.namedItem('due').value});
-        if (r.ok) { rerender(); return; }
+        /* from a lesson the address carries that lesson: leave it out now, or the filled form invites setting it twice */
+        if (r.ok) { if (location.hash.split('/')[3]) location.replace('#class/-/homework'); else rerender(); return; }
         msg.textContent = r.status === 409 ? pick('Тапсырма саны шегіне жетті (30). Ескілерін өшіріңіз.', 'Достигнут лимит заданий (30). Удалите старые.', 'Homework limit reached (30). Delete old ones.')
           : r.status === 400 ? pick('Мерзімі бүгіннен 60 күнге дейін болуы керек.', 'Срок — от сегодня до 60 дней вперёд.', 'The due date must be from today to 60 days ahead.')
           : pick('Тапсырма берілмеді. Кейінірек қайталаңыз.', 'Не удалось задать. Попробуйте позже.', 'Could not set it. Try again later.');
@@ -278,12 +287,18 @@
     };
   }
 
-  function classView(data, ic) {
+  const tabs = (list, label) => `<nav class="cls-tabs" aria-label="${label}">${list.map(([href, name, on]) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${name}</a>`).join('')}</nav>`;
+  function classTabs(code, part) {
+    return tabs([['', pick('Оқушылар', 'Ученики', 'Students')], ['homework', pick('Тапсырма', 'Задания', 'Homework')], ['battle', pick('Сайыс', 'Битва', 'Battle')]]
+      .map(([id, name]) => [`#class/${code}${id ? '/' + id : ''}`, name, id === part]), pick('Сынып бөлімдері', 'Разделы класса', 'Sections of the class'));
+  }
+  /* the first tab of a class: the code, the numbers, the students */
+  function studentsView(data) {
     const {class: c, students} = data, s = stats(students), D = window.SANA_ENT_DATA;
     const studentRow = st => {
       const rs = st.results, scores = rs.map(r => pct(r.score, r.total));
       const own = {}; rs.forEach(r => Object.entries(r.eras || {}).forEach(([era, [ok, n]]) => { own[era] ||= [0, 0]; own[era][0] += ok; own[era][1] += n; }));
-      const weak = Object.entries(own).filter(([, [, n]]) => n >= 2).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
+      const weak = Object.entries(own).filter(([era, [, n]]) => n >= 2 && D?.ERAS[era]).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
       const lastR = rs.at(-1);
       return `<tr><th scope="row">${esc(st.name)}<small>${pick('қосылды', 'с', 'joined')} ${fmtDate(st.joined)}</small></th><td>${rs.length}</td>
         <td>${lastR ? `<b>${lastR.score}/${lastR.total}</b><small>${fmtDate(lastR.t)}</small>` : '—'}</td>
@@ -297,38 +312,39 @@
         <div class="cls-code-actions"><button type="button" class="outline-btn" data-class-act="copy" data-code="${c.code}">${pick('Кодты көшіру', 'Скопировать код', 'Copy code')}</button><button type="button" class="outline-btn" data-class-act="refresh">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div></section>
       <div class="cls-tiles"><div><strong>${students.length}</strong><span>${pick('оқушы', 'учеников', 'students')}</span></div><div><strong>${s.tests}</strong><span>${pick('тест тапсырылды', 'тестов пройдено', 'tests taken')}</span></div>
         <div><strong>${s.tests ? s.avg + '%' : '—'}</strong><span>${pick('орташа нәтиже', 'средний результат', 'average score')}</span></div><div><strong>${s.last ? fmtDate(s.last) : '—'}</strong><span>${pick('соңғы белсенділік', 'последняя активность', 'last activity')}</span></div></div>
+      <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
+        ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
+          <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>
       ${s.tests && D ? `<div class="cls-grid"><section class="cls-box"><h2>${pick('Кезеңдер бойынша сынып', 'Класс по периодам', 'The class by period')}</h2>
           ${Object.keys(D.ERAS).filter(e => s.eras[e]).map(e => { const v = pct(...s.eras[e]); return `<div class="ent-era-row"><span>${esc(p(D.ERAS[e]))}</span><span class="ent-bar"><i class="${v < 50 ? 'low' : ''}" style="width:${v}%"></i></span><b>${v}%</b></div>`; }).join('')}</section>
         <section class="cls-box"><h2>${pick('Жиі қате жіберілетін сұрақтар', 'Чаще всего ошибаются', 'Most often answered wrongly')}</h2>
           ${s.top.length ? `<ol class="cls-missed">${s.top.map(({q, n}) => `<li><b>${esc(p(q.q))}</b><span>✓ ${esc(p(q.a[0]))}</span><small>${pick(`${n} рет қате`, `ошибок: ${n}`, `${n} wrong`)}</small></li>`).join('')}</ol>` : `<p>${pick('Әзірге қате жоқ.', 'Пока ошибок нет.', 'No mistakes yet.')}</p>`}
           <p class="cls-tip">${pick('Осы сұрақтарды сабақта бірге талдауға болады.', 'Эти вопросы стоит разобрать вместе на занятии.', 'Go through these questions together in class.')}</p></section></div>` : ''}
-      ${HWC()?.report ? homeworkView(c, students, data.homework || []) : ''}
-      ${window.SANA_BATTLE?.teacherSection(c, students, data.daybattles || [], data.livebattles || []) || ''}
-      <section class="cls-box"><h2>${pick('Оқушылар', 'Ученики', 'Students')}</h2>
-        ${students.length ? `<div class="cls-table-wrap"><table class="cls-table"><thead><tr><th>${pick('Оқушы', 'Ученик', 'Student')}</th><th>${pick('Тест', 'Тестов', 'Tests')}</th><th>${pick('Соңғы', 'Последний', 'Last')}</th><th>${pick('Үздік', 'Лучший', 'Best')}</th><th>${pick('Динамика', 'Динамика', 'Trend')}</th><th>${pick('Әлсіз тақырып', 'Слабая тема', 'Weak topic')}</th><th></th></tr></thead>
-          <tbody>${students.map(studentRow).join('')}</tbody></table></div>` : `<p class="cls-empty">${pick('Әзірге ешкім қосылған жоқ. Кодты оқушыларға беріңіз.', 'Пока никто не присоединился. Раздайте код ученикам.', 'Nobody has joined yet. Give the code to your students.')}</p>`}</section>
       <p class="cls-danger"><button type="button" class="outline-btn" data-class-act="delete-class" data-code="${c.code}">${pick('Сыныпты өшіру', 'Удалить класс', 'Delete the class')}</button></p>`;
   }
 
-  async function load(id, ic, out) {
+  /* the teacher's pages: #class (or #class/-/teacher), #class/-/homework[/<lesson>], #class/-/slides, #class/<CODE>[/homework|/battle] */
+  const PAGES = () => ({
+    '': {title: pick('Сыныптар', 'Классы', 'Classes'), draw: listView},
+    homework: {title: pick('Тапсырма', 'Задания', 'Homework'), draw: allHomework},
+    slides: {title: pick('Слайдтар', 'Презентации', 'Slides'), draw: slidesView}});
+  async function load(path, out) {
     const signin = `<div class="cls-box cls-signin"><h2>${pick('Google арқылы кіріңіз', 'Войдите через Google', 'Sign in with Google')}</h2>
       <p>${pick('Мұғалім кабинеті Google аккаунтымен ашылады. Оқушыларға аккаунт керек емес — олар тек код енгізеді.', 'Кабинет учителя открывается через Google-аккаунт. Ученикам аккаунт не нужен — они вводят только код.', 'The teacher dashboard uses a Google account. Students need no account: they only enter the code.')}</p>
       <button type="button" class="btn" data-class-act="signin">${pick('Google арқылы кіру', 'Войти через Google', 'Sign in with Google')}</button></div>`;
     const down = `<div class="cls-box"><p>${pick('Мұғалім кабинеті жарияланған сайтта жұмыс істейді.', 'Кабинет учителя работает на опубликованном сайте.', 'The teacher dashboard works on the published site.')}</p></div>`;
     let r;
-    try { r = await api(id ? '/' + id : ''); } catch { out.innerHTML = down; return; }
-    if (r.status === 401) { out.innerHTML = signin; return; }
-    if (r.status === 503 || r.status === 404 && !id) { out.innerHTML = down; return; }
-    if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.')}</p><a class="outline-btn" href="#class/-/teacher">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return; }
-    if (id) { out.innerHTML = classView(r.data, ic); bindHomework(out, id); window.SANA_BATTLE?.bindTeacher(out, id); document.querySelector('.cls-page h1').textContent = r.data.class.name; return; }
-    if (location.hash === '#class/-/homework' && r.data.classes.length === 1) { location.replace(`#class/${r.data.classes[0].code}/homework`); return; }
-    out.innerHTML = `<section class="cls-box"><h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>
-      ${r.data.classes.length ? `<div class="cls-list">${r.data.classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ.', 'Классов пока нет.', 'No classes yet.')}</p>`}
+    try { r = await api(path); } catch { out.innerHTML = down; return null; }
+    if (r.status === 401) { out.innerHTML = signin; return null; }
+    if (r.status === 503 || r.status === 404 && !path) { out.innerHTML = down; return null; }
+    if (!r.ok) { out.innerHTML = `<div class="cls-box"><p>${path ? pick('Сынып табылмады.', 'Класс не найден.', 'Class not found.') : pick('Сыныптар жүктелмеді. Кейінірек қайталаңыз.', 'Классы не загрузились. Попробуйте позже.', 'The classes did not load. Try again later.')}</p><a class="outline-btn" href="#class/-/teacher">${pick('Сыныптар', 'Классы', 'Classes')}</a></div>`; return null; }
+    return r.data;
+  }
+  function listView(out, {classes}) {
+    out.innerHTML = `<section class="cls-box">
+      ${classes.length ? `<div class="cls-list">${classes.map(c => `<a class="cls-card" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${pick('Код', 'Код', 'Code')}: <code>${c.code}</code></span><small>${fmtDate(c.created)}</small></a>`).join('')}</div>` : `<p class="cls-empty">${pick('Әзірге сынып жоқ. Сынып құрып, кодын оқушыларға беріңіз.', 'Классов пока нет. Создайте класс и дайте ученикам код.', 'No classes yet. Create one and give the code to your students.')}</p>`}
       <form class="cls-new"><input name="title" maxlength="60" required placeholder="${pick('Мысалы: 11 «А» немесе ҰБТ тобы №3', 'Например: 11 «А» или группа ЕНТ №3', 'e.g. Grade 11A or UNT group 3')}" aria-label="${pick('Сынып атауы', 'Название класса', 'Class name')}"><button class="btn">${pick('Сынып құру', 'Создать класс', 'Create a class')}</button></form>
       <p class="prv-note">${pick('18-ге толмаған оқушылардың ата-анасынан келісім алыңыз:', 'Возьмите согласие родителей учеников младше 18 лет:', 'Get consent from the parents of students under 18:')} <a class="text-link" href="#privacy/parent">${pick('басып шығаратын парақ', 'лист для печати', 'a sheet to print')}</a></p></section>`;
-    out.insertAdjacentHTML('beforeend', `<section class="cls-box"><h2>${pick('ИИ көмекші', 'ИИ-помощник', 'AI helper')}</h2><p>${pick('ҚМЖ жобасы, жеңілдетілген мәтін және жаңа сұрақтар — сайттағы сабақ мәтіні бойынша.', 'Черновик КСП, упрощённый текст и новые вопросы — по тексту урока на сайте.', 'A lesson plan draft, a simpler text and new questions — from the lesson text on this site.')}</p><a class="btn" href="#teacher-ai">${pick('Ашу', 'Открыть', 'Open')}</a></section>`);
-    out.insertAdjacentHTML('beforeend', slidesView());
-    bindSlides(out);
     out.querySelector('.cls-new').onsubmit = async e => {
       e.preventDefault();
       const made = await api('', 'POST', {name: e.target.elements.namedItem('title').value});
@@ -336,12 +352,33 @@
       else alert(made.status === 409 ? pick('Сынып саны шегіне жетті.', 'Достигнут лимит классов.', 'Class limit reached.') : pick('Сынып құрылмады.', 'Не удалось создать класс.', 'Could not create the class.'));
     };
   }
+  /* «Задания»: every class is read, because the list of classes carries no homework */
+  async function allHomework(out, {classes}) {
+    if (!classes.length) {
+      out.innerHTML = `<section class="cls-box"><p>${pick('Тапсырма беру үшін алдымен сынып құрыңыз.', 'Чтобы дать задание, сначала создайте класс.', 'To set homework, create a class first.')}</p><a class="btn" href="#class/-/teacher">${pick('Сынып құру', 'Создать класс', 'Create a class')}</a></section>`;
+      return;
+    }
+    const read = await Promise.all(classes.map(c => api('/' + c.code).then(r => r.ok ? r.data : null, () => null)));
+    if (!out.isConnected) return;
+    const missing = classes.filter((c, i) => !read[i]).map(c => esc(c.name));
+    /* homework can be set to a class whose page did not load; only its list is missing */
+    const all = classes.map((c, i) => read[i] || {class: c, students: [], homework: []});
+    out.innerHTML = (missing.length ? `<p class="cls-msg">${pick('Жүктелмеген сынып', 'Не загрузился класс', 'Not loaded')}: ${missing.join(', ')}</p>` : '') + homeworkView(all, {all: true, lesson: lessonById(location.hash.split('/')[3])?.id});
+    bindHomework(out);
+  }
+  function classPage(out, data, part) {
+    const {class: c, students} = data;
+    out.innerHTML = classTabs(c.code, part) + (part === 'homework' ? homeworkView([data])
+      : part === 'battle' ? window.SANA_BATTLE?.teacherSection(c, students, data.daybattles || [], data.livebattles || []) || '' : studentsView(data));
+    if (part === 'homework') bindHomework(out);
+    if (part === 'battle') window.SANA_BATTLE?.bindTeacher(out, c.code);
+  }
 
   /* ---------- teacher: slides from 1–3 lessons (slides.js shows them, slides-pptx.js makes the file) ---------- */
-  function slidesView() {
-    if (!window.SANA_SLIDES) return '';
+  function slidesView(out) {
+    if (!window.SANA_SLIDES) return;
     const lang = window.SANA_I18N?.lang || 'kk';
-    return `<section class="cls-box cls-slides"><h2>${pick('Презентация', 'Презентация', 'Slides')}</h2>
+    out.innerHTML = `<section class="cls-box cls-slides">
       <form class="cls-slides-new"><p>${pick('1–3 сабақ таңдаңыз — сайт сабақ мәтінінен, «Терең» бөлімінен және сұрақтардан слайдтар жинайды. Сыныпта экраннан көрсетуге немесе PowerPoint файлын жүктеп, өзгертуге болады.',
         'Выберите 1–3 урока — сайт соберёт слайды из текста урока, раздела «Терең» и вопросов. Их можно показать классу с экрана или скачать файлом PowerPoint и поправить.',
         'Choose 1–3 lessons: the site builds slides from the lesson text, the «Терең» section and the questions. Show them to the class or download a PowerPoint file to edit.')}</p>
@@ -350,29 +387,34 @@
         <div class="cls-slides-actions"><button type="submit" class="btn">${pick('Көрсету', 'Показать', 'Show')}</button>
           <button type="button" class="outline-btn" data-slides-download ${window.SANA_SLIDES_PPTX ? '' : 'hidden'}>${pick('PowerPoint жүктеу', 'Скачать PowerPoint', 'Download PowerPoint')}</button></div>
         <p class="cls-msg" role="status"></p></form></section>`;
-  }
-  function bindSlides(out) {
     const form = out.querySelector('.cls-slides-new');
-    if (!form) return;
     const chosen = () => [...new Set([...form.querySelectorAll('select[name="lesson"]')].map(x => x.value).filter(Boolean))];
-    const lang = () => form.elements.namedItem('lang').value;
-    form.onsubmit = e => { e.preventDefault(); if (chosen().length) location.hash = window.SANA_SLIDES.href(chosen(), lang()); };
+    const chosenLang = () => form.elements.namedItem('lang').value;
+    form.onsubmit = e => { e.preventDefault(); if (chosen().length) location.hash = window.SANA_SLIDES.href(chosen(), chosenLang()); };
     const dl = form.querySelector('[data-slides-download]');
-    if (dl) dl.onclick = () => { if (!form.reportValidity()) return; window.SANA_SLIDES_PPTX?.fromLessons(chosen(), lang(), dl, form.querySelector('.cls-msg')); };
+    if (dl) dl.onclick = () => { if (!form.reportValidity()) return; window.SANA_SLIDES_PPTX?.fromLessons(chosen(), chosenLang(), dl, form.querySelector('.cls-msg')); };
   }
 
   /* #class opens the side of the person: a teacher's classes or the student's own class; #class/-/<part> is always the teacher's */
   function render(id, ctx) {
     const code = /^[A-Za-z0-9]{6}$/.test(id || '') ? id.toUpperCase() : '';
     if (!code && !location.hash.split('/')[2] && window.SANA_HOME.view(ctx.state).kind !== 'teacher') return myPage(ctx);
-    const {ic, crumbs} = ctx, main = document.getElementById('main');
-    const title = pick('Мұғалім кабинеті', 'Кабинет учителя', 'Teacher dashboard');
-    main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${crumbs(code ? [[title, '#class/-/teacher'], [code]] : [[title]])}
-      <div class="eyebrow">${ic('people')} ${pick('Мұғалім режимі', 'Режим учителя', 'Teacher mode')}</div><h1 class="page-title">${code || title}</h1>
+    const {crumbs} = ctx, main = document.getElementById('main'), pages = PAGES(), asked = location.hash.split('/')[2] || '';
+    const part = code ? ['homework', 'battle'].includes(asked) ? asked : '' : pages[asked] ? asked : '';
+    const title = code ? pick('Сынып', 'Класс', 'Class') : pages[part].title;
+    /* a person with classes whose questionnaire does not say «teacher» has the student's menu: the pages lead to each other */
+    const links = code || window.SANA_HOME.view(ctx.state).kind === 'teacher' ? '' : tabs([...Object.entries(pages).map(([k, x]) => ['#class/-/' + (k || 'teacher'), x.title, k === part]),
+      ['#teacher-ai', pick('ИИ көмекші', 'ИИ-помощник', 'AI helper')]], pick('Мұғалім бөлімдері', 'Разделы учителя', 'Teacher sections'));
+    main.innerHTML = `<div class="shell inner cls-page" data-i18n-skip>${code ? crumbs([[pages[''].title, '#class/-/teacher'], [code]]) : ''}
+      <h1 class="page-title">${code || title}</h1>${links}
       <div class="cls-out"><p class="cls-loading">${pick('Жүктелуде…', 'Загрузка…', 'Loading…')}</p></div></div>`;
-    /* #class/<code>/homework, #class/<code>/battle and #class/-/slides open the page at that part */
-    const part = {homework: '.cls-hw', battle: '.cb-teacher', slides: '.cls-slides'}[location.hash.split('/')[2]];
-    load(code, ic, main.querySelector('.cls-out')).then(() => { if (part && main.isConnected) main.querySelector(part)?.scrollIntoView({block: 'start', behavior: 'instant'}); });
+    const out = main.querySelector('.cls-out');
+    load(code ? '/' + code : '', out).then(data => {
+      if (!data || !out.isConnected) return;
+      if (!code) return pages[part].draw(out, data);
+      main.querySelector('h1').textContent = data.class.name;
+      classPage(out, data, part);
+    });
     return {title};
   }
   P.register('class', {nav: 'class', render});

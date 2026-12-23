@@ -86,7 +86,7 @@ test('the daily class battle in the browser', {skip: !chromium && 'playwright is
 
   await t.test('a teacher starts a battle of the day from chosen eras', async () => {
     const view = {class: {code: 'ABCDEF', name: '9 А', created: Date.now()}, students: [{id: '1'.repeat(16), name: 'Дана', joined: Date.now(), results: [], homework: {}, battles: {}}], homework: [], daybattles: []};
-    const {page, errors, calls} = await open('#class/ABCDEF', {teacher: true, classApi: (m, p) => m === 'GET' ? {json: view} : p.endsWith('/daybattle') ? {status: 201, json: {daybattle: BATTLE}} : {status: 404}});
+    const {page, errors, calls} = await open('#class/ABCDEF/battle', {teacher: true, classApi: (m, p) => m === 'GET' ? {json: view} : p.endsWith('/daybattle') ? {status: 201, json: {daybattle: BATTLE}} : {status: 404}});
     const form = page.locator('.cb-new');
     await form.locator('input[value="khanate"]').check();
     await form.locator('input[value="soviet"]').check();
@@ -108,7 +108,7 @@ test('the daily class battle in the browser', {skip: !chromium && 'playwright is
     const students = [['Дана', {...wrongAll, sec: 50}], ['Әли', {score: 5, total: 5, sec: 30, wrong: [], t: 1}], ['Ерлан', {...wrongAll}], ['Аян', null]]
       .map(([name, r], i) => ({id: String(i).repeat(16), name, joined: 1, results: [], homework: {}, battles: r ? {[BATTLE.id]: r} : {}}));
     const view = {class: {code: 'ABCDEF', name: '9 А', created: 1}, students, homework: [], daybattles: [BATTLE]};
-    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: () => ({json: view})});
+    const {page, errors} = await open('#class/ABCDEF/battle', {teacher: true, classApi: () => ({json: view})});
     const item = page.locator('.cb-item');
     assert.match(await item.locator('.cls-hw-done').innerText(), /3\/4/);
     assert.deepEqual(await item.locator('.cb-table tbody th').allInnerTexts(), ['Әли', 'Ерлан', 'Дана']);

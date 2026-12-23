@@ -65,7 +65,7 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
     assert.equal(await page.locator('.cls-new, .cls-slides, a[href="#teacher-ai"]').count(), 0);
     await page.locator('.cls-teach a').click();
     await page.waitForSelector('.cls-new');
-    assert.equal(await text(page, 'h1'), 'Кабинет учителя');
+    assert.equal(await text(page, 'h1'), 'Классы');
     assert.deepEqual((await menu(page)).filter(([h]) => h === '#class'), [['#class', 'Мой класс']]);
     assert.deepEqual(errors, []);
     await page.done();
@@ -98,7 +98,7 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
 
   await t.test('a teacher: «Мои классы» opens the teacher dashboard', async () => {
     const {page, errors} = await open('#class', {user: person('teacher'), api: p => p === '/api/class' ? {teacher: {name: 'А'}, classes: []} : null});
-    assert.equal(await text(page, 'h1'), 'Кабинет учителя');
+    assert.equal(await text(page, 'h1'), 'Классы');
     assert.equal(await page.locator('.cls-new').count(), 1);
     const links = await menu(page);
     assert.ok(links.some(([h, name]) => h === '#class' && name === 'Классы') && links.some(([h]) => h === '#teacher-ai'));
@@ -193,20 +193,20 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
   await t.test('somebody who already has classes gets the dashboard, whatever the questionnaire says', async () => {
     const {page, errors} = await open('#class', {user: person('parent'), api: p => p === '/api/class' ? {teacher: {name: 'З'}, classes: [{code: 'ABCDEF', name: '9 А', created: 1}]} : null});
     await page.waitForSelector('.cls-new');
-    assert.equal(await text(page, 'h1'), 'Кабинет учителя');
+    assert.equal(await text(page, 'h1'), 'Классы');
     assert.deepEqual(errors, []);
     await page.done();
   });
 
-  await t.test('a teacher has four tools in the menu, on a computer and on a phone, and no word is cut', async () => {
+  await t.test('a teacher has the tools in the menu, on a computer and on a phone, and no word is cut', async () => {
     for (const lang of ['kk', 'ru', 'en']) for (const role of ['teacher', 'student']) {
       const {page, errors} = await open('#home', {user: person(role), store: {'sana-language': lang}, width: 360, api: p => p === '/api/class' ? {teacher: {name: 'А'}, classes: []} : null});
       assert.deepEqual(await page.locator('#tabbar span').evaluateAll(n => n.filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)), [], lang + role);
       if (role === 'teacher') {
-        assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#class/-/slides', '#teacher-ai']);
+        assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#path/history', '#class/-/slides', '#teacher-ai']);
         const on = () => page.locator('#tabbar [aria-current]').evaluateAll(n => n.map(a => a.dataset.tab));
         assert.deepEqual(await on(), []);
-        for (const [hash, tab] of [['#class', 'class'], ['#class/-/homework', 'homework'], ['#class/-/slides', 'slides'], ['#teacher-ai', 'ai'], ['#library', 'me']]) {
+        for (const [hash, tab] of [['#class', 'class'], ['#class/-/homework', 'homework'], ['#class/-/slides', 'slides'], ['#path/history', 'lessons'], ['#lesson/saka-issyk', 'lessons'], ['#library', 'me']]) {
           await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(250);
           assert.deepEqual(await on(), [tab], hash);
         }

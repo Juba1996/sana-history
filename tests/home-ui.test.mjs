@@ -178,7 +178,7 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     assert.match(await text(page, '.hm-class >> nth=0'), /<b>8 «А»<\/b>/);
     assert.match(await text(page, '.hm-class >> nth=1'), /3 ученика/);
     assert.equal(await page.locator('#homework-card').count(), 0);
-    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['class', 'homework', 'slides', 'ai', 'me']);
+    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['class', 'homework', 'lessons', 'slides', 'me']);
     assert.ok(await screens(page) < 3, String(await screens(page)));
     await page.locator('.hm-lead a.hm-btn').click();
     await page.waitForSelector('.cls-hw');

@@ -1,6 +1,6 @@
 'use strict';
 /* «Мен» (#me): the person's own page. Everything that is not learning, games or the library lives here, in place of the old
-   phone menu and the drop-down of the profile. app.js draws the header and gives {total, learn}.
+   phone menu and the drop-down of the profile. app.js draws the header and gives {total, teacher}.
    Progress is lessons and the level in each track (docs/superpowers/specs/2026-12-23-one-count-design.md). */
 (() => {
   const pick = (...text) => window.SANA_I18N?.pick(...text) || text[0];
@@ -18,7 +18,7 @@
     }).join('')}</ul>`;
   }
 
-  function groups({learn, teacher}) {
+  function groups({teacher}) {
     const m = window.SANA_CLASS?.member?.(), admin = window.SANA_AUTH?.user?.admin;
     const own = [
       ['#hero', 'people', pick('Кейіпкерім', 'Мой герой', 'My hero'), pick('Киім мен заттар', 'Одежда и вещи', 'Clothes and things')],
@@ -27,7 +27,7 @@
     const first = teacher
       ? [pick('Сабаққа материал', 'Материалы к уроку', 'For your lessons'), [
         ['#home', 'compass', pick('Басты бет', 'Главная', 'Home'), pick('Сыныптар мен соңғы тапсырма', 'Классы и последнее задание', 'Your classes and the latest homework')],
-        ['#path/' + learn, 'book', pick('Сабақтар', 'Уроки', 'Lessons'), pick('Оқушы көретін 74 сабақ', '74 урока, как их видит ученик', '74 lessons as a student sees them')],
+        ['#teacher-ai', 'spark', pick('ИИ көмекші', 'ИИ-помощник', 'AI helper'), pick('Сабақ жоспары мен сұрақтар', 'План урока и вопросы', 'A lesson plan and questions')],
         ['#library', 'history', pick('Кітапхана', 'Библиотека', 'Library'), pick('Тұлғалар, карталар, 3D әлемдер', 'Личности, карты, 3D-миры', 'Figures, maps, 3D worlds')],
         ['#ent', 'scroll', pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation'), pick('Сынақ тест', 'Пробный тест', 'Mock test')],
         ['#games', 'award', pick('Ойындар', 'Игры', 'Games'), pick('Сыныппен ойнауға болады', 'Можно сыграть с классом', 'You can play with the class')]]]

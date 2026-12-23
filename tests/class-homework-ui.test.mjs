@@ -206,8 +206,8 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     };
   }
 
-  await t.test('a teacher sets homework from the class page', async () => {
-    const {page, errors, calls} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi()});
+  await t.test('a teacher sets homework from the homework tab of a class', async () => {
+    const {page, errors, calls} = await open('#class/ABCDEF/homework', {teacher: true, classApi: teacherApi()});
     await page.locator('.cls-hw-new select[name="lesson"]').first().selectOption('stone-botai');
     await page.locator('.cls-hw-new select[name="count"]').selectOption('10');
     assert.equal(await page.locator('.cls-hw-new input[name="due"]').inputValue(), day(7));
@@ -230,7 +230,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
       {id: '1'.repeat(16), name: 'Әли', joined: 1, results: [], homework: {[HW.id]: {first: end - 1000, t: end - 1000, score: 4, total: 5, wrong: ['ancient-2'], lessons: ['stone-botai']}}},
       {id: '2'.repeat(16), name: 'Бек', joined: 1, results: [], homework: {[HW.id]: {first: end + 1000, t: end + 1000, score: 3, total: 5, wrong: ['ancient-2', 'ancient-3'], lessons: ['stone-botai']}}},
       {id: '3'.repeat(16), name: 'Дана', joined: 1, results: [], homework: {}}];
-    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW], students)});
+    const {page, errors} = await open('#class/ABCDEF/homework', {teacher: true, classApi: teacherApi([HW], students)});
     const item = page.locator('.cls-hw-item');
     const text = await item.innerText();
     assert.match(text, /2\/3/);
@@ -270,7 +270,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   await t.test('the teacher sees the most missed of their own questions', async () => {
     const students = [
       {id: '1'.repeat(16), name: 'Әли', joined: 1, results: [], homework: {[OWN.id]: {first: 1, t: 1, score: 4, total: 5, wrong: ['t2'], lessons: ['stone-botai']}}}];
-    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([OWN], students)});
+    const {page, errors} = await open('#class/ABCDEF/homework', {teacher: true, classApi: teacherApi([OWN], students)});
     const text = await page.locator('.cls-hw-item').innerText();
     assert.match(text, /ИИ сұрақтары/);
     assert.match(text, /Мұғалім сұрағы 2\?/);
@@ -280,7 +280,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   });
 
   await t.test('the teacher deletes homework', async () => {
-    const {page, errors, calls} = await open('#class/ABCDEF', {teacher: true, classApi: teacherApi([HW])});
+    const {page, errors, calls} = await open('#class/ABCDEF/homework', {teacher: true, classApi: teacherApi([HW])});
     await page.locator('[data-class-act="delete-hw"]').click();
     await page.waitForTimeout(800);
     assert.ok(calls.some(c => c.method === 'DELETE' && c.path === `/api/class/ABCDEF/homework/${HW.id}`));

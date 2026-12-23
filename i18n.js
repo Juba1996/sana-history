@@ -17,8 +17,7 @@
     bookIndex:['Кітап: {current}/{total}','Книга: {current}/{total}','Book: {current}/{total}'],
     matchedPairs:['Құрылған жұп: {done} / {total}','Составлено пар: {done} / {total}','Pairs matched: {done} / {total}'],
     selectedCard:['{count}-карточка таңдалды. Оң жақтағы сәйкес карточканы таңда.','Выбрана карточка {count}. Найди подходящую карточку справа.','Card {count} selected. Choose the matching card on the right.'],
-    levelLabel:['Оқу жолы · {count}-деңгей','Учебный маршрут · уровень {count}','Learning path · level {count}'],
-    horseExperience:['Жылқыңа {count} тәжірибе ұпайы','{count} очков опыта для твоей лошади','{count} experience points for your horse']
+    levelLabel:['Оқу жолы · {count}-деңгей','Учебный маршрут · уровень {count}','Learning path · level {count}']
   };
   let rows = [...(window.SANA_CORPUS || []), ...(window.SANA_UI_TRANSLATIONS || []), ...(window.SANA_NAME_TRANSLATIONS || []), ...(window.SANA_MUSIC_TRANSLATIONS || []), ...(window.SANA_EDITORIAL_TRANSLATIONS || []), ...(window.SANA_EXTRA_TRANSLATIONS || []), ...(window.SANA_MAP_TRANSLATIONS || []), ...(window.SANA_WORLDS_TRANSLATIONS || [])];
   const uiMap = new Map(rows.map(row => [row[0],row]));
@@ -95,7 +94,6 @@
       [/^Құрылған жұп: (\d+) \/ (\d+)$/,m=>t('matchedPairs',{done:m[1],total:m[2]})],
       [/^(\d+)-карточка таңдалды\. Оң жақтағы сәйкес карточканы таңда\.$/,m=>t('selectedCard',{count:m[1]})],
       [/^Оқу жолы · (\d+)-деңгей$/,m=>t('levelLabel',{count:m[1]})],
-      [/^Жылқыңа (\d+) тәжірибе ұпайы$/,m=>t('horseExperience',{count:m[1]})],
       [/^(Былғары|Ағаш|Жібек|Темір|Тис ағашы|Болат|Кенеп|Азық-түлік|Мал) ×(\d+)$/,m=>ui(m[1])+' ×'+m[2]],
       [/^(Тарих|Тұлғалар|Дәстүрлі музыка|Салт-дәстүр|Ұлттық ойындар|Ана тілі|Киім және тұрмыс|Сәулет өнері) · ([^\r\n]+)$/,m=>ui(m[1])+' · '+ui(m[2])]
     ];

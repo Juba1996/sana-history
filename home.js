@@ -112,7 +112,7 @@
 
   /* ---------- teacher ---------- */
   const SHOWN = 4; // classes on the home page; the rest are on #class
-  const ICONS = {plus: 'M12 5v14M5 12h14', slides: 'M3 5h18v11H3zM12 16v4M8 20h8', battle: 'M5 4l14 14M19 4L5 18M4 15l5 5M20 15l-5 5'};
+  const ICONS = {plus: 'M12 5v14M5 12h14', slides: 'M3 5h18v11H3zM12 16v4M8 20h8', ai: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z', battle: 'M5 4l14 14M19 4L5 18M4 15l5 5M20 15l-5 5'};
   let teacher = null; // {email, classes: [{code, name, students, homework}], more} — stays in memory: these are other people's names
   async function loadTeacher() {
     const api = window.SANA_CLASS.api, list = await api('');
@@ -146,11 +146,12 @@
   const teacherError = () => lead(pick('Үй тапсырмасы', 'Домашнее задание', 'Homework'), pick('Сыныптар жүктелмеді', 'Классы не загрузились', 'The classes did not load'),
     `<p>${pick('Интернетті тексеріп, қайталап көріңіз.', 'Проверьте интернет и попробуйте ещё раз.', 'Check your connection and try again.')}</p><button type="button" class="hm-btn is-wide" data-hm="again">${pick('Қайталау', 'Повторить', 'Try again')}</button>`);
   function actions(data) {
-    const one = data?.classes.length === 1 && data.classes[0].code; // one class: straight to its form; more: the teacher chooses
+    const one = data?.classes.length === 1 && data.classes[0].code; // the battle lives in a class: one class opens at once, of several the teacher chooses
     const act = (icon, href, title, note) => `<a class="hm-act" href="${href}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg></span><span><b>${title}</b><small>${note}</small></span></a>`;
-    return act('plus', one ? `#class/${one}/homework` : '#class', pick('Тапсырма беру', 'Дать задание', 'Set homework'), pick('Сынып пен сабақты таңдаңыз', 'Выберите класс и урок', 'Choose a class and a lesson'))
+    return act('plus', '#class/-/homework', pick('Тапсырма беру', 'Дать задание', 'Set homework'), pick('Сынып пен сабақты таңдаңыз', 'Выберите класс и урок', 'Choose a class and a lesson'))
       + act('slides', '#class/-/slides', pick('Сабаққа презентация', 'Презентация к уроку', 'Slides for a lesson'), pick('Сабақ мәтінінен өзі жиналады', 'Соберётся сама по тексту урока', 'Built from the lesson text'))
-      + act('battle', one ? `#class/${one}/battle` : '#class', pick('Сынып сайысы', 'Битва класса', 'Class battle'), pick('Бүкіл экрандағы викторина', 'Викторина на весь экран', 'A quiz on the big screen'));
+      + act('battle', one ? `#class/${one}/battle` : '#class', pick('Сынып сайысы', 'Битва класса', 'Class battle'), pick('Бүкіл экрандағы викторина', 'Викторина на весь экран', 'A quiz on the big screen'))
+      + act('ai', '#teacher-ai', pick('ИИ көмекші', 'ИИ-помощник', 'AI helper'), pick('Сабақ жоспары мен сұрақтар', 'План урока и вопросы', 'A lesson plan and questions'));
   }
   const classRows = data => `<h2>${pick('Менің сыныптарым', 'Мои классы', 'My classes')}</h2>${data.classes.map(c => `<a class="hm-class" href="#class/${c.code}"><b>${esc(c.name)}</b><span>${c.students ? students(c.students.length) : c.code}</span></a>`).join('')}
     ${data.more > 0 ? `<a class="hm-class-all" href="#class">${pick(`Тағы ${data.more} сынып`, `Ещё классов: ${data.more}`, `${data.more} more`)}</a>` : ''}`;

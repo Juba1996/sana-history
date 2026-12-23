@@ -236,7 +236,7 @@ test('the live class battle in the browser', {skip: !chromium && 'playwright is 
     const hardId = ENT.QUESTIONS[0].id;
     const view = {class: {code: 'ABCDEF', name: '9 А', created: 1}, students: [], homework: [], daybattles: [],
       livebattles: [{id: 'a'.repeat(16), t: Date.now(), total: 10, players: 3, rows: [{name: 'Әли', score: 8200, right: 9, place: 1}, {name: 'Дана', score: 7000, right: 8, place: 2}], hardest: [{id: hardId, wrong: 3, n: 3}]}]};
-    const {page, errors} = await open('#class/ABCDEF', {teacher: true, classApi: () => ({json: view})});
+    const {page, errors} = await open('#class/ABCDEF/battle', {teacher: true, classApi: () => ({json: view})});
     assert.equal(await page.locator('.cbl-open').getAttribute('href'), '#classbattle/host/ABCDEF');
     assert.match(await page.locator('.cbl-history').innerText(), /Әли/);
     assert.match(await page.locator('.cbl-history .cls-missed').innerText(), new RegExp(ENT.QUESTIONS[0].a[0][0].slice(0, 12)));
