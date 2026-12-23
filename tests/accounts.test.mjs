@@ -62,6 +62,9 @@ test('sign-in sets an HttpOnly session; me, sign-out and cross-origin rules', as
   const roleOf = async extra => { await e.ACCOUNTS.put('user:1098765', JSON.stringify({...record, ...extra})); return (await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), e)).json()).user.role; };
   assert.equal(await roleOf({profile: {role: 'teacher'}}), 'teacher');
   assert.equal(await roleOf({profile: {role: 'other'}, teacher: 1}), 'teacher', 'confirmed by the admin');
+  assert.equal(me.user.goal, '');
+  await e.ACCOUNTS.put('user:1098765', JSON.stringify({...record, profile: {role: 'student', goal: 'school'}}));
+  assert.equal((await (await handleAccounts(req('/api/auth/me', 'GET', undefined, {cookie: c}), e)).json()).user.goal, 'school');
   await e.ACCOUNTS.put('user:1098765', JSON.stringify(record));
   assert.equal(me.user.profile, false); assert.equal(me.user.admin, false);
   assert.equal(me.user.adminList, 'empty', 'a signed-in user learns only whether the admin list is set');

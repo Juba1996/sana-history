@@ -15,7 +15,7 @@ const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const day = (offset = 0) => new Date(Date.now() + 5 * 3600e3 + offset * 86400e3).toISOString().slice(0, 10);
 const PHONE = {width: 390, height: 844}, DESK = {width: 1280, height: 900};
 const MEMBER = {code: 'ABCDEF', studentId: '0123456789abcdef', token: 'f'.repeat(64), name: 'Дана', className: '9 А', teacher: 'Айгүл'};
-const ZERE = {name: 'Зере Сапар', email: 's@example.com', picture: '', profile: true, role: 'student', admin: false};
+const ZERE = {name: 'Зере Сапар', email: 's@example.com', picture: '', profile: true, role: 'student', goal: 'ent', admin: false};
 const AIGUL = {name: 'Айгүл Омар', email: 't@example.com', picture: '', profile: true, role: 'teacher', admin: false};
 
 test('the home page in the browser', {skip: !chromium && 'playwright is not installed'}, async t => {

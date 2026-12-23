@@ -41,7 +41,7 @@ test('ЕНТ plan page', {skip: !chromium && 'playwright is not installed'}, asy
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.accept());
-    const user = signedIn ? {name: 'Айгерім', email: 'student@example.com', picture: '', profile: true, admin: false, plus} : null;
+    const user = signedIn ? {name: 'Айгерім', email: 'student@example.com', picture: '', profile: true, goal: 'ent', admin: false, plus} : null;
     await page.route('**/api/auth/me', r => r.fulfill({json: {enabled: true, clientId: 'x', user}}));
     await page.route('**/api/progress', r => r.fulfill({json: {data: null, updatedAt: 0}}));
     await page.route('**/api/coins**', r => r.fulfill({json: {balance: 0, today: {earned: 0, cap: 100}, streak: 0, owned: [], log: [], welcomed: true}}));

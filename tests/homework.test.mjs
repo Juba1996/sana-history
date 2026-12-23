@@ -133,6 +133,33 @@ test('on the day of a mock test the plan is the test and the mistakes', () => {
   }
 });
 
+test('without the goal ЕНТ the third step is a short review: three questions from three finished lessons', () => {
+  const completed = ['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju'];
+  const make = over => H.build(input({ent: false, nextLessonId: 'first-khaganate', completed, ...over}));
+  const hw = make();
+  assert.equal(hw.review, true);
+  assert.deepEqual(ids(H.steps(hw)), ['lesson', 'review']);
+  assert.deepEqual(H.steps(hw)[1], {id: 'review', done: false, n: 0, right: 0, total: 3});
+  assert.ok(hw.items.every(i => i.kind === 'lesson' && completed.includes(i.ref) && i.key === `lesson:${i.ref}:${i.which}`));
+  assert.equal(new Set(hw.items.map(i => i.ref)).size, 3, 'one question of a lesson');
+  assert.deepEqual(make(), hw, 'the same all day');
+  assert.ok(['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23'].some(day => make({day}).items.map(i => i.key).join() !== hw.items.map(i => i.key).join()));
+});
+
+test('the review: no ЕНТ mistakes, nothing asked twice, not the lesson of the day, nothing for a beginner', () => {
+  const hw = H.build(input({ent: false, completed: ['stone-botai'], lessonMistakes: ['lesson:stone-botai:main'], entMistakes: ['ancient-1']}));
+  assert.deepEqual(hw.items.map(i => [i.step, i.key]), [['fix', 'lesson:stone-botai:main'], ['review', 'lesson:stone-botai:practice']]);
+  assert.deepEqual(ids(H.steps(H.build(input({ent: false})))), ['lesson']);
+  assert.deepEqual(H.build(input({ent: false, nextLessonId: 'stone-botai', completed: ['stone-botai']})).items, [], 'the lesson done today is fresh');
+});
+
+test('the personal ЕНТ plan leads whatever the goal is', () => {
+  const plan = {kind: 'study', era: 'soviet', lesson: 'saka-issyk', qs: ['soviet-1'], ds: []};
+  const hw = H.build(input({ent: false, plan, completed: ['stone-botai'], entMistakes: ['ancient-2']}));
+  assert.deepEqual(hw.items.map(i => i.key), ['ent:ancient-2', 'ent:soviet-1']);
+  assert.ok(!hw.review);
+});
+
 test('units map to ENT eras', () => {
   assert.deepEqual({...H.UNIT_ERA}, {ancient: 'ancient', turkic: 'medieval', medieval: 'medieval', 'khanate-era': 'khanate',
     imperial: 'colonial', modern: 'soviet', republic: 'independent'});

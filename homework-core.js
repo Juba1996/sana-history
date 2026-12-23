@@ -1,8 +1,9 @@
 'use strict';
-/* The plan for the day: a lesson, the student's own mistakes, ЕНТ questions (docs/superpowers/specs/2026-12-23-day-plan-design.md).
+/* The plan for the day: a lesson, the student's own mistakes, then ЕНТ questions or a short review, by the student's goal
+   (docs/superpowers/specs/2026-12-23-day-plan-design.md, 2026-12-23-plan-by-goal-design.md).
    Pure functions, shared by the page (homework.js) and the tests. */
 (() => {
-  const SIZE = 5;
+  const SIZE = 5, REVIEW = 3;
   /* course units → eras of the ЕНТ bank */
   const UNIT_ERA = Object.freeze({ancient: 'ancient', turkic: 'medieval', medieval: 'medieval', 'khanate-era': 'khanate',
     imperial: 'colonial', modern: 'soviet', republic: 'independent'});
@@ -27,9 +28,9 @@
   }
   const choice = q => !!q && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.correct) && !q.type;
 
-  /* plan: today of the personal ЕНТ plan (ent-plan.js), null without one. check: a chapter whose lessons are all done */
+  /* ent: the student's goal is the ЕНТ. plan: today of the personal ЕНТ plan (ent-plan.js), null without one. check: a chapter whose lessons are all done */
   const sourceOf = plan => !plan ? '' : plan.kind === 'study' ? 'study:' + plan.era : plan.kind;
-  function build({day, nextLessonId, lessonLocked, check = null, plan = null, completed = [], unitOfLesson, lessonMistakes = [], entMistakes = [], lessons, entQuestions = [], termReady = () => false}) {
+  function build({day, nextLessonId, lessonLocked, check = null, plan = null, ent: exam = true, completed = [], unitOfLesson, lessonMistakes = [], entMistakes = [], lessons, entQuestions = [], termReady = () => false}) {
     const study = plan?.kind === 'study' ? plan : null, bank = new Map(entQuestions.map(q => [q.id, q]));
     const ent = (id, step) => ({key: 'ent:' + id, kind: 'ent', ref: id, step});
     const fix = [], planned = new Set(study?.qs || []);
@@ -41,10 +42,10 @@
       if (!lesson || !choice(m[2] === 'main' ? lesson : lesson.practice)) continue;
       fix.push({key, kind: 'lesson', ref: m[1], which: m[2], step: 'fix'});
     }
-    for (const id of entMistakes) if (fix.length < SIZE && bank.has(id) && !planned.has(id)) fix.push(ent(id, 'fix'));
+    if (exam || plan) for (const id of entMistakes) if (fix.length < SIZE && bank.has(id) && !planned.has(id)) fix.push(ent(id, 'fix'));
     let own = [];
     if (study) own = study.qs.filter(id => bank.has(id));
-    else if (!plan) {
+    else if (!plan && exam) {
       const eras = new Set(completed.map(id => UNIT_ERA[unitOfLesson(id)]).filter(Boolean));
       if (!eras.size) eras.add('ancient');
       const taken = new Set(fix.map(i => i.key)), missed = new Set(entMistakes);
@@ -52,8 +53,19 @@
         .sort((a, b) => missed.has(a) - missed.has(b)).slice(0, SIZE);
     }
     const lesson = study ? study.lesson || null : plan || lessonLocked ? null : nextLessonId || null;
-    return {day, src: sourceOf(plan), lesson, items: [...fix, ...own.map(id => ent(id, 'ent')), ...(study?.ds || []).map(id => ({key: 'date:' + id, kind: 'date', ref: id, step: 'dates'}))],
-      answers: {}, paid: false, ...(check && !plan ? {check} : {}), ...(plan && !study ? {mock: true} : {}),
+    /* what is remembered from finished lessons: one question of a lesson */
+    const review = [];
+    if (!plan && !exam) {
+      const rand = seeded('review:' + day), taken = new Set(fix.map(i => i.key));
+      for (const id of shuffle(completed, rand)) {
+        if (review.length >= REVIEW) break;
+        const l = id !== lesson && lessons.get(id);
+        const which = l && shuffle(['main', 'practice'], rand).find(w => choice(w === 'main' ? l : l.practice) && !taken.has(`lesson:${id}:${w}`));
+        if (which) review.push({key: `lesson:${id}:${which}`, kind: 'lesson', ref: id, which, step: 'review'});
+      }
+    }
+    return {day, src: sourceOf(plan), lesson, items: [...fix, ...review, ...own.map(id => ent(id, 'ent')), ...(study?.ds || []).map(id => ({key: 'date:' + id, kind: 'date', ref: id, step: 'dates'}))],
+      answers: {}, paid: false, ...(!plan && !exam ? {review: true} : {}), ...(check && !plan ? {check} : {}), ...(plan && !study ? {mock: true} : {}),
       ...(study?.deep ? {deep: true} : {}), ...(study && completed.includes(lesson) ? {again: true} : {})};
   }
 
@@ -64,7 +76,7 @@
     if (hw.teacher) out.push({id: 'teacher', done: teacherDone});
     else if (hw.lesson && !locked) out.push({id: 'lesson', done: hw.again ? !!hw.read : completed.includes(hw.lesson)});
     else if (hw.check) out.push({id: 'check', done: passed.includes(hw.check)});
-    for (const id of ['fix', 'ent', 'dates']) {
+    for (const id of ['fix', 'review', 'ent', 'dates']) {
       const items = hw.items.filter(i => stepOf(i) === id), n = items.filter(i => has(hw.answers, i.key)).length;
       if (items.length) out.push({id, done: n === items.length, n, right: items.filter(i => hw.answers?.[i.key] === true).length, total: items.length});
     }

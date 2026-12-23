@@ -26,7 +26,7 @@
         ['#games', 'award', pick('Ойындар', 'Игры', 'Games'), pick('Сыныппен ойнауға болады', 'Можно сыграть с классом', 'You can play with the class')]]]
       : [pick('Оқуым', 'Моя учёба', 'My learning'), [
         ['#class', 'people', pick('Менің сыныбым', 'Мой класс', 'My class'), m ? `${esc(m.className)}${m.teacher ? ', ' + esc(m.teacher) : ''}` : pick('Мұғалімнің кодын енгізу', 'Ввести код от учителя', 'Enter the code from your teacher')],
-        ['#homework', 'check', pick('Күн жоспары', 'План на день', 'Plan for today'), pick('Сабақ, қателер, ҰБТ сұрақтары', 'Урок, ошибки, вопросы ЕНТ', 'A lesson, mistakes, UNT questions')],
+        ['#homework', 'check', pick('Күн жоспары', 'План на день', 'Plan for today'), window.SANA_HOME.goal() === 'ent' ? pick('Сабақ, қателер, ҰБТ сұрақтары', 'Урок, ошибки, вопросы ЕНТ', 'A lesson, mistakes, UNT questions') : pick('Сабақ, қателер, қайталау', 'Урок, ошибки, повторение', 'A lesson, mistakes, a review')],
         ['#certs', 'award', pick('Сертификаттар', 'Сертификаты', 'Certificates'), pick('Өткен деңгейлер үшін', 'За пройденные уровни', 'For the levels you have passed')]]];
     return [first,
       [teacher ? pick('Ойын бөлігі', 'Игровая часть', 'The game side') : pick('Марапаттарым', 'Мои награды', 'My rewards'), own],

@@ -109,6 +109,20 @@
     firstSync();
     return true;
   }
+  /* the goal of the questionnaire decides the plan for the day (homework.js) and how long the lessons are at first (deep.js) */
+  function useGoal(goal) {
+    state.user.goal = goal;
+    try { store.setItem('sana-deep-default', goal === 'ent' ? 'deep' : 'light'); } catch {}
+    dispatchEvent(new CustomEvent('sana:authchange'));
+  }
+  async function setGoal(goal) {
+    try {
+      const r = await fetch('/api/profile', {method: 'PATCH', cache: 'no-store', headers: {'content-type': 'application/json'}, body: JSON.stringify({goal})});
+      if (!r.ok || !state.user) return false;
+    } catch { return false; }
+    useGoal(goal);
+    return true;
+  }
   /* erases the account on the server; the browser copy goes too, or the next sign-in would bring it back */
   async function erase({keepLocal = false} = {}) {
     clearTimeout(timer); dirty = false; applying = true;
@@ -169,5 +183,6 @@
   const synced = new Promise(resolve => { syncDone = resolve; });
   const ready = start();
   window.SANA_AUTH = {mount, signIn, signOut, consent, erase, ready, synced, flush: () => push(), get user() { return state.user; }, get enabled() { return state.enabled; }, get known() { return state.known; },
-    setProfile(role) { if (state.user) { state.user.profile = true; state.user.role = role; dispatchEvent(new CustomEvent('sana:authchange')); } }};
+    setGoal,
+    setProfile(role, goal) { if (state.user) { state.user.profile = true; state.user.role = role; useGoal(goal); } }};
 })();

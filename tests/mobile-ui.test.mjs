@@ -157,7 +157,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
   });
 
   await t.test('the panel never covers the bottom of a page', async () => {
-    const {page} = await open('#homework');
+    const {page} = await open('#homework', {store: {'tarih-atlas-v1': {completed: ['stone-botai']}}});
     const bar = () => page.locator('#tabbar').evaluate(n => n.getBoundingClientRect().top);
     await page.locator('#hw-check').scrollIntoViewIfNeeded();
     assert.ok(await page.locator('#hw-check').evaluate(n => n.getBoundingClientRect().bottom) <= await bar());

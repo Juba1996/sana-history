@@ -52,9 +52,17 @@ test('a signed-in user saves a profile; only an admin can read the user list', a
   const env = setup();
   assert.equal((await handleUsers(req('/api/profile'), env)).status, 401);
   assert.deepEqual(await (await handleUsers(req('/api/profile', 'GET', undefined, 2), env)).json(), {profile: null});
+  assert.equal((await handleUsers(req('/api/profile', 'PATCH', {goal: 'ent'}, 2), env)).status, 409, 'there is no questionnaire yet');
   await env.ACCOUNTS.put('user:222', JSON.stringify({...await env.ACCOUNTS.get('user:222', 'json'), consent: {v: 1, by: 'self', at: 1}}));
   assert.equal((await handleUsers(req('/api/profile', 'PUT', {role: 'student', region: 'almaty', goal: 'ent'}, 2), env)).status, 400);
   assert.equal((await handleUsers(req('/api/profile', 'PUT', {role: 'student', grade: '10', region: 'almaty', goal: 'ent'}, 2), env)).status, 200);
+  /* the goal alone (the plan for the day): the rest of the questionnaire stays */
+  const goal = async body => (await handleUsers(req('/api/profile', 'PATCH', body, 2), env)).status;
+  assert.equal(await goal({goal: 'fun'}), 400); assert.equal(await goal({}), 400);
+  assert.equal(await goal({goal: 'school', role: 'teacher'}), 200);
+  const {profile} = await (await handleUsers(req('/api/profile', 'GET', undefined, 2), env)).json();
+  assert.deepEqual([profile.role, profile.grade, profile.goal], ['student', '10', 'school']);
+  assert.equal(await goal({goal: 'ent'}), 200);
   const cross = new Request(origin + '/api/profile', {method: 'PUT', headers: {cookie: 'sana_session=' + sid(2), origin: 'https://evil.example', 'content-type': 'application/json'}, body: '{}'});
   assert.equal((await handleUsers(cross, env)).status, 403);
 

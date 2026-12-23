@@ -17,12 +17,20 @@
     const A = window.SANA_AUTH, member = window.SANA_CLASS?.member?.();
     let who = read(WHO, null);
     if (A?.known && A.enabled) {
-      who = A.user ? {role: A.user.role || 'student', name: firstName(A.user.name)} : null;
+      const name = firstName(A.user?.name);
+      who = A.user ? {role: A.user.role || 'student', name, goal: A.user.goal || (who?.name === name && who.goal) || ''} : null;
       try { who ? localStorage.setItem(WHO, JSON.stringify(who)) : localStorage.removeItem(WHO); } catch {}
     }
     if (who) return {kind: who.role === 'teacher' ? 'teacher' : 'student', name: firstName(who.name), guest: false};
     if (member) return {kind: 'student', name: firstName(member.name), guest: true};
     return {kind: state.completed.length ? 'student' : 'newcomer', name: '', guest: true};
+  }
+
+  /* what the student needs the site for: 'ent', 'school', 'interest'…, '' when nobody asked (a guest); undefined while sign-in is being checked */
+  function goal() {
+    view({completed: []});
+    const who = read(WHO, null);
+    return who?.goal || (window.SANA_AUTH && !window.SANA_AUTH.known ? undefined : '');
   }
 
   const STAR = 'M12 0c1.2 7.4 4.6 10.8 12 12-7.4 1.2-10.8 4.6-12 12-1.2-7.4-4.6-10.8-12-12 7.4-1.2 10.8-4.6 12-12z';
@@ -68,6 +76,22 @@
     return `<h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2><p>${esc(line)}</p>
       ${s?.last ? `<p class="hm-score">${pick(`<b>${s.last.score}/${s.last.total}</b> соңғы сынақ тестте`, `<b>${s.last.score} из ${s.last.total}</b> в последнем пробном тесте`, `<b>${s.last.score} of ${s.last.total}</b> in the last mock test`)}</p>` : ''}${btn(href, label, 'is-navy')}`;
   }
+
+  /* another goal than the ЕНТ: the mistakes that wait, and the practice */
+  function reviewCard() {
+    const n = window.SANA_MISTAKES?.lessonKeys().length || 0;
+    return `<h2>${reviewTitle()}</h2><p>${n ? pick(`Қайталауды күтіп тұрған қате: ${n}. Олар күн жоспарына өзі келеді.`, `Ошибок, которые ждут повтора: ${n}. Они сами приходят в план на день.`, `Mistakes waiting for a review: ${n}. They come into your plan for the day by themselves.`)
+      : pick('Қайталайтын қате жоқ. Даталар, тұлғалар мен карта бойынша жаттығып көр.', 'Ошибок на повтор нет. Потренируйся на датах, личностях и карте.', 'No mistakes to review. Practise dates, figures and the map.')}</p>
+      ${btn('#practice', pick('Жаттығу', 'Потренироваться', 'Practise'), 'is-navy')}
+      ${window.SANA_AUTH?.user ? `<p class="hm-goal" role="status">${pick('ҰБТ тапсырасың ба?', 'Сдаёшь ЕНТ?', 'Taking the UNT?')} <button type="button" data-hm="ent">${pick('Жоспарға ҰБТ сұрақтарын қосу', 'Добавить вопросы ЕНТ в план', 'Add UNT questions to the plan')}</button></p>` : ''}`;
+  }
+  /* the same choice as under the plan (homework.js); when it is saved, app.js draws the page again with the ЕНТ card */
+  const wantEnt = box => box.querySelector('[data-hm="ent"]')?.addEventListener('click', async e => {
+    e.target.disabled = true;
+    if (await window.SANA_AUTH.setGoal('ent')) { document.querySelector('.hm-ent h2')?.setAttribute('tabindex', '-1'); document.querySelector('.hm-ent h2')?.focus({preventScroll: true}); }
+    else box.querySelector('.hm-goal').textContent = pick('Сақталмады. Интернетті тексеріп, қайталап көр.', 'Не сохранилось. Проверь интернет и попробуй ещё раз.', 'Not saved. Check your connection and try again.');
+  });
+  const entTitle = () => pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation'), reviewTitle = () => pick('Қайталау', 'Повторение', 'Review');
 
   /* a guest: the test and most of the site open after registration, so the card says so instead of sending to a closed page */
   const guest = () => !!window.SANA_AUTH?.known && !!window.SANA_ACCESS && !window.SANA_ACCESS.full();
@@ -152,7 +176,7 @@
     const card = who.kind === 'teacher' ? `<div class="hm-lead-box">${teacherWait()}</div>` : who.kind === 'newcomer' ? firstCard(ctx) : `<section id="homework-card" class="hm-paper hm-lead" data-i18n-skip>${window.SANA_HOMEWORK.cardHtml(null, state)}</section>`;
     const row = who.kind === 'teacher' ? `<section class="hm-blue hm-acts" data-i18n-skip>${actions(null)}</section><section class="hm-paper hm-classes" data-i18n-skip hidden></section>`
       : who.kind === 'newcomer' ? `${daily}<section class="hm-blue hm-teach" data-i18n-skip><h2>${pick('Мұғалімсіз бе?', 'Вы учитель?', 'Are you a teacher?')}</h2><p>${pick('Сынып жинап, тапсырма беріңіз, дайын презентация көрсетіңіз.', 'Соберите класс, давайте задания и показывайте готовые презентации.', 'Set up a class, give homework and show ready-made slides.')}</p>${btn('#class/-/teacher', pick('Сынып құру', 'Создать класс', 'Create a class'), 'is-line')}</section>`
-      : `<section class="hm-blue hm-part" data-i18n-skip>${chapterCard(ctx)}</section><section class="hm-paper hm-ent" data-i18n-skip><h2>${pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation')}</h2></section>${daily}`;
+      : `<section class="hm-blue hm-part" data-i18n-skip>${chapterCard(ctx)}</section><section class="hm-paper hm-ent" data-i18n-skip><h2>${goal() === 'ent' ? entTitle() : reviewTitle()}</h2></section>${daily}`;
     document.documentElement.dataset.home = who.kind;
     main.innerHTML = `<div class="hm"><section class="hm-hero" data-i18n-skip><div class="hm-hero-in"><h1>${greet}</h1>${who.kind === 'newcomer' ? `<p class="hm-sub">${pick('Сабақтар, ойындар және ежелгі қалалар 3D-де', 'Уроки, игры и древние города в 3D', 'Lessons, games and ancient cities in 3D')}</p>` : ''}${card}</div>${band}</section>
       <div class="hm-body">${who.kind === 'student' ? '<div id="classbattle-banner" data-i18n-skip></div>' : ''}<div class="hm-row">${row}</div>${band}
@@ -169,7 +193,7 @@
       if (!card) return;
       window.SANA_HOMEWORK?.mountCard(card, ctx);
       window.SANA_BATTLE?.mountBanner(document.getElementById('classbattle-banner'));
-      const ent = () => { const box = main.querySelector('.hm-ent'); if (!box) return; box.innerHTML = guest() ? registerCard(!!main.querySelector('.hm-lead [data-hm="login"]')) : entCard(); register(box); };
+      const ent = () => { const box = main.querySelector('.hm-ent'); if (!box) return; box.innerHTML = guest() ? registerCard(!!main.querySelector('.hm-lead [data-hm="login"]')) : goal() === 'ent' || window.SANA_ENT_PLAN?.day() ? entCard() : reviewCard(); register(box); wantEnt(box); };
       ent();
       addEventListener('sana:entplan', ent, {once: true}); // the personal plan may be known a little later
     });
@@ -206,5 +230,5 @@
     document.querySelector('#mast .hm-login').onclick = () => window.SANA_ONBOARD?.openAuth(false);
   }
 
-  window.SANA_HOME = {view, render, mark, star, coins, register};
+  window.SANA_HOME = {view, goal, render, mark, star, coins, register};
 })();

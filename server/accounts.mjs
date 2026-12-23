@@ -7,7 +7,7 @@
  * signature against Google's keys, issuer, audience, expiry and the nonce the browser generated, then keeps
  * a random session id in KV (30 days) behind an HttpOnly cookie. Google tokens are never stored.
  *
- * GET    /api/auth/me        {enabled, clientId, user|null}  (user carries profile: questionnaire done, role: its answer, admin: listed in ADMIN_EMAILS)
+ * GET    /api/auth/me        {enabled, clientId, user|null}  (user carries profile: questionnaire done, role and goal: its answers, admin: listed in ADMIN_EMAILS)
  * POST   /api/auth/session   {idToken, nonce} -> sets the session cookie
  * DELETE /api/auth/session   signs out
  * GET    /api/progress       {data|null, updatedAt}
@@ -120,7 +120,7 @@ export async function handleAccounts(request, env) {
     if (!enabled(env)) return json({enabled: false, clientId: null, user: null});
     const user = await currentUser(request, env);
     if (!user) return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: null});
-    let profile = false, role = '', plus = 0, plusEnded = 0, consent = true;
+    let profile = false, role = '', goal = '', plus = 0, plusEnded = 0, consent = true;
     try {
       const record = await touchUser(env, user);
       if (record.blocked) {
@@ -129,11 +129,12 @@ export async function handleAccounts(request, env) {
       }
       profile = Boolean(record.profile);
       role = record.teacher ? 'teacher' : record.profile?.role || '';
+      goal = record.profile?.goal || '';
       plus = activePlus(record);
       plusEnded = endedPlus(record);
       consent = consented(record);
     } catch {}
-    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, role, plus, plusEnded, consent, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
+    return json({enabled: true, clientId: env.GOOGLE_CLIENT_ID, user: {name: user.name, picture: user.picture, email: user.email, profile, role, goal, plus, plusEnded, consent, admin: isAdmin(env, user), adminList: adminEmails(env).size ? 'set' : 'empty'}});
   }
   if (!enabled(env)) return fail('not_configured', 503);
   if (request.method !== 'GET' && !sameOrigin(request)) return fail('forbidden', 403);

@@ -80,7 +80,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
     assert.equal(await card.locator('.hm-btn').getAttribute('href'), '#homework/' + HW.id);
     assert.doesNotMatch(await card.innerText(), /Жаңа сабақ/);
     await page.goto(base + '#homework'); await page.waitForTimeout(400);
-    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-teacher', 'hw-step-ent']);
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-teacher']);
     assert.deepEqual(errors, []);
     await page.close();
   });

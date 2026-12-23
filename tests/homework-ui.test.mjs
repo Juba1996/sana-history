@@ -47,7 +47,7 @@ test('the plan for the day in the browser', {skip: !chromium && 'playwright is n
   }
   const balance = page => page.evaluate(() => window.SANA_COINS.view().balance);
   const stored = (page, key) => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), key);
-  async function answerAll(page, n = 5) {
+  async function answerAll(page, n = 3) { // a guest has no goal: three questions of the review
     for (let i = 0; i < n; i++) {
       await page.locator('.hw-option').first().click();
       await page.locator('#hw-check').click();
@@ -116,20 +116,20 @@ test('the plan for the day in the browser', {skip: !chromium && 'playwright is n
     const card = page.locator('#homework-card');
     assert.match(await card.innerText(), /Күн жоспары/);
     assert.deepEqual(await card.locator('.hw-plan a').evaluateAll(n => n.map(a => [a.getAttribute('href'), a.querySelector('b').textContent])),
-      [['#lesson/bronze-steppe', 'Жаңа сабақ'], ['#homework', 'Қатемен жұмыс'], ['#homework', 'ҰБТ сұрақтары']]);
+      [['#lesson/bronze-steppe', 'Жаңа сабақ'], ['#homework', 'Қатемен жұмыс'], ['#homework', 'Өткенді қайталау']]);
     assert.deepEqual(await card.locator('.hm-btn').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#lesson/bronze-steppe']);
     assert.deepEqual(errors, []);
     await page.close();
   });
 
-  await t.test('one step at a time: the mistakes, then the ЕНТ questions; the lesson leads back to the plan', async () => {
+  await t.test('one step at a time: the mistakes, then the review; the lesson leads back to the plan', async () => {
     const {page, errors} = await open('#homework', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk']}, 'sana-mistakes-v1': {'lesson:stone-botai:main': 1, 'lesson:stone-botai:practice': 2}});
-    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-lesson', 'hw-step-fix', 'hw-step-ent']);
+    assert.deepEqual(await page.locator('.hw-step').evaluateAll(n => n.map(x => x.id)), ['hw-step-lesson', 'hw-step-fix', 'hw-step-review']);
     assert.equal(await page.locator('#hw-step-fix #hw-quiz').count(), 1);
     assert.equal(await page.locator('#hw-quiz').count(), 1);
     await answerAll(page, 2);
     assert.match(await page.locator('#hw-step-fix').innerText(), /[0-2]\/2/);
-    assert.equal(await page.locator('#hw-step-ent #hw-quiz').count(), 1);
+    assert.equal(await page.locator('#hw-step-review #hw-quiz').count(), 1);
     await page.goto(base + '#lesson/usun-kangju');
     await page.waitForTimeout(600);
     for (const [i, answer] of [[0, 0], [1, 1]]) {
@@ -142,13 +142,13 @@ test('the plan for the day in the browser', {skip: !chromium && 'playwright is n
     assert.equal(await page.locator('#quiz .win-actions .btn').count(), 1);
     await page.locator('#quiz .win-actions .btn').click();
     await page.waitForSelector('#hw-step-lesson.hw-step-done');
-    await answerAll(page);
+    await answerAll(page, 2); // both questions of stone-botai were mistakes, so the review has the two other lessons
     assert.match(await page.locator('#hw-status').innerText(), /Бүгін орындалды · \+15 Сана-коин/);
     assert.deepEqual(errors, []);
     await page.close();
   });
 
-  await t.test('answering five questions and finishing the lesson pays 15 once', async () => {
+  await t.test('answering the questions and finishing the lesson pays 15 once', async () => {
     const {page, errors} = await open('#homework', {'tarih-atlas-v1': {completed: ['stone-botai', 'bronze-steppe', 'saka-issyk']}});
     assert.equal((await stored(page, 'sana-homework-v1')).lesson, 'usun-kangju');
     assert.equal(await page.locator('#hw-step-lesson a.btn').getAttribute('href'), '#lesson/usun-kangju');

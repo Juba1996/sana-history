@@ -4,6 +4,7 @@
  *
  * GET  /api/profile        {profile|null}               (signed in)
  * PUT  /api/profile        {role, grade, goal}          (after consent, server/privacy.mjs)
+ * PATCH /api/profile       {goal}                      the goal alone, changed under the plan for the day
  * GET  /api/admin/users    {users:[...], total}         (signed in, email listed in ADMIN_EMAILS)
  * POST /api/admin/users/<id>/block {blocked}            block or unblock: a blocked user's sessions end and sign-in is refused
  * DELETE /api/admin/users/<id>                          erase the user completely (server/erase.mjs; they may register again)
@@ -170,6 +171,16 @@ export async function handleUsers(request, env) {
         const record = await touchUser(env, user);
         if (!consented(record)) return fail('consent_required', 403);
         record.profile = {...profile, at: Date.now()};
+        await saveUser(env, record);
+        return json({ok: true});
+      }
+      if (request.method === 'PATCH') {
+        const {goal} = await readJson(request, 256);
+        if (!CHOICES.goal.includes(goal)) return fail('invalid_request', 400);
+        const record = await touchUser(env, user);
+        if (!record.profile) return fail('no_profile', 409);
+        if (!consented(record)) return fail('consent_required', 403);
+        record.profile.goal = goal;
         await saveUser(env, record);
         return json({ok: true});
       }
