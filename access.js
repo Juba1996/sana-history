@@ -48,7 +48,7 @@
       if (locked === a.classList.contains('acc-locked')) return;
       a.classList.toggle('acc-locked', locked);
       if (locked) {
-        const inline = getComputedStyle(a).display.startsWith('inline') || !!a.closest('.nav-group:not(:has(.nav-menu)), .user-menu, .crumbs, p, li');
+        const inline = getComputedStyle(a).display.startsWith('inline') || !!a.closest('#mast, .crumbs, p, li');
         a.classList.toggle('acc-locked-card', !inline);
         a.insertAdjacentHTML('beforeend', `<span class="acc-lock" data-i18n-skip title="${pick('Тіркелгеннен кейін ашылады', 'Откроется после регистрации', 'Opens after you register')}">${LOCK}</span>`);
       } else {

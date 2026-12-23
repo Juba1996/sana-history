@@ -186,7 +186,9 @@ test('certificates pages', {skip: !chromium && 'playwright is not installed'}, a
     const {page, errors} = await open('#plus');
     await page.waitForSelector('.plus-page');
     assert.equal(await page.locator('.plus-page a[href="#certs"]').count(), 1);
-    assert.ok(await page.locator('a[href="#certs"]').count() >= 2);
+    assert.ok(await page.locator('#main a[href="#certs"]').count() >= 1);
+    await page.evaluate(() => { location.hash = '#me'; });
+    await page.waitForSelector('.me-row[href="#certs"]');
     assert.deepEqual(errors, []);
     await page.close();
   });

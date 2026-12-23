@@ -8,7 +8,7 @@ import esbuild from 'esbuild';
 import {nightCss, paperCss} from './night.mjs';
 
 /* pages that the first file can draw by itself; every other page waits for the later files */
-const CORE_VIEWS = ['home', 'library', 'path', 'section', 'people', 'person'];
+const CORE_VIEWS = ['home', 'library', 'path', 'section', 'people', 'person', 'me'];
 /* a line this short goes into the first half of a dictionary: names, titles, buttons */
 const SHORT = 60;
 const LISTS = ['SANA_CORPUS', 'SANA_UI_TRANSLATIONS', 'SANA_NAME_TRANSLATIONS', 'SANA_MUSIC_TRANSLATIONS', 'SANA_EDITORIAL_TRANSLATIONS', 'SANA_EXTRA_TRANSLATIONS', 'SANA_MAP_TRANSLATIONS', 'SANA_WORLDS_TRANSLATIONS'];

@@ -59,7 +59,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
   await t.test('a phone has the bottom bar and no sideways menu', async () => {
     const {page, errors} = await open('#home');
     assert.equal(await visible(page, '#tabbar'), true);
-    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['home', 'learn', 'games', 'homework', 'menu']);
+    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['home', 'learn', 'games', 'library', 'me']);
     assert.equal(await visible(page, '#mast .nav'), false);
     assert.equal(await fits(page), true);
     assert.deepEqual(errors, []);
@@ -73,62 +73,60 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     await page.goto(base + '#lesson/saka-issyk'); await page.waitForTimeout(500);
     assert.deepEqual(await current(), ['learn']);
     await page.goto(base + '#homework'); await page.waitForTimeout(500);
-    assert.deepEqual(await current(), ['homework']);
+    assert.deepEqual(await current(), ['learn']);
     await page.goto(base + '#maps'); await page.waitForTimeout(500);
-    assert.deepEqual(await current(), ['menu']);
+    assert.deepEqual(await current(), ['library']);
+    await page.goto(base + '#shop'); await page.waitForTimeout(500);
+    assert.deepEqual(await current(), ['me']);
     await page.done();
   });
 
-  await t.test('the homework tab opens the teacher\'s homework when there is one', async () => {
+  await t.test('«Тапсырма» in «Оқу» and on «Мен» opens the teacher\'s homework when there is one', async () => {
     const me = (m, p) => p.endsWith('/me') ? {json: {class: {code: 'ABCDEF', name: '9 А', teacher: 'Айгүл'}, name: 'Дана', results: 0, homework: [HW], mine: {}}} : {status: 404};
-    const {page} = await open('#home', {store: {'sana-auth-class': MEMBER, 'sana-auth-class-hw': {code: 'ABCDEF', at: Date.now(), list: [HW], mine: {}}}, classApi: me});
-    assert.equal(await page.locator('#tabbar [data-tab="homework"]').getAttribute('href'), '#homework/' + HW.id);
-    const {page: alone} = await open('#home');
-    assert.equal(await alone.locator('#tabbar [data-tab="homework"]').getAttribute('href'), '#homework');
+    const {page} = await open('#me', {store: {'sana-auth-class': MEMBER, 'sana-auth-class-hw': {code: 'ABCDEF', at: Date.now(), list: [HW], mine: {}}}, classApi: me});
+    assert.equal(await page.locator('.me-row[data-homework]').getAttribute('href'), '#homework/' + HW.id);
+    await page.locator('#tabbar [data-tab="learn"]').click(); await page.waitForTimeout(400);
+    assert.equal(await page.locator('.sec-tabs [data-homework]').getAttribute('href'), '#homework/' + HW.id);
+    const {page: alone} = await open('#path/history');
+    assert.equal(await alone.locator('.sec-tabs [data-homework]').getAttribute('href'), '#homework');
     await page.done(); await alone.done();
   });
 
-  await t.test('the menu sheet has every section, the language and sign-in', async () => {
+  await t.test('«Мен» has the class, the rewards, the language and sign-in; what is in other tabs is not repeated', async () => {
     const {page, errors} = await open('#home');
-    assert.equal(await visible(page, '#menu-sheet'), false);
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    assert.equal(await visible(page, '#menu-sheet'), true);
-    assert.equal(await page.locator('#tabbar [data-tab="menu"]').getAttribute('aria-expanded'), 'true');
-    const links = await page.locator('#menu-sheet a').evaluateAll(n => n.map(a => a.getAttribute('href')));
-    for (const href of ['#people', '#maps', '#timeline', '#videos', '#worlds', '#ent', '#practice', '#collection', '#shop', '#class', '#about'])
-      assert.ok(links.includes(href), href + ' is in the sheet');
-    assert.equal(await page.locator('#menu-sheet select').count(), 1);
-    assert.equal(await page.locator('#menu-sheet .auth-google').isVisible(), true);
-    assert.equal(await page.locator('#menu-sheet [data-sheet-level]').innerText().then(s => /Сана-коин/.test(s)), true);
-    await page.locator('#menu-sheet a[href="#about"]').click();
-    await page.waitForTimeout(500);
-    assert.equal(await visible(page, '#menu-sheet'), false);
-    assert.match(page.url(), /#about$/);
-    /* a guest's locked section asks to sign in: the sheet gets out of the way of that window */
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    await page.locator('#menu-sheet a[href="#maps"]').click();
-    await page.waitForTimeout(300);
-    assert.equal(await visible(page, '#menu-sheet'), false);
-    assert.equal(await visible(page, '.ob-gate'), true);
-    await page.locator('.ob-back').click();
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    await page.keyboard.press('Escape');
-    assert.equal(await visible(page, '#menu-sheet'), false);
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    await page.locator('#menu-sheet .sheet-close').click();
-    assert.equal(await visible(page, '#menu-sheet'), false);
+    await page.locator('#tabbar [data-tab="me"]').click();
+    await page.waitForSelector('.me-row');
+    const links = await page.locator('.me-row[href]').evaluateAll(n => n.map(a => a.getAttribute('href')));
+    for (const href of ['#class', '#homework', '#certs', '#hero', '#collection', '#shop', '#plus', '#privacy', '#about', '#tour'])
+      assert.ok(links.includes(href), href + ' is on the page');
+    assert.ok(links.length <= 11, String(links.length));
+    assert.equal(new Set(links).size, links.length);
+    assert.equal(await page.locator('.me [data-me-lang]').count(), 1);
+    assert.equal(await page.locator('.me .auth-google').isVisible(), true);
+    assert.match(await page.locator('[data-me-level]').innerText(), /Сана-коин/);
     assert.equal(await page.locator('#auth-slot').count(), 1);
+    await page.locator('.me-row[href="#about"]').click(); await page.waitForTimeout(500);
+    assert.match(page.url(), /#about$/);
+    /* the other sections of the library and of «Оқу» are one tap further, on their own pages */
+    await page.locator('#tabbar [data-tab="library"]').click(); await page.waitForSelector('.library-links');
+    const library = await page.locator('.library-links a').evaluateAll(n => n.map(a => a.getAttribute('href')));
+    for (const href of ['#people/all', '#maps', '#worlds', '#timeline', '#videos']) assert.ok(library.includes(href), href);
+    await page.locator('#tabbar [data-tab="learn"]').click(); await page.waitForSelector('.sec-tabs');
+    assert.deepEqual(await page.locator('.sec-tabs a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#path/history', '#homework', '#practice', '#ent', '#ent-plan']);
+    /* a guest's locked section asks to sign in */
+    await page.locator('.sec-tabs a[href="#ent"]').click(); await page.waitForTimeout(300);
+    assert.equal(await visible(page, '.ob-gate'), true);
     assert.deepEqual(errors, []);
     await page.done();
   });
 
-  await t.test('the language changes from the sheet', async () => {
+  await t.test('the language changes on «Мен»', async () => {
     const {page, errors} = await open('#home');
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    await page.locator('#menu-sheet select').selectOption('ru');
+    await page.locator('#tabbar [data-tab="me"]').click();
+    await page.locator('[data-me-lang]').selectOption('ru');
     await page.waitForTimeout(500);
     assert.equal(await page.locator('#tabbar [data-tab="home"]').innerText(), 'Главная');
-    assert.equal(await visible(page, '#menu-sheet'), false);
+    assert.equal(await page.locator('.me [data-me-guide]').innerText().then(s => /Подсказки/.test(s)), true);
     assert.equal(await page.evaluate(() => window.SANA_I18N.lang), 'ru');
     assert.deepEqual(errors, []);
     await page.done();
@@ -194,44 +192,22 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
       const x = h.left + h.width / 2, y = h.top + h.height / 2;
       return h.width > 0 && x >= t.left && x <= t.right && y >= t.top && y <= t.bottom;
     };
-    await page.locator('.pl-tour-card [data-t="next"]').click();
-    assert.equal(await holeIn('learn'), true, 'learn');
-    await page.locator('.pl-tour-card [data-t="next"]').click();
-    assert.equal(await holeIn('menu'), true, 'library is in the menu');
-    await page.locator('.pl-tour-card [data-t="next"]').click();
-    assert.equal(await holeIn('games'), true, 'games');
-    assert.equal(await visible(page, '#mast .nav-menu:not([hidden])'), false);
-    for (let i = 0; i < 3; i++) await page.locator('.pl-tour-card [data-t="next"]').click();
-    assert.equal(await holeIn('menu'), true, 'the language is in the menu');
-    assert.match(await page.locator('.pl-tour-card').innerText(), /Мәзір/);
+    for (const tab of ['learn', 'games', 'library', 'me']) {
+      await page.locator('.pl-tour-card [data-t="next"]').click();
+      assert.equal(await holeIn(tab), true, tab);
+    }
+    assert.match(await page.locator('.pl-tour-card').innerText(), /5 \/ 5/);
     assert.deepEqual(errors, []);
     await page.done();
   });
 
-  await t.test('a guest with coins sees the coin note next to sign-in in the sheet', async () => {
-    const {page} = await open('#home');
+  await t.test('a guest with coins sees the coin note next to sign-in', async () => {
+    const {page} = await open('#me');
+    assert.equal(await page.locator('#coins-note').isVisible(), false);
     await page.evaluate(() => window.SANA_COINS.earn('lesson', 'saka-issyk'));
     await page.waitForTimeout(300);
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    assert.equal(await page.locator('#menu-sheet #coins-note').isVisible(), true);
-    await page.locator('#menu-sheet .sheet-close').click();
-    assert.equal(await page.locator('#user-menu #coins-note').count(), 1);
-    await page.done();
-  });
-
-  await t.test('the menu tab does not cover the guide', async () => {
-    const {page} = await open('#home');
-    await page.evaluate(() => window.SANA_ONBOARD.tour());
-    await page.waitForTimeout(300);
-    await page.locator('.pl-tour-card [data-t="next"]').click();
-    await page.locator('.pl-tour-card [data-t="next"]').click();
-    await page.waitForTimeout(250);
-    await page.locator('#tabbar [data-tab="menu"]').click({force: true});
-    assert.equal(await visible(page, '#menu-sheet'), false);
-    assert.equal(await visible(page, '.pl-tour-card'), true);
-    await page.keyboard.press('Escape');
-    await page.locator('#tabbar [data-tab="menu"]').click();
-    assert.equal(await visible(page, '#menu-sheet'), true);
+    assert.equal(await page.locator('.me-account #coins-note').isVisible(), true);
+    assert.match(await page.locator('[data-me-level]').innerText(), /10 Сана-коин/);
     await page.done();
   });
 
@@ -251,18 +227,17 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     assert.equal(await visible(page, '#tabbar'), false);
     assert.equal(await visible(page, '#mast .nav'), true);
     assert.equal(await visible(page, '#mast .sana-language'), true);
+    assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(x => x.dataset.nav)), ['home', 'learn', 'games', 'library']);
     await page.setViewportSize({width: 390, height: 844});
     await page.waitForTimeout(200);
     assert.equal(await visible(page, '#tabbar'), true);
-    await page.locator('#tabbar [data-tab="menu"]').click();
+    assert.equal(await visible(page, '#user-button'), false);
     await page.setViewportSize({width: 1280, height: 900});
-    await page.waitForTimeout(200);
-    assert.equal(await visible(page, '#tabbar'), false);
-    assert.equal(await visible(page, '#menu-sheet'), false);
-    assert.equal(await visible(page, '#mast .nav'), true);
+    await page.evaluate(() => { location.hash = '#library'; });
+    await page.waitForTimeout(400);
     await page.locator('#user-button').click();
-    assert.equal(await page.locator('#user-menu #auth-slot').count(), 1);
-    assert.equal(await visible(page, '#user-menu'), true);
+    await page.waitForSelector('.me #auth-slot');
+    assert.equal(await page.locator('#user-button').getAttribute('aria-current'), 'page');
     assert.deepEqual(errors, []);
     await page.done();
   });

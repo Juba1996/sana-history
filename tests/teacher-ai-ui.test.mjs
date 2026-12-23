@@ -200,7 +200,7 @@ test('the teacher AI page', {skip: !chromium && 'playwright is not installed'}, 
 
   await t.test('the teacher dashboard links to the helpers', async () => {
     const {page} = await open('#home');
-    assert.ok(await page.locator('#user-menu a[href="#teacher-ai"]').count() >= 1);
+    assert.ok(await page.locator('#mast [data-nav="ai"][href="#teacher-ai"]').count() >= 1);
     await page.close();
   });
 

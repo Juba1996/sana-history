@@ -106,8 +106,9 @@ test('SANA Плюс pages', {skip: !chromium && 'playwright is not installed'}, 
 
   await t.test('the menu and the plans page lead to Plus', async () => {
     const {page, errors} = await open('#pricing');
-    assert.equal(await page.locator('#user-menu a[href="#plus"]').count(), 1);
     assert.equal(await page.locator('.plan a[href="#plus"]').count(), 1);
+    await page.evaluate(() => { location.hash = '#me'; });
+    await page.waitForSelector('.me-row[href="#plus"]');
     assert.deepEqual(errors, []);
     await page.close();
   });

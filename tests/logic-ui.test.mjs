@@ -56,17 +56,17 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
     return {page, errors, calls};
   }
   const text = (page, sel) => page.locator(sel).innerText();
-  const menu = page => page.locator('#menu-sheet a').evaluateAll(n => n.map(a => [a.getAttribute('href'), a.textContent.trim()]));
+  const menu = page => page.evaluate(() => { location.hash = '#me'; }).then(() => page.waitForSelector('.me-row')).then(() => page.locator('.me-row[href], #tabbar a').evaluateAll(n => n.map(a => [a.getAttribute('href'), (a.querySelector('b') || a).textContent.trim()])));
 
   await t.test('a student without a class: «Мой класс» asks for the code and shows no teacher tools', async () => {
     const {page, errors} = await open('#class', {user: person('student'), api: p => p === '/api/class' ? {teacher: {name: 'З'}, classes: []} : null});
     assert.equal(await text(page, 'h1'), 'Мой класс');
     assert.equal(await page.locator('.cls-join input[name="code"]').isVisible(), true);
     assert.equal(await page.locator('.cls-new, .cls-slides, a[href="#teacher-ai"]').count(), 0);
-    assert.deepEqual((await menu(page)).filter(([h]) => h === '#class'), [['#class', 'Мой класс']]);
     await page.locator('.cls-teach a').click();
     await page.waitForSelector('.cls-new');
     assert.equal(await text(page, 'h1'), 'Кабинет учителя');
+    assert.deepEqual((await menu(page)).filter(([h]) => h === '#class'), [['#class', 'Мой класс']]);
     assert.deepEqual(errors, []);
     await page.done();
   });
@@ -101,7 +101,7 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
     assert.equal(await text(page, 'h1'), 'Кабинет учителя');
     assert.equal(await page.locator('.cls-new').count(), 1);
     const links = await menu(page);
-    assert.ok(links.some(([h, name]) => h === '#class' && name === 'Мои классы') && links.some(([h]) => h === '#teacher-ai'));
+    assert.ok(links.some(([h, name]) => h === '#class' && name === 'Классы') && links.some(([h]) => h === '#teacher-ai'));
     assert.deepEqual(errors, []);
     await page.done();
   });
@@ -110,7 +110,9 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
     const empty = await open('#comics', {user: person('student'), api: p => p === '/api/comics' ? {configured: true, issues: [], planned: 15} : null});
     await empty.page.waitForSelector('.comics-hero');
     assert.equal(await empty.page.locator('a[href="#comics-admin"], .comics-card').count(), 0);
-    assert.ok(!(await menu(empty.page)).some(([h]) => h === '#comics'));
+    await empty.page.evaluate(() => { location.hash = '#library'; });
+    await empty.page.waitForSelector('.library-links');
+    assert.equal(await empty.page.locator('.library-links a[href="#comics"]').count(), 0);
     assert.deepEqual(empty.errors, []);
     await empty.page.done();
     const boss = await open('#comics', {user: person('student', {admin: true}), api: p => p === '/api/comics' ? {configured: true, issues: [], planned: 15} : null});
@@ -126,7 +128,7 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
 
   await t.test('the AI chat is in the library, not in the main menu, and says what it needs', async () => {
     const {page, errors} = await open('#library', {user: person('student'), width: 1280});
-    assert.equal(await page.locator('#mast .nav a[href="#ask"], #mast [data-nav="ask"]').count(), 0);
+    assert.equal(await page.locator('#mast .nav a[href="#ask"]').count(), 0);
     assert.equal(await page.locator('#main a[href="#ask"]').count(), 1);
     await page.evaluate(() => { location.hash = '#ask/abai'; });
     await page.waitForSelector('#ask-way');
@@ -194,6 +196,28 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
     assert.equal(await text(page, 'h1'), 'Кабинет учителя');
     assert.deepEqual(errors, []);
     await page.done();
+  });
+
+  await t.test('a teacher has four tools in the menu, on a computer and on a phone, and no word is cut', async () => {
+    for (const lang of ['kk', 'ru', 'en']) for (const role of ['teacher', 'student']) {
+      const {page, errors} = await open('#home', {user: person(role), store: {'sana-language': lang}, width: 360, api: p => p === '/api/class' ? {teacher: {name: 'А'}, classes: []} : null});
+      assert.deepEqual(await page.locator('#tabbar span').evaluateAll(n => n.filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)), [], lang + role);
+      if (role === 'teacher') {
+        assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#class/-/slides', '#teacher-ai']);
+        const on = () => page.locator('#tabbar [aria-current]').evaluateAll(n => n.map(a => a.dataset.tab));
+        assert.deepEqual(await on(), []);
+        for (const [hash, tab] of [['#class', 'class'], ['#class/-/homework', 'homework'], ['#class/-/slides', 'slides'], ['#teacher-ai', 'ai'], ['#library', 'me']]) {
+          await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(250);
+          assert.deepEqual(await on(), [tab], hash);
+        }
+        await page.evaluate(() => { location.hash = '#me'; }); await page.waitForSelector('.me-row');
+        const links = await page.locator('.me-row[href]').evaluateAll(n => n.map(a => a.getAttribute('href')));
+        for (const h of ['#home', '#library', '#games', '#ent']) assert.ok(links.includes(h), h);
+        assert.equal(links.includes('#class'), false);
+      }
+      assert.deepEqual(errors, []);
+      await page.done();
+    }
   });
 
   await t.test('every game of the hall has a rule for coins', async () => {

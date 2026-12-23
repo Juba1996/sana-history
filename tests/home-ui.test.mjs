@@ -180,7 +180,7 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     assert.match(await text(page, '.hm-class >> nth=0'), /<b>8 «А»<\/b>/);
     assert.match(await text(page, '.hm-class >> nth=1'), /3 ученика/);
     assert.equal(await page.locator('#homework-card').count(), 0);
-    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['home', 'class', 'homework', 'slides', 'menu']);
+    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['class', 'homework', 'slides', 'ai', 'me']);
     assert.ok(await screens(page) < 3, String(await screens(page)));
     await page.locator('.hm-lead a.hm-btn').click();
     await page.waitForSelector('.cls-hw');
@@ -229,10 +229,11 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     assert.match(page.url(), /#library$/);
     await page.goto(base + '#games'); await page.waitForTimeout(400);
     const games = await hrefs('#main a');
-    for (const h of ['#battle', '#territory', '#chess', '#forks', '#quest', '#legend', '#duel', '#timeline', '#costume', '#game', '#sound', '#practice']) assert.ok(games.includes(h), h);
+    for (const h of ['#battle', '#territory', '#chess', '#forks', '#quest', '#legend', '#duel', '#timeline', '#costume', '#game', '#sound']) assert.ok(games.includes(h), h);
     await page.goto(base + '#path/history'); await page.waitForTimeout(400);
     assert.equal(await page.locator('.path-page .diary').count(), 1);
-    assert.ok((await hrefs('#menu-sheet a')).includes('#tour'));
+    await page.goto(base + '#me'); await page.waitForTimeout(400);
+    assert.ok((await hrefs('#main a')).includes('#tour'));
     assert.equal(await page.evaluate(() => 'home' in document.documentElement.dataset), false, 'the new look stays on the home page');
     assert.deepEqual(errors, []);
     await page.done();

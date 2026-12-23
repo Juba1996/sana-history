@@ -42,8 +42,8 @@
         const skill=tutor.skills[type],count=tutor.catalog.filter(v=>v.task.type===type).length;
         const art=type==='map'?window.TARIH_ACTIVITIES.mapPreview():`<img src="${img(skill.art)}" alt="">`;
         return `<a class="lab-type lab-${type}" href="#practice/${type}"><div class="lab-type-image">${art}<span class="lab-emblem">${ic(skill.icon)}</span></div><div class="lab-type-copy"><small>${count} тапсырма</small><h3>${modes[type]}</h3><p>${descriptions[type]}</p></div></a>`;
-      }).join('')}</div></section>${window.TARIH_PLAY.gamesGrid({ic,img},true)}
-      ${window.TARIH_DISCOVERY.soundPanel({ic,img})}<section class="coach-panel"><div><div class="eyebrow">${ic('spark')} Бейімделетін жаттығу</div><h2>Жеке қайталау</h2>
+      }).join('')}</div></section>
+      <section class="coach-panel"><div><div class="eyebrow">${ic('spark')} Бейімделетін жаттығу</div><h2>Жеке қайталау</h2>
       <p>${tutor.reason(state,entry)}</p><p class="coach-pick">Ұсынылған дағды · <b>${tutor.skills[entry.task.type].name}</b></p>
       <a class="btn" href="#practice/adaptive">${ic('book')} ${state.practiceRun?.mode==='adaptive'&&!state.practiceRun.finished?'Қайталауды жалғастыру':'Қайталауды бастау'}</a>
       <a class="coach-method" href="#about">Ұсыныс қалай жасалады?</a></div>

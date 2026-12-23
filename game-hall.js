@@ -9,8 +9,7 @@
   ];
   const more=[
     ['game','people','collection',['Тұлғаны таны','Узнай личность','Who is it?'],['Тарихи бейнесі бар 70 тұлғадан 10 жұпты тап.','Найди 10 пар среди 70 личностей с портретами.','Find 10 pairs among 70 figures with portraits.']],
-    ['sound','music','music',['Дала әуендері','Мелодии степи','Steppe melodies'],['Аспапты немесе күйді тыңдап тап.','Послушай и угадай инструмент или кюй.','Listen and guess the instrument or the kui.']],
-    ['practice','era-ancient','compass',['Жаттығу алаңы','Тренировка','Practice'],['Оқиғаларды ретте, жұптарын тап, картадан қалаларды көрсет.','Расставь события по порядку, найди пары и города на карте.','Put events in order, match pairs and find cities on the map.']]
+    ['sound','music','music',['Дала әуендері','Мелодии степи','Steppe melodies'],['Аспапты немесе күйді тыңдап тап.','Послушай и угадай инструмент или кюй.','Listen and guess the instrument or the kui.']]
   ];
   const title=()=>pick('Ойындар','Игры','Games');
   const cards=({ic,img},list=entries)=>list.map(([id,art,icon,label,summary])=>`<a class="pl-game" href="#${id}" data-i18n-skip><div class="pl-game-art"><img src="${img(art)}" loading="lazy" alt=""><span>${ic(icon)}</span></div><div class="pl-game-copy"><h3>${pick(...label)}</h3><p>${pick(...summary)}</p></div></a>`).join('');

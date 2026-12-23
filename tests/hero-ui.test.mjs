@@ -125,8 +125,8 @@ test('the hero page', {skip: !chromium && 'playwright is not installed'}, async 
   });
 
   await t.test('the student menu links to the hero', async () => {
-    const {page} = await open('#home');
-    assert.ok(await page.locator('#user-menu a[href="#hero"]').count() >= 1);
+    const {page} = await open('#me');
+    assert.equal(await page.locator('.me-row[href="#hero"]').count(), 1);
     await page.close();
   });
 

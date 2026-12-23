@@ -119,8 +119,9 @@ test('sana-coins in the browser', {skip: !chromium && 'playwright is not install
     for (const kind of ['card', 'pet', 'frame', 'title']) assert.equal(await page.locator(`.shop-shelf[data-kind="${kind}"]`).count(), 1, kind);
     assert.equal(await page.locator('.shop-page .rw-pet-art').count(), 1, 'the pet stays, now next to its shop');
     assert.equal(await page.locator('[data-rw-tab="craft"], [data-rw-tab="trade"]').count(), 0, 'no crafting or trading any more');
-    assert.match(await page.locator('#user-menu').innerHTML(), /href="#shop"/);
-    assert.doesNotMatch(await page.locator('#user-menu').innerHTML(), /href="#workshop"/);
+    await page.evaluate(() => { location.hash = '#me'; });
+    await page.waitForSelector('.me-row[href="#shop"]');
+    assert.equal(await page.locator('a[href="#workshop"]').count(), 0);
     assert.deepEqual(errors, []);
     await page.close();
   });

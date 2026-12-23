@@ -142,45 +142,32 @@
   }
 
   /* ---------- guide: one card per menu group ---------- */
-  const STEPS = () => [
-    {sel: null, title: pick('Қош келдің!', 'Добро пожаловать!', 'Welcome!'),
-      text: pick('Сайт қалай құрылғанын бір минутта көрсетейік. Жоғарғы мәзір төрт бөлімге топталған.', 'За минуту покажем, как устроен сайт. Верхнее меню собрано в четыре раздела.', 'Here is how the site works, in a minute. The top menu is grouped into four sections.')},
-    {sel: '[data-nav="learn"]', open: 'learn', title: pick('1. Оқу', '1. Учёба', '1. Learn'),
-      text: pick('Оқу жолы — деңгейлер мен сабақтар, әр деңгейдің соңында сынақ. Жаттығу алаңы ең әлсіз дағдыңды ұсынады. ҰБТ — сынақ тест пен қателер дәптері.', 'Путь обучения — уровни и уроки, в конце каждого уровня проверка. Тренировка подбирает самый слабый навык. ЕНТ — пробный тест и тетрадь ошибок.', 'The learning path has levels and lessons with a checkpoint after each level. Practice picks your weakest skill. UNT has a mock test and a mistake notebook.')},
-    {sel: '[data-nav="library"]', open: 'library', title: pick('2. Кітапхана', '2. Библиотека', '2. Library'),
-      text: pick('Атлас бөлімдері, 100 тұлғаның өмірбаяны, 141 карта, уақыт таспасы, бейнелер — бәрі осында.', 'Разделы атласа, биографии 100 личностей, 141 карта, лента времени и видео — всё здесь.', 'Atlas sections, 100 biographies, 141 maps, the timeline and videos are all here.')},
-    {sel: '[data-nav="games"]', title: pick('3. Ойындар', '3. Игры', '3. Games'),
-      text: pick('Тарихи ойындар: шахмат, бекіністер, квест, сайыс және басқалары. Ойнап жүріп тарихты қайталайсың.', 'Исторические игры: шахматы, крепости, квест, дуэль и другие. Играешь — и повторяешь историю.', 'History games: chess, fortresses, a quest, duels and more. You review history as you play.')},
-    {sel: '[data-nav="worlds"]', title: pick('4. 3D әлемдер', '4. 3D-миры', '4. 3D worlds'),
-      text: pick('Ежелгі қалаларды 3D-де аралап, дәуірді ауыстырып көр. Мұражайлардың 3D-турлары да осында.', 'Гуляй по древним городам в 3D и переключай эпохи. Здесь же 3D-туры по музеям.', 'Walk through ancient cities in 3D and switch between periods. Museum 3D tours are here too.')},
-    {sel: '.user-wrap', title: pick('Сенің парақшаң', 'Твоя страница', 'Your page'),
-      text: pick('Ұпайлар, жинақ, дүкен, сынып және аккаунт осында. Бұл нұсқаулықты да осы жерден қайта ашасың.', 'Здесь очки, коллекция, магазин, класс и аккаунт. Отсюда же можно снова открыть эти подсказки.', 'Points, collection, shop, class and account live here. You can replay this guide from here too.')},
-    {sel: '.sana-language', title: pick('Тіл', 'Язык', 'Language'),
-      text: pick('Тілді кез келген уақытта осы жерден ауыстыра аласың. Сәтті оқу!', 'Язык можно сменить здесь в любой момент. Удачной учёбы!', 'Switch the language here at any time. Enjoy learning!')}
-  ];
-  /* on a phone (≤650px) the top menu is hidden: the steps point at the bottom bar, and what is not on it is in «Мәзір» */
+  const ME = () => [
+    {at: 'me', title: pick('«Мен» беті', 'Страница «Я»', 'The “Me” page'),
+      text: teacher() ? pick('Кітапхана, ойындар, аккаунт пен тіл осында. Бұл нұсқаулықты да осы жерден қайта ашасыз.', 'Здесь библиотека, игры, аккаунт и язык. Отсюда же можно снова открыть эти подсказки.', 'The library, games, your account and the language are here. You can replay this guide from here too.')
+        : pick('Сыныбың, кейіпкерің, жинағың, дүкен, аккаунт пен тіл осында. Бұл нұсқаулықты да осы жерден қайта ашасың.', 'Здесь твой класс, герой, коллекция, магазин, аккаунт и язык. Отсюда же можно снова открыть эти подсказки.', 'Your class, hero, collection, shop, account and language are here. You can replay this guide from here too.')}];
+  const teacher = () => window.SANA_AUTH?.user?.role === 'teacher';
+  const STEPS = () => teacher() ? [
+    {title: pick('Қош келдіңіз!', 'Добро пожаловать!', 'Welcome!'), text: pick('Мәзірде төрт құрал бар. Оларды бір минутта көрсетейік.', 'В меню четыре инструмента. Покажем их за минуту.', 'The menu has four tools. Here they are, in a minute.')},
+    {at: 'class', title: pick('Сыныптар', 'Классы', 'Classes'), text: pick('Сынып құрып, кодын оқушыларға беріңіз. Нәтижелер осында көрінеді.', 'Создайте класс и дайте ученикам код. Их результаты видны здесь.', 'Create a class and give the code to your students. Their results show up here.')},
+    {at: 'homework', title: pick('Тапсырма', 'Задания', 'Homework'), text: pick('Сабақтар мен сұрақтарды таңдап, мерзімін қойыңыз.', 'Выберите уроки и вопросы и поставьте срок.', 'Choose lessons and questions and set the due day.')},
+    {at: 'slides', title: pick('Слайдтар', 'Презентации', 'Slides'), text: pick('Сайт сабақ мәтінінен дайын презентация жинайды.', 'Сайт собирает готовую презентацию из текста урока.', 'The site makes ready slides from the lesson text.')},
+    {at: 'ai', title: pick('ИИ көмекші', 'ИИ-помощник', 'AI helper'), text: pick('Сабақ жоспарының жобасын, жеңілдетілген мәтін мен сұрақтар жасайды.', 'Делает черновик плана урока, упрощённый текст и вопросы.', 'Drafts a lesson plan, a simpler text and questions.')},
+    ...ME()] : [
+    {title: pick('Қош келдің!', 'Добро пожаловать!', 'Welcome!'), text: pick('Сайтта бес бөлім бар. Оларды бір минутта көрсетейік.', 'На сайте пять разделов. Покажем их за минуту.', 'The site has five sections. Here they are, in a minute.')},
+    {at: 'learn', title: pick('Оқу', 'Учёба', 'Learn'), text: pick('Сабақтар мен деңгей сынақтары, бүгінгі тапсырма, жаттығу және ҰБТ-ға дайындық осында.', 'Здесь уроки и проверки уровней, задание на сегодня, тренировка и подготовка к ЕНТ.', 'Lessons and level checks, today’s homework, practice and UNT preparation are here.')},
+    {at: 'games', title: pick('Ойындар', 'Игры', 'Games'), text: pick('Шахмат, бекіністер, квест, сайыс және басқалары. Ойын үшін Сана-коин аласың.', 'Шахматы, крепости, квест, дуэль и другие. За игры дают Сана-коины.', 'Chess, fortresses, a quest, duels and more. Games give you Sana-coins.')},
+    {at: 'library', title: pick('Кітапхана', 'Библиотека', 'Library'), text: pick('100 тұлғаның өмірбаяны, 141 карта, 3D әлемдер, уақыт таспасы мен бейнелер.', 'Биографии 100 личностей, 141 карта, 3D-миры, лента времени и видео.', '100 biographies, 141 maps, 3D worlds, the timeline and videos.')},
+    ...ME()];
+  /* the same place is a tab of the bottom bar on a phone (≤650px) and a link of the top row on a computer */
   const onPhone = () => matchMedia('(max-width:650px)').matches;
-  const TAB = {learn: 'learn', library: 'menu', games: 'games', worlds: 'menu', '.sana-language': 'menu'};
-  function phoneStep(step) {
-    const id = /data-nav="(\w+)"/.exec(step.sel || '')?.[1] || step.sel;
-    let tab = TAB[id];
-    if (tab && !document.querySelector(`#tabbar [data-tab="${tab}"]`)) tab = 'menu'; // a teacher's bar has other tabs
-    if (!step.sel) return {...step, text: pick('Сайт қалай құрылғанын бір минутта көрсетейік. Негізгі бөлімдер төменгі панельде, қалғаны — «Мәзір» ішінде.', 'За минуту покажем, как устроен сайт. Главные разделы — на нижней панели, остальное — в «Меню».', 'Here is how the site works, in a minute. The main sections are on the bottom bar, the rest is in “Menu”.')};
-    if (!tab) return step;
-    const more = id === '.sana-language' ? pick('Тілді «Мәзір» ішінен кез келген уақытта ауыстыра аласың. Сәтті оқу!', 'Язык можно сменить в «Меню» в любой момент. Удачной учёбы!', 'Switch the language in “Menu” at any time. Enjoy learning!')
-      : tab === 'menu' ? step.text + ' ' + pick('Ол «Мәзір» ішінде.', 'Это в «Меню».', 'It is in “Menu”.') : step.text;
-    return {...step, sel: null, open: null, tab, text: more};
-  }
-  const targetOf = step => step.tab ? document.querySelector(`#tabbar [data-tab="${step.tab}"]`) : step.sel && document.querySelector('#mast ' + step.sel);
+  const targetOf = ({at}) => at && document.querySelector(onPhone() ? `#tabbar [data-tab="${at}"]` : at === 'me' ? '#mast .user-wrap' : `#mast [data-nav="${at}"]`);
   let layer = null, steps = [], at = 0, ticker = 0;
   function rectOf(step) {
     const target = targetOf(step);
     if (!target || !target.getClientRects().length) return null;
-    const rs = [target.getBoundingClientRect()];
-    const menu = step.open && target.querySelector('.nav-menu:not([hidden])');
-    if (menu) rs.push(menu.getBoundingClientRect());
-    const l = Math.min(...rs.map(r => r.left)), t = Math.min(...rs.map(r => r.top));
-    return {left: l, top: t, width: Math.max(...rs.map(r => r.right)) - l, height: Math.max(...rs.map(r => r.bottom)) - t};
+    const {left, top, width, height} = target.getBoundingClientRect();
+    return {left, top, width, height};
   }
   function place() {
     if (!layer) return;
@@ -198,10 +185,8 @@
     if (n >= steps.length) return endTour();
     at = Math.max(0, n);
     const step = steps[at];
-    window.SANA_NAV?.close();
     const target = targetOf(step);
     target?.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'instant'});
-    if (step.open) setTimeout(() => { if (layer && steps[at] === step) { window.SANA_NAV?.open(step.open); place(); } }, 80);
     const last = at === steps.length - 1;
     layer.querySelector('.pl-tour-card').innerHTML = `<div class="pl-tour-step">${at + 1} / ${steps.length}</div><h2>${step.title}</h2><p>${step.text}</p>
       <div class="pl-row"><button type="button" class="outline-btn pl-small" data-t="prev" ${at ? '' : 'disabled'}>${pick('Артқа', 'Назад', 'Back')}</button><button type="button" class="btn pl-small" data-t="next">${last ? pick('Бастау', 'Начать', 'Start') : pick('Келесі', 'Далее', 'Next')}</button><button type="button" class="pl-tour-x" data-t="close" aria-label="${pick('Нұсқаулықты жабу', 'Закрыть подсказки', 'Close the guide')}">×</button></div>`;
@@ -218,7 +203,6 @@
   function endTour() {
     if (!layer) return;
     layer.remove(); layer = null; clearInterval(ticker);
-    window.SANA_NAV?.close();
     removeEventListener('resize', place); document.removeEventListener('keydown', keys, true);
     write({tour: 1});
   }
@@ -226,7 +210,7 @@
     endTour();
     if (location.hash && !/^#(home)?$/.test(location.hash)) location.hash = '#home';
     window.scrollTo({top: 0, behavior: 'instant'});
-    steps = onPhone() ? STEPS().map(phoneStep) : STEPS();
+    steps = STEPS();
     layer = document.createElement('div');
     layer.className = 'pl-tour ob-tour';
     layer.setAttribute('role', 'dialog');

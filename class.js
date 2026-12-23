@@ -293,7 +293,7 @@
         <td><button type="button" class="cls-x" data-class-act="remove" data-code="${c.code}" data-id="${st.id}" data-name="${esc(st.name)}" aria-label="${pick('Шығару', 'Удалить', 'Remove')}">×</button></td></tr>`;
     };
     return `<section class="cls-code-card"><div><span class="eyebrow">${pick('Сынып коды', 'Код класса', 'Class code')}</span><strong>${c.code}</strong>
-        <p>${pick('Оқушылар: «Мәзір» → «Менің сыныбым» → осы код және аты.', 'Ученикам: «Меню» → «Мой класс» → этот код и имя.', 'Students: “Menu” → “My class” → this code and their name.')}</p></div>
+        <p>${pick('Оқушылар: «Мен» → «Менің сыныбым» → осы код және аты.', 'Ученикам: «Я» → «Мой класс» → этот код и имя.', 'Students: “Me” → “My class” → this code and their name.')}</p></div>
         <div class="cls-code-actions"><button type="button" class="outline-btn" data-class-act="copy" data-code="${c.code}">${pick('Кодты көшіру', 'Скопировать код', 'Copy code')}</button><button type="button" class="outline-btn" data-class-act="refresh">${pick('Жаңарту', 'Обновить', 'Refresh')}</button></div></section>
       <div class="cls-tiles"><div><strong>${students.length}</strong><span>${pick('оқушы', 'учеников', 'students')}</span></div><div><strong>${s.tests}</strong><span>${pick('тест тапсырылды', 'тестов пройдено', 'tests taken')}</span></div>
         <div><strong>${s.tests ? s.avg + '%' : '—'}</strong><span>${pick('орташа нәтиже', 'средний результат', 'average score')}</span></div><div><strong>${s.last ? fmtDate(s.last) : '—'}</strong><span>${pick('соңғы белсенділік', 'последняя активность', 'last activity')}</span></div></div>

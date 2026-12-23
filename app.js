@@ -95,13 +95,12 @@
   const nextLesson = () => course.nextIn(preferredTrack(),state);
   function updateUser(){
     const coins=window.SANA_COINS?.view().balance||0;
-    if(el('user-level')) el('user-level').textContent=levelText();
+    if(el('user-level')) el('user-level').textContent=window.SANA_ME.levelText(xp());
     const chip=document.querySelector('#mast [data-coins]');if(chip)chip.textContent=coins;
-    const sheetLevel=document.querySelector('#menu-sheet [data-sheet-level]');if(sheetLevel)sheetLevel.textContent=levelText();
+    window.SANA_ME.update(xp());
     window.SANA_SHOP?.applyLook(state);
     const note=el('coins-note');
     if(note){note.hidden=!(coins>0&&window.SANA_AUTH?.enabled&&!window.SANA_AUTH?.user);note.textContent=tr('Кіргенде монеталарың аккаунтқа бір рет көшеді (ең көбі 500). Одан кейін басқа құрылғыдағы монеталар көшпейді.','При входе монеты переносятся в аккаунт один раз (не больше 500). Монеты с других устройств после этого не переносятся.','On sign-in your coins move to the account once (up to 500). Coins on other devices are not moved after that.');}
-    if(el('user-status')) el('user-status').textContent=`Аяқталған сабақтар: ${state.completed.length}/${total}. Тәжірибе ұпайы: ${xp()}.`;
     if(el('reading-unit-count')){
       const unit=course.lessonLocation.get(route()[1])?.unit;
       if(unit){
@@ -112,126 +111,55 @@
     }
   }
   const tr=(kk,ru,en)=>window.SANA_I18N?.pick(kk,ru,en)||kk;
-  /* Main menu in groups: what belongs together sits under one button, so the top row stays short. */
-  /* comics.js keeps the mark: the link appears by itself with the first published issue */
-  const comicsReady=()=>{try{return localStorage.getItem('comics-ready')==='1';}catch{return false;}};
-  const navGroups=()=>[
-    {id:'home',icon:'compass',label:tr('Басты бет','Главная','Home'),href:'#home',match:['home','about']},
-    {id:'learn',icon:'book',label:tr('Оқу','Учёба','Learn'),match:['path','practice','ent'],items:[
-      ['#path/'+preferredTrack().id,'map',tr('Оқу жолы','Путь обучения','Learning path'),tr('Деңгейлер, сабақтар және сынақтар','Уровни, уроки и проверки','Levels, lessons and checkpoints')],
-      ['#practice','compass',tr('Жаттығу алаңы','Тренировка','Practice'),tr('ЖИ ең әлсіз дағдыңды ұсынады','ИИ подбирает самый слабый навык','AI picks your weakest skill')],
-      ['#ent','scroll',tr('ҰБТ-ға дайындық','Подготовка к ЕНТ','UNT preparation'),tr('Сынақ тест және қателер дәптері','Пробный тест и тетрадь ошибок','Mock test and mistake notebook')],
-      ['#ent-plan','award',tr('ҰБТ жоспары','План к ЕНТ','UNT plan'),tr('Плюс: күн сайынғы жеке жоспар','Плюс: личный план на каждый день','Plus: a personal daily plan')]]},
-    {id:'library',icon:'collection',label:tr('Кітапхана','Библиотека','Library'),match:['people','maps','videos','comics','library','ask'],items:[
-      ['#library','history',tr('Атлас бөлімдері','Разделы атласа','Atlas sections'),tr('Тарих, салт-дәстүр, музыка, тіл…','История, традиции, музыка, язык…','History, traditions, music, language…')],
-      ['#people','people',tr('Тұлғалар','Личности','Figures'),tr('100 тұлғаның өмірбаяны','Биографии 100 личностей','Biographies of 100 figures')],
-      ['#maps','map',tr('Карталар','Карты','Maps'),tr('141 тарихи карта мен сызба','141 историческая карта и схема','141 historical maps and diagrams')],
-      ['#timeline','scroll',tr('Уақыт таспасы','Лента времени','Timeline'),tr('Оқиғалар мен тұлғалар бір шкалада','События и личности на одной шкале','Events and figures on one scale')],
-      ['#videos','spark',tr('Бейнелер','Видео','Videos'),tr('Тарих туралы бейнесабақтар','Видеоуроки по истории','History video lessons')],
-      ...(comicsReady()?[['#comics','book',tr('Комикстер','Комиксы','Comics'),tr('Тарих суреттер арқылы','История в картинках','History in pictures')]]:[])]},
-    {id:'games',icon:'award',label:window.SANA_GAME_HALL.title(),href:'#games',match:['games']},
-    {id:'worlds',icon:'architecture',label:tr('3D әлемдер','3D-миры','3D worlds'),href:'#worlds',match:['worlds']}
-  ];
-  function closeNav(except){document.querySelectorAll('#mast .nav-group').forEach(g=>{if(g===except)return;const b=g.querySelector('.nav-btn'),m=g.querySelector('.nav-menu');if(b&&m&&!m.hidden){m.hidden=true;b.setAttribute('aria-expanded','false');}});}
-  function placeNav(group){
-    const b=group.querySelector('.nav-btn'),m=group.querySelector('.nav-menu'),r=b.getBoundingClientRect();
-    const w=Math.min(320,innerWidth-24);m.style.width=w+'px';
-    m.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';m.style.top=(r.bottom+8)+'px';
-  }
-  function openNav(group,open=true){
-    closeNav(group);closeMenu();
-    const b=group.querySelector('.nav-btn'),m=group.querySelector('.nav-menu');
-    m.hidden=!open;b.setAttribute('aria-expanded',String(open));
-    if(open)placeNav(group);
-  }
-  /* ---------- phone (≤650px): the bottom bar and the «Мәзір» sheet; mobile.css shows them only there ---------- */
-  const phone=()=>matchMedia('(max-width:650px)').matches;
-  const levelText=()=>{const coins=window.SANA_COINS?.view().balance||0,lvl=window.SANA_COINS?.level(xp())||1;return tr(`${lvl}-деңгей · ${xp()} ұпай · ${coins} Сана-коин`,`Ур. ${lvl} · ${xp()} очков · ${coins} Сана-коинов`,`Lv ${lvl} · ${xp()} pts · ${coins} Sana-coins`);};
+  /* The main menu: five places for a student, four tools and the own page for a teacher. The same list draws the top row on a
+     computer and the bottom bar on a phone; the own page is the profile button and the last tab. */
   const homeworkHref=()=>{const id=window.SANA_HOMEWORK?.active?.(state);return id?'#homework/'+id:'#homework';};
   const teaching=()=>window.SANA_HOME.view(state).kind==='teacher';
-  function tabFor(active){
-    if(route()[0]==='homework')return 'homework';
-    if(teaching()&&route()[0]==='class')return {homework:'homework',slides:'slides'}[route()[2]]||'class';
-    if(teaching()&&active!=='home')return 'menu';
-    return navGroups().find(g=>g.match.includes(active))?.id.replace(/^(library|worlds)$/,'menu')||'menu';
+  const PLACE={};
+  for(const [place,views] of Object.entries({home:'home',learn:'path lesson checkpoint practice ent ent-plan homework',
+    games:'games battle territory chess forks game sound quest legend duel costume arena',
+    library:'library section people person maps timeline videos comics comics-admin ask worlds',
+    me:'me class classbattle collection shop hero certs cert plus pricing about privacy admin tour teacher-ai slides'}))for(const v of views.split(' '))PLACE[v]=place;
+  function placeNow(){
+    const [view,,part]=route();
+    if(!teaching())return PLACE[view||'home']||'home';
+    if(view==='class'||view==='classbattle')return {homework:'homework',slides:'slides'}[part]||'class';
+    return {'':'home',home:'home',slides:'slides','teacher-ai':'ai'}[view||'']||'me';
   }
-  function tabbar(active){
-    let bar=el('tabbar'),sheet=el('menu-sheet');
+  const places=()=>teaching()?[
+    ['class','#class','people',tr('Сыныптар','Классы','Classes')],['homework','#class/-/homework','check',tr('Тапсырма','Задания','Homework')],
+    ['slides','#class/-/slides','collection',tr('Слайдтар','Презентации','Slides')],['ai','#teacher-ai','spark',tr('ИИ көмекші','ИИ-помощник','AI helper')]]:[
+    ['home','#home','compass',tr('Басты бет','Главная','Home')],['learn','#path/'+preferredTrack().id,'book',tr('Оқу','Учёба','Learn')],
+    ['games','#games','award',window.SANA_GAME_HALL.title()],['library','#library','collection',tr('Кітапхана','Библиотека','Library')]];
+  /* the tabs of «Оқу»; inside a lesson or a running test nothing distracts */
+  function learnTabs(){
+    const [view,id]=route();
+    if(!['path','practice','ent','ent-plan','homework'].includes(view)||id&&!['path','homework'].includes(view))return '';
+    const tabs=[['path','#path/'+preferredTrack().id,tr('Сабақтар','Уроки','Lessons')],['homework',homeworkHref(),tr('Тапсырма','Задание','Homework')],['practice','#practice',tr('Жаттығу','Тренировка','Practice')],
+      ['ent','#ent',tr('ҰБТ','ЕНТ','UNT')],['ent-plan','#ent-plan',tr('Жоспар','План к ЕНТ','UNT plan')]];
+    return `<nav class="sec-tabs" aria-label="${tr('Оқу бөлімдері','Разделы учёбы','Learning sections')}" data-i18n-skip><div class="shell">${tabs.map(([v,href,text])=>`<a href="${href}"${v==='homework'?' data-homework':''}${v===view?' aria-current="page"':''}>${text}</a>`).join('')}</div></nav>`;
+  }
+  function tabbar(){
+    let bar=el('tabbar');
     if(!bar){bar=document.createElement('nav');bar.id='tabbar';bar.setAttribute('data-i18n-skip','');document.body.append(bar);}
-    if(!sheet){sheet=document.createElement('div');sheet.id='menu-sheet';sheet.className='menu-sheet';sheet.hidden=true;sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('data-i18n-skip','');document.body.append(sheet);}
     bar.setAttribute('aria-label',tr('Төменгі мәзір','Нижнее меню','Bottom menu'));
-    const on=tabFor(active),cur=id=>id===on?' aria-current="page"':'';
-    const tab=(id,href,icon,text)=>`<a href="${href}" data-tab="${id}"${cur(id)}>${ic(icon)}<span>${text}</span></a>`;
-    bar.innerHTML=tab('home','#home','compass',tr('Басты бет','Главная','Home'))+(teaching()?tab('class','#class','people',tr('Сыныптар','Классы','Classes'))+tab('homework','#class/-/homework','check',tr('Тапсырма','Задания','Homework'))+tab('slides','#class/-/slides','collection',tr('Слайдтар','Слайды','Slides')):tab('learn','#path/'+preferredTrack().id,'book',tr('Оқу','Учёба','Learn'))
-      +tab('games','#games','award',window.SANA_GAME_HALL.title())+tab('homework',homeworkHref(),'check',tr('Тапсырма','Задание','Homework')))
-      +`<button type="button" data-tab="menu" aria-controls="menu-sheet" aria-expanded="false"${cur('menu')}>${ic('menu')}<span>${tr('Мәзір','Меню','Menu')}</span></button>`;
-    bar.querySelector('[data-tab="menu"]').onclick=()=>sheet.hidden?openSheet():closeSheet();
-    const groups=navGroups(),item=(href,icon,text)=>`<a href="${href}">${ic(icon)}<span>${text}</span></a>`;
-    const lang=window.SANA_I18N;
-    sheet.setAttribute('aria-label',tr('Мәзір','Меню','Menu'));
-    sheet.innerHTML=`<div class="sheet-panel"><div class="sheet-head"><b>${tr('Мәзір','Меню','Menu')}</b><button type="button" class="sheet-close" aria-label="${tr('Жабу','Закрыть','Close')}">×</button></div><div class="sheet-body">
-      <p class="sheet-level" data-sheet-level>${levelText()}</p>
-      ${lang?`<label class="sheet-lang"><span>${lang.t('language')}</span><select>${[['kk','Қазақша'],['ru','Русский'],['en','English']].map(([c,n])=>`<option value="${c}" lang="${c}"${c===lang.lang?' selected':''}>${n}</option>`).join('')}</select></label>`:''}
-      <section><h3>${tr('Бөлімдер','Разделы','Sections')}</h3>${groups.filter(g=>!g.items).map(g=>item(g.href,g.icon,g.label)).join('')}</section>
-      ${groups.filter(g=>g.items).map(g=>`<section><h3>${g.label}</h3>${g.items.map(([href,icon,title])=>item(href,icon,title)).join('')}</section>`).join('')}
-      <section><h3>${tr('Менің парақшам','Моя страница','My page')}</h3>${item('#collection','collection',tr('Жинақ','Коллекция','Collection'))}${item('#shop','box',tr('Дүкен','Магазин','Shop'))}${item('#hero','people',tr('Кейіпкерім','Мой герой','My hero'))}${teaching()?item('#class','people',tr('Сыныптарым','Мои классы','My classes'))+item('#teacher-ai','spark',tr('ИИ көмекші','ИИ-помощник','AI helper')):item('#class','people',tr('Менің сыныбым','Мой класс','My class'))}${window.SANA_AUTH?.user?.admin?item('#admin','lock',tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')):''}${item('#about','scroll',tr('Жоба және дереккөздер','О проекте и источники','About and sources'))}${item('#privacy','lock',tr('Деректерді қорғау','Защита данных','Data protection'))}${item('#pricing','diamond',tr('Тарифтер','Тарифы','Pricing'))}${item('#plus','spark','SANA Плюс')}${item('#certs','award',tr('Сертификаттар','Сертификаты','Certificates'))}${item('#tour','compass',tr('Жобамен 2 минутта таныс','Знакомство с проектом за 2 минуты','See the project in 2 minutes'))}<button type="button" class="sheet-guide">${ic('spark')}<span>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</span></button></section>
-      <div class="sheet-auth"></div></div></div>`;
-    sheet.querySelector('.sheet-close').onclick=()=>closeSheet(true);
-    sheet.querySelector('.sheet-guide').onclick=()=>{closeSheet();window.SANA_ONBOARD?.tour();};
-    sheet.querySelector('select')?.addEventListener('change',e=>{closeSheet();lang.setLang(e.target.value);lang.mount();});
-    sheet.onclick=e=>{if(e.target===sheet)closeSheet(true);};
+    const now=placeNow();
+    bar.innerHTML=[...places(),['me','#me','diamond',tr('Мен','Я','Me')]].map(([id,href,icon,text])=>`<a href="${href}" data-tab="${id}"${id===now?' aria-current="page"':''}>${ic(icon)}<span>${text}</span></a>`).join('');
   }
-  /* the sign-in block (#auth-slot, filled by auth.js) and the coin note above it move into the sheet while it is open and back into the user menu after */
-  function openSheet(){
-    const sheet=el('menu-sheet');if(!sheet||document.querySelector('.ob-tour'))return; // the guide is explaining the tabs: the sheet would cover its card
-    closeNav();closeMenu();
-    sheet.querySelector('.sheet-auth').append(...[el('coins-note'),el('auth-slot')].filter(Boolean));
-    sheet.querySelector('[data-sheet-level]').textContent=levelText();
-    sheet.hidden=false;document.body.classList.add('sheet-open');
-    document.querySelector('#tabbar [data-tab="menu"]')?.setAttribute('aria-expanded','true');
-    sheet.querySelector('.sheet-close').focus({preventScroll:true});
-  }
-  function closeSheet(refocus){
-    const sheet=el('menu-sheet');if(!sheet||sheet.hidden)return;
-    if(el('user-menu'))el('user-menu').append(...[el('coins-note'),el('auth-slot')].filter(Boolean));
-    sheet.hidden=true;document.body.classList.remove('sheet-open');
-    const btn=document.querySelector('#tabbar [data-tab="menu"]');btn?.setAttribute('aria-expanded','false');
-    if(refocus)btn?.focus({preventScroll:true});
-  }
-  addEventListener('resize',()=>{if(!phone())closeSheet();});
-  /* on window, in capture: before access.js, which stops the click on a locked link and opens the sign-in window */
-  addEventListener('click',e=>{if(e.target.closest?.('#menu-sheet a'))closeSheet();},true);
-  addEventListener('sana:classhomework',()=>teaching()||document.querySelector('#tabbar [data-tab="homework"]')?.setAttribute('href',homeworkHref()));
-  function header(active){
-    closeSheet();
-    const groups=navGroups();
-    const link=(href,icon,text,cls)=>`<a href="${href}" ${cls?'class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`;
-    const navHtml=groups.map(g=>{
-      const on=g.match.includes(active);
-      if(!g.items)return `<span class="nav-group" data-nav="${g.id}">${link(g.href,g.icon,g.label,on)}</span>`;
-      return `<span class="nav-group" data-nav="${g.id}"><button type="button" class="nav-btn${on?' active':''}" aria-expanded="false" aria-controls="nav-${g.id}" ${on?'aria-current="page"':''}>${ic(g.icon)}${g.label}${ic('down')}</button><span class="nav-menu" id="nav-${g.id}" hidden>${g.items.map(([href,icon,title,note])=>`<a href="${href}" class="nav-item"><span class="nav-item-icon">${ic(icon)}</span><span><strong>${title}</strong><small>${note}</small></span></a>`).join('')}</span></span>`;
-    }).join('');
-    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA${window.SANA_HOME.star()}History</span></a><nav class="nav nav-grouped" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><button class="user" id="user-button" aria-controls="user-menu" aria-expanded="false" aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span>${ic('down')}</button><div class="user-menu" id="user-menu" hidden><b>Оқушы күнделігі</b><p id="user-status"></p><a href="#collection">Жинақты ашу</a><a href="#shop" data-i18n-skip>${tr('Дүкен','Магазин','Shop')}</a><a href="#hero" data-i18n-skip>${tr('Кейіпкерім','Мой герой','My hero')}</a>${teaching()?`<a href="#class" data-i18n-skip>${tr('Сыныптарым','Мои классы','My classes')}</a><a href="#teacher-ai" data-i18n-skip>${tr('ИИ көмекші','ИИ-помощник','AI helper')}</a>`:`<a href="#class" data-i18n-skip>${tr('Менің сыныбым','Мой класс','My class')}</a>`}${window.SANA_AUTH?.user?.admin?`<a href="#admin" data-i18n-skip>${tr('Пайдаланушылар (әкімші)','Пользователи (админ)','Users (admin)')}</a>`:''}<a href="#about">Жоба және дереккөздер</a><a href="#pricing">Тарифтер</a><a href="#plus" data-i18n-skip>SANA Плюс</a><a href="#certs" data-i18n-skip>${tr('Сертификаттар','Сертификаты','Certificates')}</a><a href="#tour" data-i18n-skip>${tr('Жобамен 2 минутта таныс','Знакомство с проектом за 2 минуты','See the project in 2 minutes')}</a><button type="button" class="user-menu-guide" data-i18n-skip>${tr('Сайт нұсқаулығын қайта көру','Пройти подсказки заново','Replay the site guide')}</button><p class="coins-note" id="coins-note" data-i18n-skip hidden></p><div id="auth-slot" data-i18n-skip></div></div></div></div>`;
-    el('user-button').onclick=()=>{if(phone()){openSheet();return;}closeNav();const menu=el('user-menu');menu.hidden=!menu.hidden;el('user-button').setAttribute('aria-expanded',String(!menu.hidden));};
-    el('mast').querySelector('.user-menu-guide').onclick=()=>{closeMenu();window.SANA_ONBOARD?.tour();};
-    el('mast').querySelectorAll('.nav-group').forEach(g=>{
-      const b=g.querySelector('.nav-btn');if(!b)return;
-      b.onclick=()=>openNav(g,g.querySelector('.nav-menu').hidden);
-      g.querySelector('.nav-menu').addEventListener('click',e=>{if(e.target.closest('a'))closeNav();});
-    });
-    el('mast').querySelector('.nav').addEventListener('scroll',()=>closeNav(),{passive:true});
-    tabbar(active);
+  addEventListener('sana:classhomework',()=>document.querySelectorAll('[data-homework]').forEach(a=>a.setAttribute('href',homeworkHref())));
+  function header(){
+    const now=placeNow();
+    const navHtml=places().map(([id,href,icon,text])=>`<a href="${href}" data-nav="${id}"${id===now?' class="active" aria-current="page"':''}>${ic(icon)}${text}</a>`).join('');
+    el('mast').innerHTML=`<div class="shell mast-inner"><a class="brand" href="#home" aria-label="SANA History — басты бет"><img src="assets/mark.svg" alt=""><span class="brand-text">SANA${window.SANA_HOME.star()}History</span></a><nav class="nav" aria-label="${tr('Негізгі мәзір','Главное меню','Main menu')}" data-i18n-skip>${navHtml}</nav><div class="user-wrap"><a class="user" id="user-button" href="#me"${now==='me'?' aria-current="page"':''} aria-label="Менің парақшам"><span class="user-emblem">${ic('diamond')}</span><span class="user-name">Оқушы<small id="user-level"></small></span></a></div></div>${learnTabs()}`;
+    tabbar();
     updateUser();
     window.SANA_HOME.coins(state);
     window.SANA_AUTH?.mount();
     window.SANA_SHOP?.applyLook(state);
+    const tab=document.querySelector('#mast .sec-tabs [aria-current]');if(tab)tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.clientWidth/2+tab.offsetWidth/2;
   }
-  window.SANA_NAV={open:id=>{const g=document.querySelector(`#mast .nav-group[data-nav="${id}"]`);if(g&&g.querySelector('.nav-menu'))openNav(g,true);},close:()=>closeNav(),place:()=>document.querySelectorAll('#mast .nav-group').forEach(g=>{const m=g.querySelector('.nav-menu');if(m&&!m.hidden)placeNav(g);})};
-  addEventListener('resize',()=>window.SANA_NAV.place());
-  function closeMenu(){if(el('user-menu')&&!el('user-menu').hidden){el('user-menu').hidden=true;el('user-button').setAttribute('aria-expanded','false');}}
-  document.addEventListener('click',e=>{if(!e.target.closest('.user-wrap'))closeMenu();if(!e.composedPath().some(n=>n.classList?.contains('nav-group')||n.classList?.contains('ob-tour')))closeNav();const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
+  document.addEventListener('click',e=>{const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
   document.addEventListener('submit',e=>{const quiz=el('quiz');if(quiz&&e.composedPath().includes(quiz))queueMicrotask(()=>window.SANA_I18N?.translate(quiz));});
-  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(el('menu-sheet')&&!el('menu-sheet').hidden){closeSheet(true);return;}const open=document.querySelector('#mast .nav-menu:not([hidden])');if(open){closeNav();open.parentElement.querySelector('.nav-btn').focus();return;}if(el('user-menu')&&!el('user-menu').hidden){closeMenu();el('user-button').focus();}});
   el('foot').innerHTML=`<div class="shell foot-inner"><a class="foot-brand" href="#home"><img src="assets/mark.svg" alt="">SANA History</a><a class="foot-project" href="#about">Жоба және дереккөздер</a><a class="foot-project" href="#pricing">Тарифтер</a><a class="foot-project" href="#privacy">Деректерді қорғау</a><span class="foot-note">${ic('map')} Қазақстан тарихы мен мәдениетінің атласы</span></div>`;
   function categoryCard(c){
     return `<a class="cat-card" href="${c.id==='people'?'#people/all':'#section/'+c.id}"><div class="cat-art"><img src="${thumb(c.id)}" alt="" loading="lazy" ${c.id==='people'?'style="object-position:50% 26%"':''}><span class="cat-sigil">${ic(c.id)}</span></div><div class="cat-body"><span lang="kk" class="kz">${meta[c.id][0]}</span><h3>${esc(c.name)}</h3><p>${meta[c.id][1]}</p><div class="cat-foot"><span>${ic('book')}${c.id==='people'?'100 тұлға':c.lessons.length+' сабақ'}</span>${ic('right')}</div></div></a>`;
@@ -247,7 +175,15 @@
   function libraryPage(){
     const title=tr('Кітапхана','Библиотека','Library');
     const link=(href,icon,name,note)=>`<a href="${href}" class="atlas-home-link" data-i18n-skip><span class="atlas-home-icon">${ic(icon)}</span><span><strong>${name}</strong><small>${note}</small></span></a>`;
-    const items=navGroups().find(g=>g.id==='library').items.slice(1);
+    /* comics.js keeps the mark: the link appears by itself with the first published issue */
+    let comics=false;try{comics=localStorage.getItem('comics-ready')==='1';}catch{}
+    const items=[
+      ['#people','people',tr('Тұлғалар','Личности','Figures'),tr('100 тұлғаның өмірбаяны','Биографии 100 личностей','Biographies of 100 figures')],
+      ['#maps','map',tr('Карталар','Карты','Maps'),tr('141 тарихи карта мен сызба','141 историческая карта и схема','141 historical maps and diagrams')],
+      ['#worlds','architecture',tr('3D әлемдер','3D-миры','3D worlds'),tr('Қалалар мен музейлер','Города и музеи','Cities and museums')],
+      ['#timeline','scroll',tr('Уақыт таспасы','Лента времени','Timeline'),tr('Оқиғалар мен тұлғалар бір шкалада','События и личности на одной шкале','Events and figures on one scale')],
+      ['#videos','spark',tr('Бейнелер','Видео','Videos'),tr('Тарих туралы бейнесабақтар','Видеоуроки по истории','History video lessons')],
+      ...(comics?[['#comics','book',tr('Комикстер','Комиксы','Comics'),tr('Тарих суреттер арқылы','История в картинках','History in pictures')]]:[])];
     el('main').innerHTML=`<div class="shell inner library-page"><h1 class="page-title" data-i18n-skip>${title}</h1><div class="library-links">${items.map(i=>link(i[0]==='#people'?'#people/all':i[0],...i.slice(1))).join('')}</div>
       <h2 class="library-head">Атлас бөлімдері</h2><div class="library-sections">${keys.map(id=>categoryCard(category(id))).join('')}</div>${window.TARIH_ASK.homeLink(context())}</div>`;
     return title;
@@ -420,7 +356,7 @@
   }
   /* a page whose files are still on the way (later.js) */
   function waitPage(){
-    header(route()[0]);
+    header();
     el('main').innerHTML=`<div class="boot" role="status" data-i18n-skip><i></i><p>${tr('Жүктелуде…','Загружается…','Loading…')}</p></div>`;
     window.SANA_I18N?.mount();
     const box=el('main').firstElementChild;
@@ -437,7 +373,7 @@
     if(view==='home'&&id==='catalog'){location.replace('#library');return;}
     if(view&&view!=='home')delete document.documentElement.dataset.home;
     if(window.SANA_ACCESS&&!window.SANA_ACCESS.allowed(view,id,stage)){
-      header(view==='person'?'people':view==='sound'||view==='game'?'practice':view);window.SANA_ACCESS.lockPage(context());
+      header();window.SANA_ACCESS.lockPage(context());
       title=tr('Тіркелгеннен кейін ашылады','Откроется после регистрации','Opens after you register');
       document.title=title+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});return;
     }
@@ -447,24 +383,25 @@
       const track=course.tracks.find(t=>t.id===id)||preferredTrack();
       if(rememberTrack && state.lastTrack!==track.id){state.lastTrack=track.id;save();}
       const unit=track.units.find(u=>u.id===stage)||track.units[course.currentIndex(track,state)];
-      header('path');title=unit.name;
+      header();title=unit.name;
       if(view==='checkpoint'){journey.checkpoint(track,unit,context());window.SANA_LESSON_REVIEW?.attach(el('exam-quiz'),unit.lessons.map((l,i)=>{const which=l.activity?'activity':i%2===0?'practice':'main';return {which,q:which==='main'?l:l[which],lesson:l};}),{exam:true});}
       else{journey.pathPage(track,unit,context());el('main').querySelector('.path-page').insertAdjacentHTML('beforeend',diary());}
     }
-    else if(view==='people'){header('people');title=window.TARIH_ATLAS.atlasPage(id,context());}
-    else if(view==='person'){header('people');title=window.TARIH_ATLAS.profile(id,context());}
-    else if(view==='game'){header('practice');window.TARIH_ATLAS.game(context());title='Тұлғаны таны';}
-    else if(view==='sound'){header('practice');dispose=window.TARIH_SOUND.render(context(),id)||(()=>{});title=id==='kui'?'Күйді тап':id==='instruments'?'Аспапты таны':'Дала әуендері';}
-    else if(view==='practice'){header('practice');window.TARIH_PRACTICE.render(id,context());title='Жаттығу алаңы';}
-    else if(view==='ask'){header('ask');title=window.TARIH_ASK.render(id,context());dispose=window.TARIH_INTERVIEW.dispose;}
-    else if(view==='maps'){header('maps');dispose=window.TARIH_MAP_LIBRARY.render(context(),id);title='Тарихи карталар';}
-    else if(view==='about'){header('about');window.TARIH_PRACTICE.about(context());title='Жоба және дереккөздер';}
-    else if(view==='section'&&c){header(c.id==='people'?'people':'library');library(c,stage);title=c.name;}
-    else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header(c.id==='people'?'people':'path');dispose=lesson(c,l,stage)||(()=>{});title=l.title;}
-    else if(view==='collection'){header(view);el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
-    else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header(['battle','territory','chess','forks'].includes(view)?'games':def.nav||'practice');const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
-    else if(view==='library'){header('library');title=libraryPage();}
-    else{header('home');home();}
+    else if(view==='people'){header();title=window.TARIH_ATLAS.atlasPage(id,context());}
+    else if(view==='person'){header();title=window.TARIH_ATLAS.profile(id,context());}
+    else if(view==='game'){header();window.TARIH_ATLAS.game(context());title='Тұлғаны таны';}
+    else if(view==='sound'){header();dispose=window.TARIH_SOUND.render(context(),id)||(()=>{});title=id==='kui'?'Күйді тап':id==='instruments'?'Аспапты таны':'Дала әуендері';}
+    else if(view==='practice'){header();window.TARIH_PRACTICE.render(id,context());title='Жаттығу алаңы';}
+    else if(view==='ask'){header();title=window.TARIH_ASK.render(id,context());dispose=window.TARIH_INTERVIEW.dispose;}
+    else if(view==='maps'){header();dispose=window.TARIH_MAP_LIBRARY.render(context(),id);title='Тарихи карталар';}
+    else if(view==='about'){header();window.TARIH_PRACTICE.about(context());title='Жоба және дереккөздер';}
+    else if(view==='section'&&c){header();library(c,stage);title=c.name;}
+    else if(view==='lesson'&&c){const l=c.lessons.find(l=>l.id===id);header();dispose=lesson(c,l,stage)||(()=>{});title=l.title;}
+    else if(view==='collection'){header();el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
+    else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header();const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
+    else if(view==='me'){header();title=window.SANA_ME.render({...context(),xp:xp(),total,teacher:teaching(),homework:homeworkHref(),learn:preferredTrack().id});}
+    else if(view==='library'){header();title=libraryPage();}
+    else{header();home();}
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});
   }
   window.addEventListener('hashchange',()=>{render();el('main').focus({preventScroll:true});});
@@ -473,7 +410,7 @@
   window.addEventListener('sana:coinswelcomed',()=>{state=readState();state.mats=Object.fromEntries(Object.keys(materials).map(id=>[id,0]));state.crafted={};save();});
   window.addEventListener('sana:authchange',()=>{
     /* a guest's phone already in a live battle stays there: drawing the page again would enter the room twice */
-    if(!window.SANA_AUTH?.user&&/^#classbattle\/live\b/.test(location.hash)&&document.querySelector('.cbl-phone')){header('ent');window.SANA_I18N?.mount();return;}
+    if(!window.SANA_AUTH?.user&&/^#classbattle\/live\b/.test(location.hash)&&document.querySelector('.cbl-phone')){header();window.SANA_I18N?.mount();return;}
     const y=window.scrollY;render(false);window.scrollTo({top:y,behavior:'instant'});});
   document.querySelector('.skip').onclick=e=>{e.preventDefault();el('main').focus();};
   window.addEventListener('storage',e=>{if(e.key===storeKey){state=readState();if(location.hash.startsWith('#slides/'))updateUser();else render(false);}}); // a show keeps its slide
