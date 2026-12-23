@@ -1,0 +1,32 @@
+/* lessons by school class (school-grades.js) */
+.gr-page{max-width:920px}
+.gr-lead{margin:0 0 12px;color:var(--muted)}
+.gr-pick{display:grid;grid-template-columns:repeat(7,1fr);max-width:640px;border:1.5px solid #6f87a6;border-radius:9px;overflow:hidden}
+.gr-pick a{display:grid;place-items:center;min-height:62px;font:600 1.75rem/1 var(--serif);color:#fbf3e0}
+.gr-pick a+a{border-left:1.5px solid #6f87a6}
+.gr-pick a:hover{background:#1d3352}.gr-pick a:focus-visible{outline-offset:-4px}
+.gr-pick [aria-current]{background:#e4b64c;color:#13212f}.gr-pick [aria-current]:hover{background:#e4b64c}
+.gr-list{margin-top:30px}
+.gr-list h2{margin:0 0 6px}.gr-list>p{margin:0;max-width:66ch;color:var(--muted);line-height:1.55}
+.gr-list ol{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--line)}
+.gr-row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.gr-para{color:var(--gold);font-weight:600;font-size:.95rem}
+.gr-name{color:#fbf3e0;font-weight:600;line-height:1.4;padding:8px 0}.gr-name:hover{text-decoration:underline}
+.gr-acts{display:flex;align-items:center;gap:18px}.gr-acts a{margin:0;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}.gr-acts .outline-btn{padding:6px 16px}
+.gr-any .gr-row{grid-template-columns:minmax(0,1fr) auto}
+.gr-any summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;font:600 1.35rem/1.2 var(--serif);color:#fbf3e0}
+.gr-any summary span{color:var(--muted);font:600 1rem/1 var(--sans)}
+.gr-any[open] summary{margin-bottom:4px}
+.gr-any summary::-webkit-details-marker{display:none}.gr-any summary{list-style:none}
+.gr-any summary::after{content:"";width:9px;height:9px;margin:-4px 0 0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.gr-any[open] summary::after{margin-top:4px;transform:rotate(-135deg)}
+.gr-source .text-link{display:inline;margin:0;min-height:0;font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.gr-list .gr-source{margin-top:16px;font-size:.93rem}
+.gr-course{margin:30px 0 0;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center}
+.gr-course .text-link{margin:0;display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:650px){
+  .gr-pick a{min-height:52px;font-size:1.4rem}
+  .gr-row,.gr-any .gr-row{grid-template-columns:minmax(0,1fr);gap:2px}
+  .gr-name{padding:2px 0 8px}
+  .gr-course{display:grid;gap:0}
+}

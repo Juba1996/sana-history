@@ -107,7 +107,7 @@
      computer and the bottom bar on a phone; the own page is the profile button and the last tab. */
   const teaching=()=>window.SANA_HOME.view(state).kind==='teacher';
   const PLACE={};
-  for(const [place,views] of Object.entries({home:'home',learn:'path lesson checkpoint practice ent ent-plan homework',
+  for(const [place,views] of Object.entries({home:'home',learn:'path lesson checkpoint practice ent ent-plan homework grade',
     games:'games battle territory chess forks game sound quest legend duel costume arena',
     library:'library section people person maps timeline videos comics comics-admin ask worlds',
     me:'me class classbattle collection shop hero certs cert plus pricing about privacy admin tour teacher-ai slides'}))for(const v of views.split(' '))PLACE[v]=place;
@@ -115,11 +115,11 @@
     const [view,id,part]=route();
     if(!teaching())return PLACE[view||'home']||'home';
     if(view==='class')return id==='-'&&{homework:'homework',slides:'slides'}[part]||'class';
-    return {'':'home',home:'home',classbattle:'class',slides:'slides','teacher-ai':'ai',path:'lessons',lesson:'lessons',checkpoint:'lessons',section:'lessons'}[view||'']||'me';
+    return {'':'home',home:'home',classbattle:'class',slides:'slides','teacher-ai':'ai',grade:'lessons',path:'lessons',lesson:'lessons',checkpoint:'lessons',section:'lessons'}[view||'']||'me';
   }
   const places=()=>teaching()?[
     ['class','#class','people',tr('Сыныптар','Классы','Classes')],['homework','#class/-/homework','check',tr('Тапсырма','Задания','Homework')],
-    ['lessons','#path/'+preferredTrack().id,'book',tr('Сабақтар','Уроки','Lessons')],
+    ['lessons','#grade','book',tr('Сабақтар','Уроки','Lessons')],
     ['slides','#class/-/slides','collection',tr('Слайдтар','Презентации','Slides')],['ai','#teacher-ai','spark',tr('ИИ көмекші','ИИ-помощник','AI helper')]]:[
     ['home','#home','compass',tr('Басты бет','Главная','Home')],['learn','#path/'+preferredTrack().id,'book',tr('Оқу','Учёба','Learn')],
     ['games','#games','award',window.SANA_GAME_HALL.title()],['library','#library','collection',tr('Кітапхана','Библиотека','Library')]];
@@ -404,6 +404,7 @@
     else if(view==='collection'){header();el('main').innerHTML='<div class="shell inner" id="rewards-root"></div>';const off=window.renderRewards(el('rewards-root'),state,save,view,id,context());const bought=boughtCards();dispose=()=>{bought();off?.();};title='Жинақ';}
     else if(window.TARIH_PLAY.routes[view]){const def=window.TARIH_PLAY.routes[view];header();const r=def.render(id,context())||{};title=r.title||'Ойындар';if(r.dispose)dispose=r.dispose;}
     else if(view==='me'){header();title=window.SANA_ME.render({...context(),total,teacher:teaching()});}
+    else if(view==='grade'){header();title=window.SANA_GRADES.render(id,{teacher:teaching()});}
     else if(view==='library'){header();title=libraryPage();}
     else{header();home();}
     document.title=(window.SANA_I18N?.ui(title)||title)+' · SANA History';window.SANA_I18N?.mount();window.scrollTo({top:0,behavior:'instant'});

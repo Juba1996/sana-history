@@ -153,8 +153,8 @@ test('order for the teacher in the browser', {skip: !chromium && 'playwright is 
   await t.test('the menu: five places on a computer, on a phone the AI helper is on the home page and in «Я»', async () => {
     for (const lang of ['kk', 'ru', 'en']) for (const width of [360, 900, 1280]) {
       const {page, end} = await open('#home', {lang, width});
-      assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#path/history', '#class/-/slides', '#teacher-ai']);
-      assert.deepEqual(await page.locator('#tabbar a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#path/history', '#class/-/slides', '#me']);
+      assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#grade', '#class/-/slides', '#teacher-ai']);
+      assert.deepEqual(await page.locator('#tabbar a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#grade', '#class/-/slides', '#me']);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, lang + width);
       if (width > 820) assert.equal(await page.locator('#mast .nav a').evaluateAll(n => new Set(n.map(a => Math.round(a.getBoundingClientRect().top))).size), 1, 'one row ' + lang + width);
       if (width > 820) assert.equal(await page.locator('#mast .nav a').evaluateAll(n => n.every(a => a.getClientRects().length === 1 && a.offsetHeight < 60)), true, 'no word wraps ' + lang + width);

@@ -217,13 +217,12 @@
   const HWC = () => globalThis.SANA_HOMEWORK_CORE;
   const dayAt = offset => window.SANA_COIN_RULES.dayKey(Date.now() + offset * 86400e3);
   const lessonName = l => (window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(l) : l).title;
-  const unitName = u => (window.SANA_I18N?.ui ? window.SANA_I18N.ui(u.name) : u.name);
   const lessonById = id => window.TARIH_COURSE?.units.flatMap(u => u.lessons).find(l => l.id === id);
-  function lessonSelect(required, chosen = '') {
-    const units = window.TARIH_COURSE?.units || [];
+  /* the lessons of the class's own grade come first (school-grades.js) */
+  function lessonSelect(required, chosen = '', grades = []) {
     return `<select name="lesson" ${required ? 'required' : ''} aria-label="${pick('Сабақ', 'Урок', 'Lesson')}">
       <option value="">${required ? pick('Сабақты таңдаңыз', 'Выберите урок', 'Choose a lesson') : pick('— тағы бір сабақ (міндетті емес)', '— ещё урок (не обязательно)', '— another lesson (optional)')}</option>
-      ${units.map(u => `<optgroup label="${esc(unitName(u))}">${u.lessons.map(l => `<option value="${esc(l.id)}"${l.id === chosen ? ' selected' : ''}>${esc(lessonName(l))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+      ${window.SANA_GRADES.groups(grades).map(g => `<optgroup label="${esc(g.name)}">${g.lessons.map(l => `<option value="${esc(l.id)}"${l.id === chosen ? ' selected' : ''}>${esc(lessonName(l))}</option>`).join('')}</optgroup>`).join('')}</select>`;
   }
   /* the homework of one class (its tab) or of all classes («Задания»): the form, then the list, the newest first and open */
   function homeworkView(classes, {all = false, lesson = ''} = {}) {
@@ -248,14 +247,14 @@
         <p class="cls-hw-actions"><button type="button" class="outline-btn" data-class-act="delete-hw" data-code="${c.code}" data-id="${esc(hw.id)}">${pick('Тапсырманы өшіру', 'Удалить задание', 'Delete the homework')}</button></p></details></article>`;
     };
     const list = classes.flatMap(({class: c, students, homework}) => (homework || []).map(hw => ({c, students, hw}))).sort((a, b) => (b.hw.created || 0) - (a.hw.created || 0));
-    const one = classes.length === 1 && classes[0].class;
+    const one = classes.length === 1 && classes[0].class, grades = classes.map(x => window.SANA_GRADES.gradeOf(x.class.name));
     return `<section class="cls-box cls-hw"><h2>${pick('Жаңа тапсырма', 'Новое задание', 'New homework')}</h2>
       <form class="cls-hw-new"${one ? ` data-code="${one.code}"` : ''}><p>${pick('1–3 сабақ таңдаңыз. Сұрақтарды сайт осы сабақтардың дәуірлерінен ҰБТ банкінен өзі алады және өзі тексереді.',
         'Выберите 1–3 урока. Вопросы сайт сам возьмёт из банка ЕНТ по эпохам этих уроков и сам проверит.',
         'Choose 1–3 lessons. The site picks the questions from the UNT bank for the periods of these lessons and checks them itself.')}
           ${pick('Берілген сабақ оқушыға бірден ашылады.', 'Заданный урок сразу откроется ученикам.', 'The lesson you set opens for your students at once.')}</p>
         ${one ? all ? `<p>${pick('Сынып', 'Класс', 'Class')}: <b>${esc(one.name)}</b></p>` : '' : `<label class="cls-hw-to">${pick('Сынып', 'Класс', 'Class')} <select name="class" required><option value="">${pick('Сыныпты таңдаңыз', 'Выберите класс', 'Choose a class')}</option>${classes.map(({class: c}) => `<option value="${c.code}">${esc(c.name)}</option>`).join('')}</select></label>`}
-        <div class="cls-hw-fields">${lessonSelect(true, lesson)}${lessonSelect(false)}${lessonSelect(false)}
+        <div class="cls-hw-fields">${lessonSelect(true, lesson, grades)}${lessonSelect(false, '', grades)}${lessonSelect(false, '', grades)}
           <label>${pick('Сұрақ саны', 'Вопросов', 'Questions')} <select name="count"><option>5</option><option selected>10</option><option>20</option></select></label>
           <label>${pick('Мерзімі', 'Срок', 'Due')} <input type="date" name="due" value="${dayAt(7)}" min="${dayAt(0)}" max="${dayAt(60)}" required></label></div>
         <button type="submit" class="btn">${pick('Тапсырма беру', 'Задать', 'Set homework')}</button><p class="cls-msg" role="status"></p></form></section>
@@ -377,12 +376,12 @@
   /* ---------- teacher: slides from 1–3 lessons (slides.js shows them, slides-pptx.js makes the file) ---------- */
   function slidesView(out) {
     if (!window.SANA_SLIDES) return;
-    const lang = window.SANA_I18N?.lang || 'kk';
+    const lang = window.SANA_I18N?.lang || 'kk', grades = [window.SANA_GRADES.last()];
     out.innerHTML = `<section class="cls-box cls-slides">
       <form class="cls-slides-new"><p>${pick('1–3 сабақ таңдаңыз — сайт сабақ мәтінінен, «Терең» бөлімінен және сұрақтардан слайдтар жинайды. Сыныпта экраннан көрсетуге немесе PowerPoint файлын жүктеп, өзгертуге болады.',
         'Выберите 1–3 урока — сайт соберёт слайды из текста урока, раздела «Терең» и вопросов. Их можно показать классу с экрана или скачать файлом PowerPoint и поправить.',
         'Choose 1–3 lessons: the site builds slides from the lesson text, the «Терең» section and the questions. Show them to the class or download a PowerPoint file to edit.')}</p>
-        <div class="cls-hw-fields">${lessonSelect(true)}${lessonSelect(false)}${lessonSelect(false)}
+        <div class="cls-hw-fields">${lessonSelect(true, '', grades)}${lessonSelect(false, '', grades)}${lessonSelect(false, '', grades)}
           <label>${pick('Тіл', 'Язык', 'Language')} <select name="lang">${[['kk', 'Қазақша'], ['ru', 'Русский'], ['en', 'English']].map(([c, n]) => `<option value="${c}"${c === lang ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
         <div class="cls-slides-actions"><button type="submit" class="btn">${pick('Көрсету', 'Показать', 'Show')}</button>
           <button type="button" class="outline-btn" data-slides-download ${window.SANA_SLIDES_PPTX ? '' : 'hidden'}>${pick('PowerPoint жүктеу', 'Скачать PowerPoint', 'Download PowerPoint')}</button></div>

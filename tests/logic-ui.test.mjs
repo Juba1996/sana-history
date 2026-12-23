@@ -203,7 +203,7 @@ test('the logic of the site in the browser', {skip: !chromium && 'playwright is 
       const {page, errors} = await open('#home', {user: person(role), store: {'sana-language': lang}, width: 360, api: p => p === '/api/class' ? {teacher: {name: 'А'}, classes: []} : null});
       assert.deepEqual(await page.locator('#tabbar span').evaluateAll(n => n.filter(s => s.scrollWidth > s.clientWidth).map(s => s.textContent)), [], lang + role);
       if (role === 'teacher') {
-        assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#path/history', '#class/-/slides', '#teacher-ai']);
+        assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#class', '#class/-/homework', '#grade', '#class/-/slides', '#teacher-ai']);
         const on = () => page.locator('#tabbar [aria-current]').evaluateAll(n => n.map(a => a.dataset.tab));
         assert.deepEqual(await on(), []);
         for (const [hash, tab] of [['#class', 'class'], ['#class/-/homework', 'homework'], ['#class/-/slides', 'slides'], ['#path/history', 'lessons'], ['#lesson/saka-issyk', 'lessons'], ['#library', 'me']]) {
