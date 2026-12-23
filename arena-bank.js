@@ -29,7 +29,7 @@
       ['Где на карте искать Жанкент?', 'В верховьях Иртыша', 'В низовьях Сырдарьи', 'У истоков Чу и Или', 'Центр огузских правителей Жанкент располагался в низовьях Сырдарьи.'],
       ['Where would you look for Jankent on a map?', 'On the upper Irtysh', 'On the lower Syr Darya', 'At the headwaters of the Shu and Ili', 'Jankent, a seat of the Oghuz rulers, lay on the lower Syr Darya.']],
     'karakhan-cities': [
-      ['Какой труд описывает региональные различия тюркской лексики XI века?', '«Диван лугат ат-турк» Махмуда Кашгари', '«Кутадгу билиг» Юсуфа Баласагуни', 'Путевой дневник Шокана Уалиханова', 'Кашгари сравнивал слова тюркских народов и записывал примеры и пословицы.'],
+      ['Какой труд описывает региональные различия тюркской лексики XI века?', '«Диван лугат ат-турк» Махмуда Кашгари', '«Кутадгу билиг» Юсуфа Баласагуни', 'Путевой дневник Чокана Валиханова', 'Кашгари сравнивал слова тюркских народов и записывал примеры и пословицы.'],
       ['Which work records regional differences in eleventh-century Turkic vocabulary?', 'Mahmud al-Kashgari’s Dīwān Lughāt al-Turk', 'Yusuf Balasaguni’s Kutadgu Bilig', 'Shoqan Walikhanov’s travel journal', 'Kashgari compared words across Turkic communities and recorded examples and proverbs.']],
     'mongol-ulus': [
       ['Что означало слово «улус» в эпоху Чингисхана?', 'Рыночный сбор', 'Крепостные ворота', 'Население и земли, выделенные члену династии', 'Улус включал людей и территорию, переданные в управление определённому правителю.'],
@@ -54,7 +54,7 @@
       ['Which experience is chiefly recalled by the expression Aqt​aban shubyryndy?', 'Building the first towns', 'Mass displacement during an invasion', 'All three zhuzes moving to a capital on one day', 'Collective memory links the displacement with the loss of homes, herds and livelihoods.']],
     'imperial-charters': [
       ['Что изменил устав 1822 года в Среднем жузе?', 'Ввёл окружную систему управления', 'Выпустил независимую валюту', 'Создал правительство Алашорды', 'Устав заменил ханскую власть имперской системой аулов, волостей и округов.'],
-      ['What did the 1822 charter introduce in the Middle Zhuz?', 'District administration', 'An independent national currency', 'The Alash Orda government', 'The charter replaced khanate rule with an imperial administration of villages, volosts and districts.']],
+      ['What did the 1822 charter introduce in the Middle Zhuz?', 'District administration', 'An independent national currency', 'The Alashorda government', 'The charter replaced khanate rule with an imperial administration of villages, volosts and districts.']],
     'kenesary-movement': [
       ['Какова была одна из политических целей Кенесары?', 'Разделить все округа на новые волости', 'Закрыть все пути кочевий', 'Восстановить ханскую власть и сохранить самостоятельность', 'Движение сочетало сопротивление окружной системе с требованием восстановить ханскую власть.'],
       ['What was one of Kenesary’s political goals?', 'Dividing all districts into new volosts', 'Closing every migration route', 'Restoring khanate authority and preserving political autonomy', 'The movement opposed colonial district rule and sought to restore the khan’s authority.']],
@@ -63,7 +63,7 @@
       ['Which decision directly triggered the 1916 protests?', 'Introducing a national currency', 'The decree recruiting men for rear-area labour', 'Creating a national council in Orenburg', 'The decree of 25 June aggravated existing tensions over land and livelihoods.']],
     'alash-autonomy': [
       ['Что представляла собой Алашорда?', 'Национальный совет, избранный съездом', 'Типографию одной газеты', 'Губернию царской империи', 'В декабре 1917 года делегаты избрали национальный совет во главе с Алиханом Бокейханом.'],
-      ['What was Alash Orda?', 'A national council elected by a congress', 'A newspaper printing house', 'An imperial province', 'In December 1917 delegates elected the national council with Alikhan Bokeikhan as its head.']],
+      ['What was Alashorda?', 'A national council elected by a congress', 'A newspaper printing house', 'An imperial province', 'In December 1917 delegates elected the national council with Alikhan Bokeikhan as its head.']],
     'famine-repression': [
       ['Почему принудительная коллективизация так тяжело ударила по хозяйствам скотоводов?', 'Все сёла переселили к железной дороге', 'Скот давал пищу, служил транспортом и средством обмена', 'Скот использовали только для внешней торговли', 'Утрата стада лишала семью пропитания, мобильности и доступа к обмену.'],
       ['Why did forced collectivisation hit herding households so hard?', 'Every village was moved to a railway', 'Livestock provided food, transport and a means of exchange', 'Livestock served foreign trade alone', 'Losing a herd reduced a family’s food supply, mobility and ability to obtain other goods.']],

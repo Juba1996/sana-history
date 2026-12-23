@@ -145,7 +145,7 @@ window.SANA_NAME_TRANSLATIONS = [
   ['Жеті жарғы', 'Жеты жаргы', 'Zheti Zhargy (Seven Charters)'],
   ['Ұлы Жібек жолы', 'Великий шёлковый путь', 'Silk Roads'],
   ['Желтоқсан', 'Желтоксан', 'Jeltoqsan'],
-  ['Алашорда', 'Алаш-Орда', 'Alash Orda'],
+  ['Алашорда', 'Алашорда', 'Alashorda'],
 
   // Settlements, rivers, regions and archaeological sites
   ['Есік қорғаны', 'Иссыкский курган', 'Issyk burial mound'],

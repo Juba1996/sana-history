@@ -191,7 +191,7 @@ XI ғасырда Махмұд Қашқари түркі жұрттарының 
 Шешім көбірек оқырманға жетер еді, бірақ газеті жетпейтін ауылдар шет қалар еді.|Программа дошла бы до читателей, однако аулы без газет остались бы в стороне.|The programme might reach more readers, while communities without newspapers would be left out.
 Жергілікті басқаруға уақытша нұсқау беру|Предложить временные правила местного управления|Offer provisional local rules
 Өңірлер ісін тез бастар еді, бірақ уақытша тәртіп кейін қайта қарауды қажет етуі мүмкін.|Регионы смогли бы начать работу быстрее, но временные правила пришлось бы пересматривать.|Districts might start work sooner, though provisional rules might need revision.
-1917 жылғы желтоқсанда съезд Алашорда ұлттық кеңесін сайлады. Оны басқаруға Әлихан Бөкейхан сайланды.|В декабре 1917 года съезд избрал национальный совет Алашорда. Его председателем стал Алихан Букейхан.|In December 1917 the congress elected the Alash Orda national council, with Alikhan Bukeikhan as its chair.
+1917 жылғы желтоқсанда съезд Алашорда ұлттық кеңесін сайлады. Оны басқаруға Әлихан Бөкейхан сайланды.|В декабре 1917 года съезд избрал национальный совет Алашорда. Его председателем стал Алихан Букейхан.|In December 1917 the congress elected the Alashorda national council, with Alikhan Bukeikhan as its chair.
 `);
   scene('famine-repression','1930–1933','era-soviet', `
 Аштық туралы хабар|Весть о голоде|Reporting famine
