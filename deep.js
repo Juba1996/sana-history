@@ -35,9 +35,10 @@
     return `<div class="deep-toggle" role="group" aria-label="${pick('Оқу режимі', 'Режим чтения', 'Reading mode')}">${b('light', pick('Жеңіл', 'Кратко', 'Light'))}${b('deep', pick('Терең', 'Подробно', 'In depth'))}</div>`;
   }
 
+  const ENT_SHOWN = 6; // the test itself asks the rest
   function entItems(entry, L) {
     const links = new Set(['#lesson/' + entry.id, ...entry.people.map(p => '#person/' + p)]);
-    return (window.SANA_ENT_DATA?.QUESTIONS || []).filter(q => links.has(q.link)).map(q =>
+    return (window.SANA_ENT_DATA?.QUESTIONS || []).filter(q => links.has(q.link)).slice(0, ENT_SHOWN).map(q =>
       `<li><b>${esc(q.q[L])}</b><span>${esc(q.a[0][L])}</span><small>${esc(q.x[L])}</small></li>`).join('');
   }
 

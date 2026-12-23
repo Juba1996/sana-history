@@ -46,7 +46,7 @@
       hw = core().build({day: dayNow(), nextLessonId: next.lesson, check: next.check, plan, ent, completed: state.completed,
         unitOfLesson: id => course().lessonLocation.get(id)?.unit.id || null,
         lessonMistakes: (window.SANA_MISTAKES?.lessonKeys() || []).filter(waits('')), entMistakes: Object.keys(read(ENT_KEY, {})).filter(waits('ent:')), termReady,
-        lessons: lessons(), entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era}))});
+        lessons: lessons(), entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era, link}) => ({id, era, link}))});
       if (changed) hw.answers = known;
       else for (const i of hw.items) if (has(known, i.key)) hw.answers[i.key] = known[i.key];
       if (plan?.read) hw.read = true;

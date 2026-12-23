@@ -273,3 +273,22 @@ test('dates read well in all three languages', () => {
   assert.equal(H.dayText('2026-01-01', 'en'), '1 January');
   assert.equal(H.dayText('2026-05-09'), '9 мамыр');
 });
+
+test('questions about the set lessons go first, then the others of the same era', () => {
+  const link = id => ent.QUESTIONS.find(q => q.id === id).link;
+  const own = ent.QUESTIONS.filter(q => q.link === '#lesson/bronze-steppe').length;
+  assert.ok(own >= 5 && own < 20, `${own} questions about the lesson`);
+  const args = {lessons: ['bronze-steppe'], unitOfLesson, entQuestions: ent.QUESTIONS, rand: H.seeded('own')};
+  assert.ok(H.pickQuestions({...args, count: 5}).every(id => link(id) === '#lesson/bronze-steppe'));
+  const twenty = H.pickQuestions({...args, count: 20});
+  assert.equal(new Set(twenty).size, 20);
+  assert.equal(twenty.filter(id => link(id) === '#lesson/bronze-steppe').length, own);
+  assert.ok(twenty.every(id => id.startsWith('ancient-')));
+});
+
+test('the ЕНТ questions of the day begin with the finished lessons', () => {
+  const full = ent.QUESTIONS.map(({id, era, link}) => ({id, era, link}));
+  const plan = H.build(input({completed: ['bronze-steppe'], entQuestions: full}));
+  const own = plan.items.filter(i => i.kind === 'ent').map(i => ent.QUESTIONS.find(q => q.id === i.ref).link);
+  assert.ok(own.length >= 5 && own.every(l => l === '#lesson/bronze-steppe'), String(own));
+});

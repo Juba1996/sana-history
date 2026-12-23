@@ -271,7 +271,7 @@
       if (!lessons.length) { msg.textContent = pick('Сабақты таңдаңыз.', 'Выберите урок.', 'Choose a lesson.'); return; }
       const questions = HWC().pickQuestions({lessons, count: Number(form.elements.namedItem('count').value),
         unitOfLesson: id => window.TARIH_COURSE.lessonLocation.get(id)?.unit.id || null,
-        entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era}) => ({id, era})), rand: Math.random});
+        entQuestions: (window.SANA_ENT_DATA?.QUESTIONS || []).map(({id, era, link}) => ({id, era, link})), rand: Math.random});
       form.querySelector('button').disabled = true; msg.textContent = '…';
       try {
         const code = form.dataset.code || form.elements.namedItem('class').value;

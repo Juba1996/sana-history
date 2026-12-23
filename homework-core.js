@@ -48,9 +48,9 @@
     else if (!plan && exam) {
       const eras = new Set(completed.map(id => UNIT_ERA[unitOfLesson(id)]).filter(Boolean));
       if (!eras.size) eras.add('ancient');
-      const taken = new Set(fix.map(i => i.key)), missed = new Set(entMistakes);
-      own = shuffle(entQuestions.filter(q => eras.has(q.era) && !taken.has('ent:' + q.id)), seeded('homework:' + day)).map(q => q.id)
-        .sort((a, b) => missed.has(a) - missed.has(b)).slice(0, SIZE);
+      const taken = new Set(fix.map(i => i.key)), missed = new Set(entMistakes), about = aboutLessons(completed);
+      own = shuffle(entQuestions.filter(q => eras.has(q.era) && !taken.has('ent:' + q.id)), seeded('homework:' + day))
+        .sort((a, b) => missed.has(a.id) - missed.has(b.id) || about(b) - about(a)).map(q => q.id).slice(0, SIZE);
     }
     const lesson = study ? study.lesson || null : plan || lessonLocked ? null : nextLessonId || null;
     /* what is remembered from finished lessons: one question of a lesson */
@@ -86,10 +86,12 @@
 
   /* ---- homework from the teacher ---- */
   const has = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+  /* questions written for these lessons (q.link) come first, the rest from the same eras */
+  const aboutLessons = ids => { const links = new Set(ids.map(id => '#lesson/' + id)); return q => links.has(q.link); };
   function pickQuestions({lessons, count, unitOfLesson, entQuestions, rand}) {
     const eras = new Set(lessons.map(id => UNIT_ERA[unitOfLesson(id)]).filter(Boolean));
-    const pool = entQuestions.filter(q => !eras.size || eras.has(q.era));
-    return shuffle(pool, rand).slice(0, count).map(q => q.id);
+    const about = aboutLessons(lessons), pool = entQuestions.filter(q => about(q) || !eras.size || eras.has(q.era));
+    return shuffle(pool, rand).sort((a, b) => about(b) - about(a)).slice(0, count).map(q => q.id);
   }
   /* ЕНТ questions are answered under «ent:<id>»; the teacher's own questions (hw.custom, ids t1…tN) under «ai:<id>» */
   const keyOf = (hw, id) => (Array.isArray(hw.custom) ? 'ai:' : 'ent:') + id;

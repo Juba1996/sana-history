@@ -10,7 +10,7 @@ const ctx = loadContext(root);
 const words = n => Array.from({length: n}, (_, i) => 'сөз' + i).join(' ');
 
 /* a minimal valid entry: 3 sections, 120 words each, every ENT year of the lesson in both texts */
-function fixture(id, extra = '') {
+function fixture(id, extra = entYearsFor(id, ctx).join(' ')) {
   const lang = () => ({sections: [0, 1, 2].map(i => ({h: 'Бөлім ' + i, p: [words(120) + (i === 0 ? ' ' + extra : '')]})), terms: [['термин', 'мағынасы']], traps: ['ловушка']});
   return {
     id, kk: lang(), ru: lang(),
@@ -23,13 +23,13 @@ function fixture(id, extra = '') {
 }
 
 test('ENT years are read from the correct answer and its explanation', () => {
-  assert.deepEqual(entYearsFor('saka-issyk', ctx).sort(), ['1969', '1970']);
-  assert.deepEqual(entYearsFor('stone-botai', ctx), []);
+  assert.deepEqual(entYearsFor('saka-issyk', ctx).sort(), ['1969', '1970', '328', '329']);
+  assert.deepEqual(entYearsFor('stone-botai', ctx), ['1980']);
 });
 
 test('a valid entry passes', () => {
   assert.deepEqual(checkDeep(fixture('stone-botai'), ctx), []);
-  assert.deepEqual(checkDeep(fixture('saka-issyk', '1969–1970'), ctx), []);
+  assert.deepEqual(checkDeep(fixture('saka-issyk'), ctx), []);
 });
 
 test('invalid entries are rejected', () => {
@@ -44,7 +44,7 @@ test('invalid entries are rejected', () => {
   bad('one source', e => { e.sources = e.sources.slice(0, 1); });
   bad('not a history lesson', e => { e.id = 'yurt'; });
   bad('unknown person', e => { e.people = ['nobody-here']; });
-  bad('ENT year missing', () => {}, 'saka-issyk');
+  bad('ENT year missing', e => { e.ru.sections[0].p = [words(121)]; }, 'saka-issyk');
   bad('timeline year not a string', e => { e.timeline[0].y = 1969; });
 });
 
