@@ -1,6 +1,6 @@
 'use strict';
 
-/* Detailed review of mistakes in the end-of-lesson tasks and the level tests (journey.js stays untouched).
+/* Detailed review of mistakes in the end-of-lesson tasks (journey.js stays untouched) and in the level check (check.js).
    - On a wrong answer: a hint, the passage of the lesson that answers it (with «show it in the lesson»),
      the correct answer with its explanation on request, and an AI explanation.
    - When the lesson or level is finished: a list of every mistake made on the way, with the same help. */
@@ -49,7 +49,8 @@
     return true;
   }
 
-  function helpHtml(v, entry, {exam, final}) {
+  /* hide: the check is not passed yet, so the answers are not given away */
+  function helpHtml(v, entry, {exam, final, hide}) {
     const para = passage(v), inLesson = !exam && para && document.querySelector('.reading-content');
     const chosen = entry.chosen.at(-1);
     const right = v.typed ? '' : v.options[v.correct];
@@ -60,11 +61,20 @@
       ${para ? `<div class="lr-step"><h4>${final ? '' : (v.hint ? '2' : '1') + ' · '}${pick('Сабақтағы жауабы бар үзінді', 'Где ответ в уроке', 'Where the lesson answers it')}</h4><blockquote>${esc(para)}</blockquote>
         ${inLesson ? `<button type="button" class="outline-btn lr-show" data-para="${esc(norm(para).slice(0, 50))}">${pick('Сабақтан көрсету', 'Показать в уроке', 'Show it in the lesson')}</button>` : ''}
         ${link ? `<a class="outline-btn" href="${link}">${pick('Сабақты қайталау', 'Повторить урок', 'Revisit the lesson')}: ${esc(v.lesson.title)}</a>` : ''}</div>` : link ? `<div class="lr-step"><a class="outline-btn" href="${link}">${pick('Сабақты қайталау', 'Повторить урок', 'Revisit the lesson')}: ${esc(v.lesson.title)}</a></div>` : ''}
-      ${right || v.explanation ? `<div class="lr-step lr-answer"${reveal ? '' : ' hidden'}><h4>${pick('Дұрыс жауап және түсіндірме', 'Верный ответ и объяснение', 'The correct answer and why')}</h4>${right ? `<p class="lr-right">✓ ${esc(right)}</p>` : ''}<p>${esc(v.explanation)}</p></div>
+      ${!hide && (right || v.explanation) ? `<div class="lr-step lr-answer"${reveal ? '' : ' hidden'}><h4>${pick('Дұрыс жауап және түсіндірме', 'Верный ответ и объяснение', 'The correct answer and why')}</h4>${right ? `<p class="lr-right">✓ ${esc(right)}</p>` : ''}<p>${esc(v.explanation)}</p></div>
         ${reveal ? '' : `<button type="button" class="outline-btn lr-reveal">${pick('Дұрыс жауапты көрсету', 'Показать верный ответ', 'Show the correct answer')}</button>`}` : ''}
-      ${window.SANA_EXPLAIN ? window.SANA_EXPLAIN.button(() => ({question: v.question, options: v.options, chosen: chosen === undefined ? '' : v.options[chosen], correct: right || v.explanation, explanation: v.explanation, context: v.context})) : ''}
+      ${window.SANA_EXPLAIN && !hide ? window.SANA_EXPLAIN.button(() => ({question: v.question, options: v.options, chosen: chosen === undefined ? '' : v.options[chosen], correct: right || v.explanation, explanation: v.explanation, context: v.context})) : ''}
     </div>`;
   }
+
+  /* the mistakes with their help: [{item: {which, q, lesson}, chosen: [option numbers]}] */
+  function list(entries, opts) {
+    return `<h3>${pick('Қателеріңді талдау', 'Разбор твоих ошибок', 'Review of your mistakes')} <small>${entries.length}</small></h3>
+      ${entries.map(entry => { const v = view(entry.item); return `<article class="lr-item"><h4>${esc(v.question)}</h4>
+        ${entry.chosen.filter(c => c !== undefined).map(c => `<p class="lr-chosen">✗ ${esc(v.options[c])}</p>`).join('')}
+        ${helpHtml(v, entry, {...opts, final: true})}</article>`; }).join('')}`;
+  }
+  const summary = (entries, opts = {}) => `<section class="lr-summary" data-i18n-skip>${list(entries, {...opts, exam: true})}</section>`;
 
   function attach(root, items, opts = {}) {
     if (!root || !items?.length) return;
@@ -108,14 +118,11 @@
       const box = document.createElement('section');
       box.className = 'lr-summary'; box.setAttribute('data-i18n-skip', '');
       if (!mistakes.size) box.innerHTML = `<p class="lr-clean">✓ ${pick('Бірде-бір қатесіз орындадың!', 'Выполнено без единой ошибки!', 'Done without a single mistake!')}</p>`;
-      else box.innerHTML = `<h3>${pick('Қателеріңді талдау', 'Разбор твоих ошибок', 'Review of your mistakes')} <small>${mistakes.size}</small></h3>
-        ${[...mistakes].map(([k, entry]) => { const v = view(items[k]); return `<article class="lr-item"><h4>${esc(v.question)}</h4>
-          ${entry.chosen.filter(c => c !== undefined).map(c => `<p class="lr-chosen">✗ ${esc(v.options[c])}</p>`).join('')}
-          ${helpHtml(v, entry, {...opts, final: true})}</article>`; }).join('')}`;
+      else box.innerHTML = list([...mistakes].map(([k, entry]) => ({item: items[k], ...entry})), opts);
       const actions = win.querySelector('.win-actions');
       if (actions) actions.before(box); else win.append(box);
     }).observe(root, {childList: true});
   }
 
-  window.SANA_LESSON_REVIEW = {attach};
+  window.SANA_LESSON_REVIEW = {attach, summary};
 })();

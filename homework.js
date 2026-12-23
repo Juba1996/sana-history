@@ -200,7 +200,7 @@
     return {
       teacher: () => ({title: pick('Мұғалімнің тапсырмасы', 'Задание от учителя', "Your teacher's homework"), note: a ? dueText(a) : '', href: '#homework/' + hw.teacher, go: pick('Тапсырманы орындау', 'Сделать задание', 'Do the homework')}),
       lesson: () => ({title: pick('Жаңа сабақ', 'Новый урок', 'New lesson'), note: lessonTitle(hw.lesson), href: '#lesson/' + hw.lesson, go: pick('Сабақты бастау', 'Начать урок', 'Start the lesson')}),
-      check: () => ({title: pick('Тарау сынағы', 'Проверка главы', 'Chapter check'), note: unitName(hw.check), href: checkHref(hw.check), go: pick('Сынақтан өту', 'Пройти проверку', 'Take the check')}),
+      check: () => ({title: pick('Деңгей сынағы', 'Проверка уровня', 'Level check'), note: unitName(hw.check), href: checkHref(hw.check), go: pick('Сынақтан өту', 'Пройти проверку', 'Take the check')}),
       fix: () => ({title: pick('Қатемен жұмыс', 'Повтор ошибок', 'Your mistakes'), note: count, href: '#homework', go: pick('Қателерді қайталау', 'Повторить ошибки', 'Practise mistakes')}),
       ent: () => ({title: pick('ҰБТ сұрақтары', 'Вопросы ЕНТ', 'UNT questions'), note: count, href: '#homework', go: pick('Сұрақтарға жауап беру', 'Ответить на вопросы', 'Answer the questions')}),
       dates: () => ({title: pick('Даталар', 'Даты', 'Dates'), note: count, href: '#homework', go: pick('Даталарды қайталау', 'Повторить даты', 'Practise dates')}),
@@ -243,13 +243,13 @@
       addEventListener(name, again);
     }
   }
-  /* after a lesson: where the rest of the plan is, '' when the lesson was not part of it or nothing is left */
+  /* after a lesson (or the check of a level): where the rest of the plan is, '' when the lesson was not part of it or nothing is left */
   function restAfter(lessonId, state) {
     const hw = saved();
     if (!hw) return '';
     const a = hw.teacher && teacherFind(hw.teacher);
     if (a) return a.lessons.includes(lessonId) && !tStatus(a, state).done ? '#homework/' + a.id : '';
-    return hw.lesson === lessonId && !complete(hw, state) ? '#homework' : '';
+    return (hw.lesson === lessonId || hw.check === lessonId) && !complete(hw, state) ? '#homework' : '';
   }
 
   /* Questions one by one. task: {items, answers, seed, keep(item, right), after(), end()} — the same look for the plan and the teacher's homework. */
@@ -374,8 +374,8 @@
       if (s.id === 'lesson') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(x.note)}</a>${s.done ? finished(pick('Сабақ аяқталды', 'Урок пройден', 'Lesson finished'))
         : hw.again ? `<p>${pick('Бұл сабақты бұрын өткенсің. Қайта оқып шық, сосын белгіле.', 'Этот урок ты уже проходил(а). Прочитай ещё раз и отметь.', 'You have done this lesson before. Read it again, then tick it.')}</p><button type="button" class="outline-btn" data-hw="read">${pick('Оқыдым', 'Прочитал(а)', 'I read it')}</button>`
         : `<p>${pick('Сабақты оқып, екі тапсырманы орында.', 'Прочитай урок и выполни два задания.', 'Read the lesson and do its two tasks.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
-      if (s.id === 'check') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(x.note)}</a>${s.done ? finished(pick('Тарау өтілді', 'Глава пройдена', 'Chapter passed'))
-        : `<p>${pick('Тараудың барлық сабағы өтілді. Біліміңді тексер.', 'Все уроки главы пройдены. Проверь себя.', 'All lessons of the chapter are done. Check yourself.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
+      if (s.id === 'check') return `<a class="hw-lesson" href="${esc(x.href)}">${esc(x.note)}</a>${s.done ? finished(pick('Деңгей өтілді', 'Уровень пройден', 'Level passed'))
+        : `<p>${pick('Деңгейдің барлық сабағы өтілді. Сұрақтардың 70 пайызына дұрыс жауап берсең, келесі деңгей ашылады.', 'Все уроки уровня пройдены. Ответь верно на 70% вопросов, и откроется следующий уровень.', 'All lessons of the level are done. Get 70% right to open the next one.')}</p><a class="btn" href="${esc(x.href)}">${x.go}</a>`}`;
       if (s.id === 'mock') return s.done ? finished(pick('Тест тапсырылды', 'Тест пройден', 'Test taken')) : `<p>${pick('20 сұрақ, шамамен 25 минут. Нәтижесіне қарай ҰБТ жоспары құрылады.', '20 вопросов, около 25 минут. По результату строится план к ЕНТ.', '20 questions, about 25 minutes. The UNT plan is built from the result.')}</p>
         <button type="button" class="btn" data-hw="mock">${pick('Тестті бастау', 'Начать тест', 'Start the test')}</button>`;
       if (s.done) return answers(`${s.right}/${s.total}`);

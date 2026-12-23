@@ -386,8 +386,8 @@
       if(rememberTrack && state.lastTrack!==track.id){state.lastTrack=track.id;save();}
       const unit=track.units.find(u=>u.id===stage)||track.units[course.currentIndex(track,state)];
       header();title=unit.name;
-      if(view==='checkpoint'){journey.checkpoint(track,unit,context());window.SANA_LESSON_REVIEW?.attach(el('exam-quiz'),unit.lessons.map((l,i)=>{const which=l.activity?'activity':i%2===0?'practice':'main';return {which,q:which==='main'?l:l[which],lesson:l};}),{exam:true});}
-      else{journey.pathPage(track,unit,context());el('main').querySelector('.path-page').insertAdjacentHTML('beforeend',diary());}
+      if(view==='checkpoint')title=window.SANA_CHECK.render(track,unit,context());
+      else{journey.pathPage(track,unit,context());el('main').querySelector('.path-page').insertAdjacentHTML('beforeend',diary());const hint=()=>window.SANA_CHECK?.hint(unit,state);window.SANA_LATER?window.SANA_LATER.whenReady(hint):hint();}
     }
     else if(view==='people'){header();title=window.TARIH_ATLAS.atlasPage(id,context());}
     else if(view==='person'){header();title=window.TARIH_ATLAS.profile(id,context());}

@@ -96,3 +96,7 @@ h1,h2,h3{font-weight:600}
 .lesson-aside .lesson-row small{flex:none;max-width:45%}
 .prv-note .text-link{display:inline;min-height:0}
 .memory-dialog .memory-toolbar button,.memory-replay{background:#234685;border-color:#4a69a3;color:#fbf3e0}
+/* how far the questions have gone, on the paper */
+.quiz .task-meter i{background:#dccfb2}.quiz .task-meter i.lit{background:#234685}
+.exam-win .win-actions{align-items:center;gap:12px}.exam-win .win-actions .btn,.exam-win .win-actions .outline-btn{margin:0}
+.lr-summary .lr-item:first-of-type{border-top:0}

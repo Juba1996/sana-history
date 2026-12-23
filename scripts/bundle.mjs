@@ -32,7 +32,7 @@ export async function bundle(root, output) {
   const own = new Set(['theme.css', 'home.css']);
   /* which cream blocks of theme.css hold the parts of each file */
   const onPaper = {style: '.reading,.quiz,.path-board,.profile-copy,.profile-study,.snd-game,.hw-step', learning: '.reading,.quiz,.path-board', activities: '.quiz', practice: '.quiz', atlas: '.profile-copy,.profile-study', sound: '.snd-game', discovery: '.reading,.quiz',
-    'lesson-review': '.quiz', 'lesson-formats': '.reading', deep: '.reading', homework: '.hw-step', ent: '.ent-question,.ent-mode', 'ent-plan': '.ep-sample', class: '.cls-hw-item', play: '.pl-stop-panel,.pl-tl-detail',
+    'lesson-review': '.quiz', check: '.quiz', 'lesson-formats': '.reading', deep: '.reading', homework: '.hw-step', ent: '.ent-question,.ent-mode', 'ent-plan': '.ep-sample', class: '.cls-hw-item', play: '.pl-stop-panel,.pl-tl-detail',
     privacy: '.prv-box', plus: '.plus-card', pricing: '.plan-featured', onboarding: '.acc-page', i18n: '.reading,.quiz'};
   const parts = await Promise.all(styles.map(async name => {
     const text = await minify(name, 'css');

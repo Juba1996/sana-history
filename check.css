@@ -1,0 +1,9 @@
+/* the level check (check.js); the paper and the answers are those of .quiz */
+.chk-rules{margin:12px 0 18px;padding-left:1.2em;display:grid;gap:8px;line-height:1.5}
+.chk-last{margin:0 0 14px;font-weight:600}
+.chk-context{margin:0 0 14px;line-height:1.6;color:var(--muted)}
+.exam-page .task-top b{font-weight:600}
+.exam-page form>.btn{margin-top:16px}
+.chk-score b{font:600 2.6rem/1.1 var(--serif);color:var(--ink);margin-right:6px}
+.chk-note{margin:18px 0 0;line-height:1.5}
+.exam-win .win-actions{flex-wrap:wrap}
