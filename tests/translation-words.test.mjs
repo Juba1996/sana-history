@@ -54,7 +54,7 @@ test('the lessons speak to the pupil as «ты»', () => {
   (function walk(value) {
     if (typeof value === 'string') lessons.add(value);
     else if (value && typeof value === 'object') Object.values(value).forEach(walk);
-  })(course.window.TARIH_COURSE.units.map(u => u.lessons));
+  })([course.window.TARIH_COURSE.tracks, course.window.TARIH_COURSE.units]);
   const seen = [...lessons].map(kk => shown.get(kk)).filter(Boolean);
   assert.ok(seen.length > 1000);
   const formal = /(^|[^а-яё])(вы|вам|вас|вами|ваш[а-яё]*)(?![а-яё])/i;
