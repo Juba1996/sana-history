@@ -103,7 +103,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     await page.locator('#tabbar [data-tab="learn"]').click(); await page.waitForSelector('.sec-tabs');
     assert.deepEqual(await page.locator('.sec-tabs a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#path/history', '#homework', '#practice', '#ent']);
     /* a guest's locked section asks to sign in */
-    await page.locator('.sec-tabs a[href="#ent"]').click(); await page.waitForTimeout(300);
+    await page.locator('.sec-tabs a[href="#practice"]').click(); await page.waitForTimeout(300);
     assert.equal(await visible(page, '.ob-gate'), true);
     assert.deepEqual(errors, []);
     await page.done();
