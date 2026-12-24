@@ -126,7 +126,7 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     await page.done();
   });
 
-  await t.test('a guest with lessons done: nothing in the header overlaps, no closed test is offered, the start is in sight', async () => {
+  await t.test('a guest with lessons done: nothing in the header overlaps, no closed page is offered, the start is in sight', async () => {
     for (const lang of ['kk', 'ru', 'en']) for (const [width, height] of [[360, 640], [390, 664]]) {
       const {page} = await open('#home', {lang, view: {width, height}, store: progress('stone-botai')});
       await page.waitForSelector('.hm-ent [data-hm="login"]');

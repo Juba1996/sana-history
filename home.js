@@ -58,10 +58,19 @@
         : pick(`${level}-деңгей, ${at}-сабақ, барлығы ${all}`, `Уровень ${level}, урок ${at} из ${all}`, `Level ${level}, lesson ${at} of ${all}`)}</p>
       ${examReady ? btn(checkpoint, pick('Сынақтан өту', 'Пройти проверку', 'Take the check')) : btn(lessonsUrl, pick('Барлық сабақ', 'Все уроки', 'All lessons'))}`;
   }
+  /* the last mock test, known before ent.js has loaded */
+  const lastTest = () => { const list = read('sana-ent-results', []), r = Array.isArray(list) && list.at(-1); return r && r.total ? r : null; };
+  const testScore = r => pick(`${r.score}/${r.total}`, `${r.score} из ${r.total}`, `${r.score} of ${r.total}`);
+  /* the other reason to come: one mock test is open before registration */
+  function entHint() {
+    const r = lastTest();
+    return `<p class="hm-goal">${r ? `${pick('ҰБТ сынақ тестің', 'Твой пробный тест ЕНТ', 'Your UNT mock test')}: <a href="#ent">${testScore(r)}</a>`
+      : `${pick('ҰБТ тапсырасың ба?', 'Сдаёшь ЕНТ?', 'Taking the UNT?')} <a href="#ent/test">${pick('Тіркелусіз сынақ тест', 'Пробный тест без регистрации', 'A mock test, no registration')}</a>`}</p>`;
+  }
   function firstCard({next, lessonUrl}) {
     const l = window.SANA_I18N?.lesson ? window.SANA_I18N.lesson(next) : next;
     return lead(pick('Алғашқы сабақ', 'Первый урок', 'First lesson'), esc(l.title),
-      `<p>${pick('Қысқа әңгімені оқып, сұрақтарға жауап бер. Әзірге тіркелу керек емес.', 'Прочитай короткую историю и ответь на вопросы. Регистрация пока не нужна.', 'Read a short story and answer the questions. No need to register yet.')}</p>` + btn(lessonUrl(next), pick('Алғашқы сабақты бастау', 'Начать первый урок', 'Start the first lesson'), 'is-wide'));
+      `<p>${pick('Қысқа әңгімені оқып, сұрақтарға жауап бер. Әзірге тіркелу керек емес.', 'Прочитай короткую историю и ответь на вопросы. Регистрация пока не нужна.', 'Read a short story and answer the questions. No need to register yet.')}</p>` + btn(lessonUrl(next), pick('Алғашқы сабақты бастау', 'Начать первый урок', 'Start the first lesson'), 'is-wide') + entHint());
   }
 
   /* ---------- ЕНТ ---------- */
@@ -94,10 +103,15 @@
   });
   const entTitle = () => pick('ҰБТ-ға дайындық', 'Подготовка к ЕНТ', 'UNT preparation'), reviewTitle = () => pick('Қайталау', 'Повторение', 'Review');
 
-  /* a guest: the test and most of the site open after registration, so the card says so instead of sending to a closed page */
+  /* a guest: one mock test is open; most of the site opens after registration, so after the test the card says so */
   const guest = () => !!window.SANA_AUTH?.known && !!window.SANA_ACCESS && !window.SANA_ACCESS.full();
-  const registerCard = asked => `<h2>${pick('Тіркелгеннен кейін бәрі ашылады', 'После регистрации откроется всё', 'Register to open everything')}</h2>
-    <p>${pick('74 сабақ, ҰБТ сынақ тесті, 100 тұлға, карталар мен ойындар. Тегін, бір минут алады.', '74 урока, пробный тест ЕНТ, 100 личностей, карты и игры. Бесплатно, займёт минуту.', '74 lessons, the UNT mock test, 100 figures, maps and games. Free, takes a minute.')}</p>
+  const guestCard = asked => lastTest() ? registerCard(asked, lastTest()) : `<h2>${entTitle()}</h2>
+    <p>${pick('20 сұрақтық сынақ тест тіркелусіз ашық. Соңында — қателерді талдау.', 'Пробный тест из 20 вопросов открыт без регистрации. В конце — разбор ошибок.', 'A mock test of 20 questions is open without registration, with a review of your mistakes.')}</p>
+    ${btn('#ent/test', pick('Тестті бастау', 'Начать тест', 'Start the test'), 'is-navy')}
+    ${asked ? '' : `<p class="hm-goal"><button type="button" data-hm="login">${pick('Тіркелу: бәрі ашылады, тегін', 'Зарегистрироваться: откроется всё, бесплатно', 'Register: opens everything, free')}</button></p>`}`;
+  const registerCard = (asked, r) => `<h2>${pick('Тіркелгеннен кейін бәрі ашылады', 'После регистрации откроется всё', 'Register to open everything')}</h2>
+    <p>${pick('74 сабақ, ҰБТ-ның барлық сынақ тесті, 100 тұлға, карталар мен ойындар. Тегін, бір минут алады.', '74 урока, все пробные тесты ЕНТ, 100 личностей, карты и игры. Бесплатно, займёт минуту.', '74 lessons, all the UNT mock tests, 100 figures, maps and games. Free, takes a minute.')}</p>
+    <p class="hm-score">${pick(`<b>${testScore(r)}</b> сынақ тестте`, `<b>${testScore(r)}</b> в пробном тесте`, `<b>${testScore(r)}</b> in the mock test`)}</p>
     ${asked ? '' : `<button type="button" class="hm-btn is-navy" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`}`;
 
   /* ---------- the four doors ---------- */
@@ -195,7 +209,7 @@
       if (!card) return;
       window.SANA_HOMEWORK?.mountCard(card, ctx);
       window.SANA_BATTLE?.mountBanner(document.getElementById('classbattle-banner'));
-      const ent = () => { const box = main.querySelector('.hm-ent'); if (!box) return; box.innerHTML = guest() ? registerCard(!!main.querySelector('.hm-lead [data-hm="login"]')) : goal() === 'ent' || window.SANA_ENT_PLAN?.day() ? entCard() : reviewCard(); register(box); wantEnt(box); };
+      const ent = () => { const box = main.querySelector('.hm-ent'); if (!box) return; box.innerHTML = guest() ? guestCard(!!main.querySelector('.hm-lead [data-hm="login"]')) : goal() === 'ent' || window.SANA_ENT_PLAN?.day() ? entCard() : reviewCard(); register(box); wantEnt(box); };
       ent();
       addEventListener('sana:entplan', ent, {once: true}); // the personal plan may be known a little later
     });

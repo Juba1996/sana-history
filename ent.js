@@ -27,6 +27,9 @@
     const picked = qis || Object.entries(PLAN).flatMap(([era, n]) => shuffle(QUESTIONS.map((q, i) => i).filter(i => QUESTIONS[i].era === era)).slice(0, n));
     return {kind, items: shuffle(picked).slice(0, qis ? qis.length : TEST_SIZE).map(qi => ({qi, order: shuffle([0, 1, 2, 3])})), i: 0, answers: [], start: Date.now(), done: false, sec: 0};
   }
+  /* before registration one whole mock test is open; the next ones, the notebook and the dates come after it (access.js) */
+  const guest = () => !!window.SANA_AUTH?.known && !!window.SANA_ACCESS && !window.SANA_ACCESS.full();
+  const guestDone = () => guest() && load(RESULTS_KEY, []).length > 0;
   const notebook = () => Object.keys(load(MISTAKES_KEY, {})).filter(id => byId.has(id)).map(id => byId.get(id));
   const fmtYear = y => y < 0 ? pick(`б.з.б. ${-y} ж.`, `${-y} г. до н. э.`, `${-y} BC`) : String(y);
   const fmtTime = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -98,7 +101,26 @@
       <section class="ent-centers"><div><h2>${pick('ҰБТ-ға дайындайтын оқу орталықтарына', 'Для учебных центров подготовки к ЕНТ', 'For UNT tutoring centres')}</h2>
         <p>${pick('Бұл режимді топпен қолдануға болады: оқушылар үйде жаттығады, ал сабақта қателерді бірге талдайсыз. Пилот — тегін.', 'Режим можно использовать с группой: ученики тренируются дома, а на занятии вы вместе разбираете ошибки. Пилот — бесплатно.', 'Use it with a group: students practise at home and you go through the mistakes together in class. The pilot is free.')}</p></div>
         <div class="ent-centers-actions"><a class="outline-btn" href="#pricing">${pick('Тарифтер', 'Тарифы', 'Plans')}</a>${form ? `<a class="btn" href="${esc(form)}" target="_blank" rel="noopener noreferrer">${pick('Пилотқа өтінім', 'Заявка на пилот', 'Apply for a pilot')}</a>` : ''}</div></section>
-      <p class="ent-note">${pick('Сұрақтарды SANA History командасы мектеп бағдарламасы бойынша құрастырды. Бұл — ресми ҰТО тапсырмалары емес.', 'Вопросы составлены командой SANA History по школьной программе. Это не официальные задания НЦТ.', 'The questions were written by the SANA History team from the school curriculum. They are not official National Testing Centre tasks.')}</p>`;
+      ${sourceNote()}`;
+  }
+
+  const sourceNote = () => `<p class="ent-note">${pick('Сұрақтарды SANA History командасы мектеп бағдарламасы бойынша құрастырды. Бұл — ресми ҰТО тапсырмалары емес.', 'Вопросы составлены командой SANA History по школьной программе. Это не официальные задания НЦТ.', 'The questions were written by the SANA History team from the school curriculum. They are not official National Testing Centre tasks.')}</p>`;
+  const eraRows = eras => Object.keys(ERAS).filter(era => eras?.[era]).map(era => { const [ok, n] = eras[era]; return `<div class="ent-era-row"><span>${esc(p(ERAS[era]))}</span><span class="ent-bar"><i class="${ok / n < .5 ? 'low' : ''}" style="width:${Math.round(ok / n * 100)}%"></i></span><b>${ok}/${n}</b></div>`; }).join('');
+  /* what registering adds, for a guest: under the only card before the test, under the result after it */
+  const guestBox = done => `<section class="ent-notebook ent-guest"><div><h2>${done ? pick('Дайындықты жалғастыр', 'Продолжай готовиться', 'Keep preparing') : pick('Тіркелгеннен кейін', 'После регистрации', 'After you register')}</h2>
+      <p>${done ? pick('Тіркелсең, осы нәтиже аккаунтыңа сақталады.', 'Зарегистрируйся, и этот результат сохранится в аккаунте.', 'Register and this result is kept in your account.') + ' ' : ''}${pick(`Шексіз жаңа тест, қателер дәптері, ${DATES.length} датаның тренажёры және 74 сабақ ашылады. Тегін, бір минут алады.`, `Откроются новые тесты без ограничений, тетрадь ошибок, тренажёр на ${DATES.length} дат и 74 урока. Бесплатно, займёт минуту.`, `It opens unlimited new tests, a mistakes notebook, a trainer of ${DATES.length} dates and 74 lessons. Free, takes a minute.`)}</p></div>
+      <button type="button" class="${done ? 'btn' : 'outline-btn'}" data-act="register">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button></section>`;
+  function guestHome(ic) {
+    const last = load(RESULTS_KEY, []).at(-1);
+    if (last) return `<section class="ent-score"><div class="ent-score-num"><strong>${last.score}</strong><span>/ ${last.total}</span></div>
+        <div><h2>${pick('Сынақ тестің', 'Твой пробный тест', 'Your mock test')}</h2><p>${pick(`Уақыт: ${fmtTime(last.sec)}`, `Время: ${fmtTime(last.sec)}`, `Time: ${fmtTime(last.sec)}`)}</p></div></section>
+      <section class="ent-eras"><h2>${pick('Кезеңдер бойынша', 'По периодам', 'By period')}</h2>${eraRows(last.eras)}</section>${guestBox(true)}${sourceNote()}`;
+    return `<p class="ent-lead">${pick('«Қазақстан тарихы» — ҰБТ-дағы міндетті пән: 120 тапсырманың 20-сы. Дәл сондай тест тапсырып, қай кезеңді қайталау керегін біл.', '«История Казахстана» — обязательный предмет ЕНТ: 20 заданий из 120. Пройди такой же тест и узнай, какие периоды повторить.', 'History of Kazakhstan is compulsory in the UNT: 20 items of 120. Take a test of the same size and see which periods to review.')}</p>
+      <div class="ent-modes"><a class="ent-mode" href="#ent/test" data-act="new-test"><span class="ent-mode-icon">${ic('scroll')}</span><h2>${pick('Сынақ тест', 'Пробный тест', 'Mock test')}</h2>
+        <p>${pick(`${TEST_SIZE} сұрақ, бір дұрыс жауап. Соңында — қателерді талдау және кезеңдер бойынша нәтиже.`, `${TEST_SIZE} вопросов, один верный ответ. В конце — разбор ошибок и результат по периодам.`, `${TEST_SIZE} questions, one correct answer each. At the end: a review of mistakes and a result by period.`)}</p>
+        <span class="ent-mode-stat">${pick('Тіркелудің керегі жоқ', 'Регистрация не нужна', 'No registration needed')}</span>
+        <span class="btn">${pick('Тестті бастау', 'Начать тест', 'Start the test')}</span></a></div>
+      ${guestBox(false)}${window.SANA_CLASS ? window.SANA_CLASS.entLine(ic) : ''}${sourceNote()}`;
   }
 
   function testView(ic) {
@@ -126,7 +148,7 @@
       ${dates.length ? `<div class="ent-remember"><h4>${pick('Есте сақта', 'Запомни', 'Remember')}</h4>${dates.map(d => `<span class="ent-date-chip"><b>${fmtYear(d.y)}</b> ${esc(p(d.e))}</span>`).join('')}</div>` : ''}
       <details class="ent-all"><summary>${pick('Барлық нұсқаларды салыстыру', 'Сравнить все варианты', 'Compare all options')}</summary><ul>${[0, 1, 2, 3].map(i => `<li class="${i === 0 ? 'ok' : i === a ? 'bad' : ''}">${i === 0 ? '✓' : i === a ? '✗' : '·'} ${esc(p(q.a[i]))}${i === 0 ? ` <small>${pick('дұрыс', 'верно', 'correct')}</small>` : i === a ? ` <small>${pick('сенің таңдауың', 'твой выбор', 'your choice')}</small>` : ''}</li>`).join('')}</ul></details>
       <div class="ent-mistake-actions">${q.link ? `<a class="outline-btn" href="${esc(q.link)}">${ic('book')} ${linkLabel}</a>` : ''}
-        ${window.SANA_EXPLAIN ? window.SANA_EXPLAIN.button(() => ({question: p(q.q), options: q.a.map(p), chosen: wrongPick, correct: p(q.a[0]), explanation: p(q.x)})) : ''}</div></article>`;
+        ${window.SANA_EXPLAIN && !guest() ? window.SANA_EXPLAIN.button(() => ({question: p(q.q), options: q.a.map(p), chosen: wrongPick, correct: p(q.a[0]), explanation: p(q.x)})) : ''}</div></article>`;
   }
 
   function testResults(ic) {
@@ -140,14 +162,14 @@
         <p>${pick(`Уақыт: ${fmtTime(test.sec)}`, `Время: ${fmtTime(test.sec)}`, `Time: ${fmtTime(test.sec)}`)}${mock ? '' : ' · ' + pick('қателермен жұмыс', 'работа над ошибками', 'working on mistakes')}</p>
         ${mock && window.SANA_CLASS?.joined() ? `<p class="ent-sent">${ic('check')} ${pick('Нәтиже мұғалімге жіберілді', 'Результат отправлен учителю', 'Your result was sent to your teacher')}</p>` : ''}</div></section>
       ${mock ? `<section class="ent-eras"><h2>${pick('Кезеңдер бойынша', 'По периодам', 'By period')}</h2>
-        ${Object.keys(ERAS).filter(era => eras[era]).map(era => { const [ok, n] = eras[era]; return `<div class="ent-era-row"><span>${esc(p(ERAS[era]))}</span><span class="ent-bar"><i class="${ok / n < .5 ? 'low' : ''}" style="width:${Math.round(ok / n * 100)}%"></i></span><b>${ok}/${n}</b></div>`; }).join('')}</section>` : ''}
+        ${eraRows(eras)}</section>` : ''}${guest() ? guestBox(true) : ''}
       ${wrong.length ? `<section class="ent-review"><h2>${pick('Қателерді талдау', 'Разбор ошибок', 'Review of mistakes')} <small>${wrong.length}</small></h2>
-        <p class="ent-review-lead">${pick('Әр қате үшін: дұрыс жауап, түсіндірме, есте сақтайтын даталар, барлық нұсқаларды салыстыру, сабаққа сілтеме және ЖИ түсіндіруі.', 'Для каждой ошибки: верный ответ, объяснение, даты для запоминания, сравнение всех вариантов, ссылка на урок и объяснение от ИИ.', 'For each mistake: the correct answer, an explanation, dates to remember, all options compared, a link to the lesson and an AI explanation.')}</p>
+        <p class="ent-review-lead">${guest() ? pick('Әр қате үшін: дұрыс жауап, түсіндірме, есте сақтайтын даталар және барлық нұсқаларды салыстыру.', 'Для каждой ошибки: верный ответ, объяснение, даты для запоминания и сравнение всех вариантов.', 'For each mistake: the correct answer, an explanation, dates to remember and all options compared.') : pick('Әр қате үшін: дұрыс жауап, түсіндірме, есте сақтайтын даталар, барлық нұсқаларды салыстыру, сабаққа сілтеме және ЖИ түсіндіруі.', 'Для каждой ошибки: верный ответ, объяснение, даты для запоминания, сравнение всех вариантов, ссылка на урок и объяснение от ИИ.', 'For each mistake: the correct answer, an explanation, dates to remember, all options compared, a link to the lesson and an AI explanation.')}</p>
         ${wrong.map(({item, k}) => review(QUESTIONS[item.qi], test.answers[k], k + 1, ic)).join('')}</section>`
         : `<p class="ent-perfect">${pick('Бірде-бір қате жоқ!', 'Ни одной ошибки!', 'Not a single mistake!')}</p>`}
       <div class="ent-nav">${wrong.length ? `<button type="button" class="btn" data-act="retry">${pick(`Қателерді қайта шешу (${wrong.length})`, `Перерешать ошибки (${wrong.length})`, `Redo the mistakes (${wrong.length})`)}</button>` : ''}
-        <button type="button" class="${wrong.length ? 'outline-btn' : 'btn'}" data-act="new-test">${pick('Жаңа тест', 'Новый тест', 'New test')}</button>
-        ${left && !wrong.length ? `<button type="button" class="outline-btn" data-act="notebook">${pick(`Қателер дәптері (${left})`, `Тетрадь ошибок (${left})`, `Mistakes notebook (${left})`)}</button>` : ''}
+        ${guest() ? '' : `<button type="button" class="${wrong.length ? 'outline-btn' : 'btn'}" data-act="new-test">${pick('Жаңа тест', 'Новый тест', 'New test')}</button>`}
+        ${left && !wrong.length && !guest() ? `<button type="button" class="outline-btn" data-act="notebook">${pick(`Қателер дәптері (${left})`, `Тетрадь ошибок (${left})`, `Mistakes notebook (${left})`)}</button>` : ''}
         <a class="outline-btn" href="#ent">${pick('ҰБТ бетіне', 'К разделу ЕНТ', 'Back to UNT')}</a>
         ${mock && localStorage.getItem('sana-ent-plan-v1') ? `<a class="outline-btn" href="#homework">${pick('Жоспарға оралу', 'Вернуться к плану', 'Back to the plan')}</a>` : ''}</div>`;
   }
@@ -175,8 +197,8 @@
     const {ic, crumbs} = ctxRef, main = document.getElementById('main');
     const title = pick('ҰБТ: Қазақстан тарихы', 'ЕНТ: История Казахстана', 'UNT: History of Kazakhstan');
     const sub = view === 'test' ? (test.kind === 'mock' ? pick('Сынақ тест', 'Пробный тест', 'Mock test') : test.kind === 'retry' ? pick('Қателермен жұмыс', 'Работа над ошибками', 'Working on mistakes') : pick('Қателер дәптері', 'Тетрадь ошибок', 'Mistakes notebook')) : view === 'dates' ? pick('Даталар тренажёры', 'Тренажёр дат', 'Dates trainer') : '';
-    const body = view === 'test' ? testView(ic) : view === 'dates' ? drillView() : home(ic);
-    main.innerHTML = `<div class="shell inner ent-page ent-${view || 'home'}" data-i18n-skip>${crumbs(sub ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [sub]] : [[pick('Жаттығу', 'Практика', 'Practice'), '#practice'], [pick('ҰБТ', 'ЕНТ', 'UNT')]])}
+    const body = view === 'test' ? testView(ic) : view === 'dates' ? drillView() : guest() ? guestHome(ic) : home(ic);
+    main.innerHTML = `<div class="shell inner ent-page ent-${view || 'home'}" data-i18n-skip>${crumbs(sub ? [[pick('ҰБТ', 'ЕНТ', 'UNT'), '#ent'], [sub]] : [...(guest() ? [] : [[pick('Жаттығу', 'Практика', 'Practice'), '#practice']]), [pick('ҰБТ', 'ЕНТ', 'UNT')]])}
       <div class="eyebrow">${ic('award')} ${pick('ҰБТ · міндетті пән', 'ЕНТ · обязательный предмет', 'UNT · compulsory subject')}</div>
       <h1 class="page-title">${sub ? esc(sub) : title}</h1>${body}</div>`;
     main.querySelector('.ent-page').addEventListener('click', onClick);
@@ -189,6 +211,7 @@
     const el = e.target.closest('[data-act]');
     if (!el) return;
     const act = el.dataset.act;
+    if (act === 'register') { window.SANA_ONBOARD?.openAuth(false); return; }
     if (act === 'new-test') { e.preventDefault(); test = newTest(); go('#ent/test'); return; }
     if (act === 'retry') { test = newTest('retry', test.items.filter((_, k) => test.answers[k] !== 0).map(item => item.qi)); go('#ent/test'); scrollTo(0, 0); return; }
     if (act === 'notebook') { e.preventDefault(); const qis = notebook(); if (!qis.length) return; test = newTest('notebook', qis.slice(0, TEST_SIZE)); go('#ent/test'); scrollTo(0, 0); return; }
@@ -213,6 +236,8 @@
 
   function render(id, ctx) {
     ctxRef = ctx; view = id === 'test' || id === 'dates' ? id : '';
+    /* the free test is used: no new one, but the result just seen and work on its mistakes stay open */
+    if (view === 'test' && guestDone() && (!test || !test.done && test.kind === 'mock')) { test = null; view = ''; }
     if (view === 'test' && !test) test = newTest();
     if (view === 'dates' && !drill) drill = newDrill();
     return {title: paint(), dispose: () => clearInterval(timer)};

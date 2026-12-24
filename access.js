@@ -2,7 +2,7 @@
 
 /* Demo and full access.
    Before registration the site runs as a demo: the first history level (4 lessons and its checkpoint), the yurt
-   lesson, 3D Sauran, the Silk Road quest and «Тұлғаны таны». Catalogue pages can be browsed. Everything else
+   lesson, one ЕНТ mock test (ent.js counts it), 3D Sauran, the Silk Road quest and «Тұлғаны таны». Catalogue pages can be browsed. Everything else
    shows a lock and asks to register. Full access: signed in with Google and the short questionnaire filled in,
    or joined a class with a teacher's code. If sign-in is not set up on the server, everything is open.
    This is a guide for visitors, not a paywall: the material itself is public. A paid plan will need the
@@ -11,7 +11,7 @@
   const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
   const DEMO_LESSONS = new Set(['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju', 'yurt']);
   const DEMO_CHECKPOINT = 'ancient', DEMO_CITY = 'sauran';
-  const LOCKED = new Set(['people', 'person', 'maps', 'timeline', 'videos', 'comics', 'ask', 'practice', 'ent', 'sound',
+  const LOCKED = new Set(['people', 'person', 'maps', 'timeline', 'videos', 'comics', 'ask', 'practice', 'sound',
     'chess', 'forks', 'legend', 'duel', 'costume', 'battle', 'territory', 'arena']);
   const FLAG = 'sana-auth-full';
 
@@ -26,6 +26,7 @@
     if (full()) return true;
     if (view === 'lesson') return DEMO_LESSONS.has(id);
     if (view === 'checkpoint') return stage === DEMO_CHECKPOINT;
+    if (view === 'ent') return !id || id === 'test';
     if (view === 'admin') return true; // the admin page checks its own rights
     return !LOCKED.has(view);
   }
@@ -80,6 +81,7 @@
   const DEMO_LIST = () => [
     pick('«Ежелгі Қазақстан» деңгейі: 4 сабақ және деңгей сынағы', 'Уровень «Древний Казахстан»: 4 урока и проверка', 'The “Ancient Kazakhstan” level: 4 lessons and a checkpoint'),
     pick('«Киіз үйдің құрылысы» сабағы', 'Урок «Устройство юрты»', 'The “How a yurt is built” lesson'),
+    pick('ҰБТ-ның бір сынақ тесті, қателерді талдауымен', 'Один пробный тест ЕНТ с разбором ошибок', 'One UNT mock test with a review of mistakes'),
     pick('3D Сауран қаласы', '3D-город Сауран', 'The 3D city of Sauran'),
     pick('«Жібек жолы саяхаты» квесі және «Тұлғаны таны» ойыны', 'Квест «Шёлковый путь» и игра «Узнай личность»', 'The Silk Road quest and the “Who is it?” game')
   ];
@@ -105,7 +107,7 @@
       el.id = 'demo-bar'; el.className = 'demo-bar'; el.setAttribute('data-i18n-skip', '');
       document.getElementById('mast')?.after(el);
     }
-    el.innerHTML = `<div class="shell demo-bar-inner"><span><b>${pick('Демо режим', 'Демо-режим', 'Demo mode')}</b> · ${pick('5 сабақ, 3D Сауран және 2 ойын ашық.', 'Открыты 5 уроков, 3D Сауран и 2 игры.', '5 lessons, 3D Sauran and 2 games are open.')} ${pick('Барлық материал тіркелгеннен кейін ашылады.', 'Весь материал откроется после регистрации.', 'Everything else opens after you register.')}</span><button type="button" class="btn pl-small">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button></div>`;
+    el.innerHTML = `<div class="shell demo-bar-inner"><span><b>${pick('Демо режим', 'Демо-режим', 'Demo mode')}</b> · ${pick('5 сабақ, ҰБТ тесті, 3D Сауран және 2 ойын ашық.', 'Открыты 5 уроков, тест ЕНТ, 3D Сауран и 2 игры.', '5 lessons, a UNT mock test, 3D Sauran and 2 games are open.')} ${pick('Қалғаны — тіркелгеннен кейін.', 'Остальное — после регистрации.', 'The rest opens after you register.')}</span><button type="button" class="btn pl-small">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button></div>`;
     el.querySelector('button').onclick = () => window.SANA_ONBOARD?.openAuth(false);
   }
   function refresh() { syncFlag(); bar(); decorate(); }
