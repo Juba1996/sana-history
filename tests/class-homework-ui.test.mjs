@@ -131,7 +131,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   await t.test('homework removed by the teacher disappears', async () => {
     const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}};
     const {page, errors} = await open('#home', {store: student(cached), classApi: me([])});
-    assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);
+    assert.match(await page.locator('#homework-card').innerText(), /Ботай[\s\S]*Сабақты бастау/);
     await page.goto(base + '#homework/' + HW.id);
     await page.waitForTimeout(800);
     assert.match(await page.locator('main').innerText(), /Тапсырма табылмады/);
@@ -190,7 +190,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
   await t.test('when the class is deleted its homework goes away', async () => {
     const cached = {'sana-auth-class-hw': {code: 'ABCDEF', list: [HW], mine: {}}, 'tarih-atlas-v1': {completed: ['stone-botai']}};
     const {page, errors} = await open('#home', {store: student(cached), classApi: () => ({status: 404, json: {error: 'not_found'}})});
-    assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);
+    assert.match(await page.locator('#homework-card').innerText(), /Қола[\s\S]*Сабақты бастау/);
     assert.equal(await page.evaluate(() => localStorage.getItem('sana-auth-class-hw')), null);
     assert.deepEqual(errors, []);
     await page.close();
@@ -309,7 +309,7 @@ test('homework from the teacher in the browser', {skip: !chromium && 'playwright
 
   await t.test('a student outside a class still gets a plan', async () => {
     const {page, errors, calls} = await open('#home', {store: {'tarih-atlas-v1': {completed: ['stone-botai']}}});
-    assert.match(await page.locator('#homework-card').innerText(), /Жаңа сабақ/);
+    assert.match(await page.locator('#homework-card').innerText(), /Қола[\s\S]*Сабақты бастау/);
     assert.deepEqual(calls, []);
     assert.deepEqual(errors, []);
     await page.close();

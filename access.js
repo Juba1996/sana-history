@@ -11,7 +11,7 @@
   const pick = (kk, ru, en) => window.SANA_I18N?.pick(kk, ru, en) || kk;
   const DEMO_LESSONS = new Set(['stone-botai', 'bronze-steppe', 'saka-issyk', 'usun-kangju', 'yurt']);
   const DEMO_CHECKPOINT = 'ancient', DEMO_CITY = 'sauran';
-  const LOCKED = new Set(['people', 'person', 'maps', 'timeline', 'videos', 'comics', 'ask', 'practice', 'sound',
+  const LOCKED = new Set(['people', 'person', 'maps', 'timeline', 'videos', 'comics', 'ask', 'sound',
     'chess', 'forks', 'legend', 'duel', 'costume', 'battle', 'territory', 'arena']);
   const FLAG = 'sana-auth-full';
 
@@ -27,6 +27,7 @@
     if (view === 'lesson') return DEMO_LESSONS.has(id);
     if (view === 'checkpoint') return stage === DEMO_CHECKPOINT;
     if (view === 'ent') return !id || id === 'test';
+    if (view === 'practice') return !id; // the page of «Жаттығу» itself: what is on it has its own locks
     if (view === 'admin') return true; // the admin page checks its own rights
     return !LOCKED.has(view);
   }

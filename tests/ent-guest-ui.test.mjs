@@ -107,13 +107,16 @@ test('one ЕНТ mock test for a guest', {skip: !chromium && 'playwright is not 
     await page.done();
   });
 
-  await t.test('the home page of a guest: the test, then its result', async () => {
+  await t.test('a guest: the test on the home page and in practice, then its result', async () => {
     const store = {'tarih-atlas-v1': {completed: ['stone-botai']}};
-    const {page} = await open('#home', {lang: 'ru', store});
+    const {page: home} = await open('#home', {lang: 'ru', store});
+    assert.equal(await home.locator('#homework-card .hm-goal a').getAttribute('href'), '#ent/test');
+    await home.done();
+    const {page} = await open('#practice', {lang: 'ru', store});
     assert.equal(await page.locator('.hm-ent a.hm-btn').getAttribute('href'), '#ent/test');
     assert.match(await text(page, '.hm-ent'), /без регистрации/);
     await page.done();
-    const {page: after} = await open('#home', {lang: 'ru', store: {...store, 'sana-ent-results': [result]}});
+    const {page: after} = await open('#practice', {lang: 'ru', store: {...store, 'sana-ent-results': [result]}});
     assert.match(await text(after, '.hm-ent'), /12 из 20/);
     assert.equal(await after.locator('.hm-ent a[href="#ent/test"]').count(), 0);
     await after.done();

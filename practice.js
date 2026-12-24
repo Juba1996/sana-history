@@ -33,9 +33,9 @@
   function hub({state,img,ic,crumbs}){
     const entry=tutor.recommend(state);
     const report=tutor.infer(state.skillHistory);
-    root().innerHTML=`<div class="shell inner practical">${crumbs([['Жаттығу алаңы']])}
+    root().innerHTML=`<div class="shell inner practical">${crumbs([['Жаттығу','#practice'],['Тапсырмалар']])}
       <section class="lab-hero"><img src="${img('era-medieval')}" alt=""><div class="lab-hero-copy">
-        <div class="eyebrow">${ic('compass')} Тарихи жаттығулар</div><h1 class="page-title">Жаттығу алаңы</h1>
+        <div class="eyebrow">${ic('compass')} Тарихи жаттығулар</div><h1 class="page-title">Тапсырмалар</h1>
         <p>Уақытты, адамды және мекенді байланыстырып көр. Бір айналымда үш тапсырма орындайсың.</p>
         <div class="lab-hero-actions"><a class="btn" href="#practice/demo">${ic('compass')} Үш тәсілді байқап көру</a><a class="outline-btn" href="#game">${ic('collection')} Жұптарды табу</a></div></div></section>
       <section class="lab-types"><h2>Жаттығу түрін таңда</h2><div class="lab-types-grid">${tutor.skillIds.map(type=>{
@@ -60,8 +60,8 @@
     if(!validRun(state.practiceRun,mode))start(mode,state,save);
     const run=state.practiceRun,entry=tutor.byId.get(run.ids[run.index]);
     const answerCount=run.first.filter(v=>v===true).length;
-    root().innerHTML=`<div class="shell inner lab-play">${crumbs([['Жаттығу алаңы','#practice'],[modes[mode]]])}
-      <div class="eyebrow">${ic('compass')} Жаттығу алаңы</div><h1 class="page-title">${modes[mode]}</h1>
+    root().innerHTML=`<div class="shell inner lab-play">${crumbs([['Жаттығу','#practice'],['Тапсырмалар','#practice/tasks'],[modes[mode]]])}
+      <div class="eyebrow">${ic('compass')} Жаттығу</div><h1 class="page-title">${modes[mode]}</h1>
       <p class="lab-round-line">${run.finished?'Айналым аяқталды':esc(entry.category)+' · '+esc(entry.name)}</p>
       <section class="quiz lab-task" id="lab-task"></section><div id="lab-caption"></div></div>`;
     const box=document.getElementById('lab-task');
@@ -98,7 +98,7 @@
       },
       onFinish(){run.solved=true;save();solved(true);}
     });
-    document.getElementById('lab-caption').innerHTML=`<p class="lab-caption"><a href="#lesson/${entry.id}">${ic('book')} Сабақ мәтінін оқу</a><a href="#practice">Жаттығу алаңына оралу</a></p>`;
+    document.getElementById('lab-caption').innerHTML=`<p class="lab-caption"><a href="#lesson/${entry.id}">${ic('book')} Сабақ мәтінін оқу</a><a href="#practice/tasks">Тапсырмаларға оралу</a></p>`;
   }
 
   const media=[

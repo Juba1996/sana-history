@@ -8,7 +8,7 @@ import esbuild from 'esbuild';
 import {nightCss, paperCss} from './night.mjs';
 
 /* pages that the first file can draw by itself; every other page waits for the later files */
-const CORE_VIEWS = ['home', 'library', 'path', 'section', 'people', 'person', 'me'];
+const CORE_VIEWS = ['home', 'library', 'path', 'section', 'people', 'person', 'me', 'gallery'];
 /* a line this short goes into the first half of a dictionary: names, titles, buttons */
 const SHORT = 60;
 const LISTS = ['SANA_CORPUS', 'SANA_UI_TRANSLATIONS', 'SANA_NAME_TRANSLATIONS', 'SANA_MUSIC_TRANSLATIONS', 'SANA_EDITORIAL_TRANSLATIONS', 'SANA_EXTRA_TRANSLATIONS', 'SANA_MAP_TRANSLATIONS', 'SANA_WORLDS_TRANSLATIONS'];
@@ -29,7 +29,7 @@ export async function bundle(root, output) {
 
   const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);
   /* theme.css and home.css are drawn for the present look; the older files are recoloured (scripts/night.mjs) */
-  const own = new Set(['theme.css', 'home.css']);
+  const own = new Set(['theme.css', 'home.css', 'look.css']);
   /* which cream blocks of theme.css hold the parts of each file */
   const onPaper = {style: '.reading,.quiz,.path-board,.profile-copy,.profile-study,.snd-game,.hw-step', learning: '.reading,.quiz,.path-board', activities: '.quiz', practice: '.quiz', atlas: '.profile-copy,.profile-study', sound: '.snd-game', discovery: '.reading,.quiz',
     'lesson-review': '.quiz', check: '.quiz', 'lesson-formats': '.reading', deep: '.reading', homework: '.hw-step', ent: '.ent-question,.ent-mode', 'ent-plan': '.ep-sample', class: '.cls-hw-item', play: '.pl-stop-panel,.pl-tl-detail',

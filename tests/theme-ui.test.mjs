@@ -35,7 +35,7 @@ let chromium = null;
 try { ({chromium} = createRequire(import.meta.url)('playwright')); } catch {}
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2'};
 const VIEWS = {phone: {width: 390, height: 844}, tablet: {width: 820, height: 1100}, desk: {width: 1280, height: 900}};
-const PAGES = ['home', 'path/history', 'lesson/saka-issyk', 'lesson/khanate', 'path/culture', 'lesson/saka-issyk/book', 'lesson/saka-issyk/game', 'people', 'person/abylai', 'collection', 'shop', 'ent', 'ent/dates', 'homework', 'practice', 'privacy', 'pricing', 'timeline', 'class'];
+const PAGES = ['home', 'path/history', 'gallery', 'library', 'practice/tasks', 'lesson/saka-issyk', 'lesson/khanate', 'path/culture', 'lesson/saka-issyk/book', 'lesson/saka-issyk/game', 'people', 'person/abylai', 'collection', 'shop', 'ent', 'ent/dates', 'homework', 'practice', 'privacy', 'pricing', 'timeline', 'class'];
 
 test('every page: readable, not wider than the screen, one header and one sky', {skip: !chromium && 'playwright is not installed'}, async t => {
   const audit = fs.readFileSync(path.join(root, 'tests/lib/page-audit.js'), 'utf8');

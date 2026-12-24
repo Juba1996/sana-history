@@ -136,22 +136,21 @@ test('the plan by the goal in the browser', {skip: !chromium && 'playwright is n
     await end();
   });
 
-  await t.test('the home page: the ЕНТ card for the goal ЕНТ, the review for the others', async () => {
-    const ent = await open('#home', 'ent');
+  await t.test('practice: the mistakes that wait, the ЕНТ card, and the goal is changed there', async () => {
+    const ent = await open('#practice', 'ent');
     assert.match(await ent.page.locator('.hm-ent').innerText(), /Подготовка к ЕНТ/);
     await ent.end();
-    const {page, sent, end} = await open('#home', 'school', {store: {...DONE, 'sana-mistakes-v1': {'lesson:stone-botai:main': 1}, 'sana-ent-mistakes': {'ancient-1': 1}}});
-    const card = page.locator('.hm-ent');
-    assert.match(await card.innerText(), /Повторение/);
-    assert.match(await card.innerText(), /ждут повтора: 1/);
-    assert.equal(await card.locator('.hm-btn').getAttribute('href'), '#practice');
+    const {page, sent, end} = await open('#practice', 'school', {store: {...DONE, 'sana-mistakes-v1': {'lesson:stone-botai:main': 1}, 'sana-ent-mistakes': {'ancient-1': 1}}});
+    assert.match(await page.locator('.pc-row[href="#homework"]').innerText(), /Работа над ошибками[\s\S]*Ждут повтора: 1/);
+    await page.goto(base + '#home'); await page.waitForTimeout(400);
     assert.doesNotMatch(await page.locator('#homework-card').innerText(), /ЕНТ/);
     await page.goto(base + '#me'); await page.waitForTimeout(400);
     assert.match(await page.locator('.me-row[href="#homework"]').innerText(), /Урок, ошибки, повторение/);
-    await page.goto(base + '#home'); await page.waitForTimeout(400);
-    await page.locator('.hm-goal button').click();
+    await page.goto(base + '#practice'); await page.waitForTimeout(400);
+    await page.locator('[data-hm="ent"]').click();
     await page.waitForFunction(() => /Подготовка к ЕНТ/.test(document.querySelector('.hm-ent').innerText));
     assert.deepEqual(sent, [['PATCH', {goal: 'ent'}]]);
+    await page.goto(base + '#home');
     await page.waitForFunction(() => /Вопросы ЕНТ/.test(document.querySelector('#homework-card').innerText));
     await end();
   });

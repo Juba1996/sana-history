@@ -59,7 +59,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
   await t.test('a phone has the bottom bar and no sideways menu', async () => {
     const {page, errors} = await open('#home');
     assert.equal(await visible(page, '#tabbar'), true);
-    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['home', 'learn', 'games', 'library', 'me']);
+    assert.deepEqual(await page.locator('#tabbar [data-tab]').evaluateAll(n => n.map(x => x.dataset.tab)), ['home', 'lessons', 'practice', 'atlas', 'me']);
     assert.equal(await visible(page, '#mast .nav'), false);
     assert.equal(await fits(page), true);
     assert.deepEqual(errors, []);
@@ -69,13 +69,13 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
   await t.test('the active tab follows the page', async () => {
     const {page} = await open('#games');
     const current = () => page.locator('#tabbar [aria-current="page"]').evaluateAll(n => n.map(x => x.dataset.tab));
-    assert.deepEqual(await current(), ['games']);
+    assert.deepEqual(await current(), ['practice']);
     await page.goto(base + '#lesson/stone-botai'); await page.waitForTimeout(500);
-    assert.deepEqual(await current(), ['learn']);
+    assert.deepEqual(await current(), ['lessons']);
     await page.goto(base + '#homework'); await page.waitForTimeout(500);
-    assert.deepEqual(await current(), ['learn']);
+    assert.deepEqual(await current(), ['home']);
     await page.goto(base + '#maps'); await page.waitForTimeout(500);
-    assert.deepEqual(await current(), ['library']);
+    assert.deepEqual(await current(), ['atlas']);
     await page.goto(base + '#shop'); await page.waitForTimeout(500);
     assert.deepEqual(await current(), ['me']);
     await page.done();
@@ -89,6 +89,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     for (const href of ['#class', '#homework', '#certs', '#hero', '#collection', '#shop', '#plus', '#privacy', '#about', '#tour'])
       assert.ok(links.includes(href), href + ' is on the page');
     assert.ok(links.length <= 11, String(links.length));
+    assert.equal(await page.locator('.me-gallery a[href="#gallery"]').count(), 1);
     assert.equal(new Set(links).size, links.length);
     assert.equal(await page.locator('.me [data-me-lang]').count(), 1);
     assert.equal(await page.locator('.me .auth-google').isVisible(), true);
@@ -96,14 +97,14 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     assert.equal(await page.locator('#auth-slot').count(), 1);
     await page.locator('.me-row[href="#about"]').click(); await page.waitForTimeout(500);
     assert.match(page.url(), /#about$/);
-    /* the other sections of the library and of «Оқу» are one tap further, on their own pages */
-    await page.locator('#tabbar [data-tab="library"]').click(); await page.waitForSelector('.library-links');
+    /* what one looks at is in the atlas, what tests is in practice */
+    await page.locator('#tabbar [data-tab="atlas"]').click(); await page.waitForSelector('.library-links');
     const library = await page.locator('.library-links a').evaluateAll(n => n.map(a => a.getAttribute('href')));
     for (const href of ['#people/all', '#maps', '#worlds', '#timeline', '#videos']) assert.ok(library.includes(href), href);
-    await page.locator('#tabbar [data-tab="learn"]').click(); await page.waitForSelector('.sec-tabs');
-    assert.deepEqual(await page.locator('.sec-tabs a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#path/history', '#homework', '#practice', '#ent']);
+    await page.locator('#tabbar [data-tab="practice"]').click(); await page.waitForSelector('.pc-row');
+    assert.deepEqual(await page.locator('.pc-row').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#homework', '#ent/dates', '#practice/tasks', '#games']);
     /* a guest's locked section asks to sign in */
-    await page.locator('.sec-tabs a[href="#practice"]').click(); await page.waitForTimeout(300);
+    await page.locator('.pc-row[href="#practice/tasks"]').click(); await page.waitForTimeout(300);
     assert.equal(await visible(page, '.ob-gate'), true);
     assert.deepEqual(errors, []);
     await page.done();
@@ -126,7 +127,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     '.unit-pick', '.shelf-tabs a', '.deep-toggle button', '.memory-close', '.memory-replay', '.mk-pages button', '.atlas-periods button', '.text-link',
     '#main input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=hidden])', '#main select', '#tabbar a', '#tabbar button'].join(',');
   const PAGES = ['home', 'lesson/saka-issyk', 'homework', 'shop', 'ent', 'class', 'collection', 'maps', 'path/history', 'section/history', 'people/all',
-    'game', 'practice', 'about', 'ask', 'timeline', 'videos', 'comics', 'games', 'checkpoint/history/ancient'];
+    'game', 'practice', 'practice/tasks', 'gallery', 'library', 'path/culture', 'about', 'ask', 'timeline', 'videos', 'comics', 'games', 'checkpoint/history/ancient'];
   await t.test('every page fits and its buttons are big enough', async () => {
     const sizes = [{width: 360, height: 640}, {width: 390, height: 844}, {width: 768, height: 1024}];
     const found = await Promise.all(sizes.map(async size => {
@@ -181,7 +182,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
       const x = h.left + h.width / 2, y = h.top + h.height / 2;
       return h.width > 0 && x >= t.left && x <= t.right && y >= t.top && y <= t.bottom;
     };
-    for (const tab of ['learn', 'games', 'library', 'me']) {
+    for (const tab of ['lessons', 'practice', 'atlas', 'me']) {
       await page.locator('.pl-tour-card [data-t="next"]').click();
       assert.equal(await holeIn(tab), true, tab);
     }
@@ -216,7 +217,7 @@ test('the phone layout in the browser', {skip: !chromium && 'playwright is not i
     assert.equal(await visible(page, '#tabbar'), false);
     assert.equal(await visible(page, '#mast .nav'), true);
     assert.equal(await visible(page, '#mast .sana-language'), true);
-    assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(x => x.dataset.nav)), ['home', 'learn', 'games', 'library']);
+    assert.deepEqual(await page.locator('#mast [data-nav]').evaluateAll(n => n.map(x => x.dataset.nav)), ['home', 'lessons', 'practice', 'atlas']);
     await page.setViewportSize({width: 390, height: 844});
     await page.waitForTimeout(200);
     assert.equal(await visible(page, '#tabbar'), true);

@@ -227,17 +227,32 @@
       mock: () => ({title: pick('Сынақ тест', 'Пробный тест', 'Mock test'), note: pick('20 сұрақ', '20 вопросов', '20 questions'), href: '#homework', go: pick('Жоспарды ашу', 'Открыть план', 'Open the plan')})
     }[s.id]();
   }
-  /* the main card of a student's home page. hw null: the later files or the ЕНТ plan are on their way, the lesson is known already */
-  function cardHtml(hw, state) {
+  /* the main card of a student's home page: the first step that is left, then the other ones as quiet lines.
+     hw null: the later files or the ЕНТ plan are on their way, the lesson is known already */
+  function dayOf(hw, state) {
     hw ||= saved();
     const next = nextOf(state), plan = hw || {day: dayNow(), items: [], answers: {}, lesson: next.lesson, check: next.check};
-    const list = steps(plan, state), left = list.find(s => !s.done), closed = !plan.teacher && locked(plan.lesson), mark = window.SANA_HOME.mark;
-    const done = hw && list.length && !left, more = done && next.lesson && !locked(next.lesson) ? next.lesson : null, w = left && words(left, plan);
-    const btn = (href, label) => `<a class="hm-btn is-wide" href="${esc(href)}">${label}</a>`;
-    return `<div><h2>${pick('Күн жоспары', 'План на день', 'Plan for today')}</h2><p class="${done ? 'hw-done' : 'hw-reward'}">${done ? doneLine(plan) : pick('Бәрін орындасаң, 15 Сана-коин аласың', 'Сделай всё и получи 15 Сана-коинов', 'Do it all and get 15 Sana-coins')}</p></div>
-      <ul class="hw-plan">${list.map(s => { const x = words(s, plan); return `<li${s.done ? ' class="is-done"' : ''}><a href="${esc(x.href)}">${mark(s.done)}<span><b>${x.title}</b><small>${esc(x.note)}</small></span></a></li>`; }).join('')}</ul>
-      ${closed ? `<p class="hw-locked">${lockedLine()}</p><button type="button" class="hm-btn is-wide" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`
-        : w ? btn(w.href, w.go) : more ? btn('#lesson/' + more, pick('Келесі сабақ', 'Следующий урок', 'Next lesson')) : btn('#homework', pick('Жоспарды қарау', 'Посмотреть план', 'See the plan'))}`;
+    const list = steps(plan, state), left = list.find(s => !s.done), closed = !plan.teacher && locked(plan.lesson);
+    return {plan, next, list, left, closed, done: Boolean(hw && list.length && !left)};
+  }
+  /* what the leopard speaks about (home.js) */
+  const stepNow = (hw, state) => { const d = dayOf(hw, state); return d.closed ? 'login' : d.done || !d.left ? 'done' : d.left.id; };
+  function cardHtml(hw, state) {
+    const {plan, next, list, left, closed, done} = dayOf(hw, state), mark = window.SANA_HOME.mark, w = left && words(left, plan);
+    const btn = (href, label, cls = '') => `<a class="hm-btn is-wide${cls}" href="${esc(href)}">${label}</a>`;
+    const place = id => { const {track, unit, index} = course().lessonLocation.get(id), k = unit.lessons.findIndex(l => l.id === id) + 1, n = unit.lessons.length;
+      return [ui(unit.name), pick(`${index + 1}-деңгей, ${k}-сабақ, барлығы ${n}`, `Уровень ${index + 1}, урок ${k} из ${n}`, `Level ${index + 1}, lesson ${k} of ${n}`)]; };
+    const card = (label, title, note, button) => `<section class="hm-paper hm-lead"><div>${label ? `<p class="hm-label">${esc(label)}</p>` : ''}<h2>${esc(title)}</h2></div>${note ? `<p class="hm-chapter">${esc(note)}</p>` : ''}${button}</section>`;
+    let top;
+    if (closed) { const [unit, note] = place(plan.lesson); top = card(unit, lessonTitle(plan.lesson), note, `<p class="hw-locked">${lockedLine()}</p><button type="button" class="hm-btn is-wide" data-hm="login">${pick('Тіркелу', 'Зарегистрироваться', 'Register')}</button>`); }
+    else if (done || !w) { const more = next.lesson && !locked(next.lesson) ? next.lesson : null;
+      top = card('', pick('Бүгінгі жоспар орындалды', 'План на сегодня выполнен', 'Today’s plan is done'), done ? doneLine(plan) : '', (more ? btn('#lesson/' + more, pick('Тағы бір сабақ', 'Ещё один урок', 'One more lesson')) : '') + btn('#gallery', pick('Галереяны ашу', 'Открыть галерею', 'Open the gallery'), more ? ' is-quiet' : '')); }
+    else if (left.id === 'lesson') { const [unit, note] = place(plan.lesson); top = card(unit, lessonTitle(plan.lesson), note, btn(w.href, w.go)); }
+    else if (left.id === 'check') top = card(unitName(plan.check), w.title, pick('Деңгейдің барлық сабағы өтілді. Сынақ келесі деңгейді ашады.', 'Все уроки уровня пройдены. Проверка откроет следующий.', 'All lessons of the level are done. The check opens the next one.'), btn(w.href, w.go));
+    else top = card('', w.title, left.total ? pick(`Орындалды: ${left.n}/${left.total}`, `Сделано: ${left.n} из ${left.total}`, `Done: ${left.n} of ${left.total}`) : w.note, btn(w.href, w.go));
+    const others = list.filter(s => closed ? s.id !== 'lesson' : s !== left);
+    return `${top}${others.length ? `<ul class="hw-plan" aria-label="${pick('Күн жоспары', 'План на день', 'Plan for today')}">${others.map(s => { const x = words(s, plan); return `<li${s.done ? ' class="is-done"' : ''}><a href="${esc(x.href)}">${mark(s.done)}<span><b>${x.title}</b><small>${esc(x.note)}</small></span></a></li>`; }).join('')}</ul>` : ''}
+      ${done ? '' : `<p class="hw-reward">${pick('Бәрін орындасаң, 15 Сана-коин аласың', 'Сделай всё и получи 15 Сана-коинов', 'Do it all and get 15 Sana-coins')}</p>`}${window.SANA_HOME.guest() ? window.SANA_HOME.entHint() : ''}`;
   }
   function refreshClass() {
     const C = window.SANA_CLASS, data = C?.homework?.();
@@ -247,7 +262,7 @@
     if (!box || !core() || !course()) return;
     const C = window.SANA_CLASS;
     refreshClass();
-    const show = hw => { box.innerHTML = cardHtml(hw, ctx.state); window.SANA_HOME.register(box); };
+    const show = hw => { box.innerHTML = cardHtml(hw, ctx.state); window.SANA_HOME.register(box); window.SANA_HOME.speak(stepNow(hw, ctx.state)); };
     const draw = () => {
       if (!box.isConnected) return;
       /* every homework of the class, not only the one on the card: lessons may have been finished after the questions */
@@ -458,5 +473,5 @@
   }
 
   window.TARIH_PLAY?.register('homework', {nav: 'home', render});
-  window.SANA_HOMEWORK = {today, replan, cardHtml, mountCard, classList, restAfter};
+  window.SANA_HOMEWORK = {today, replan, cardHtml, stepNow, mountCard, classList, restAfter};
 })();

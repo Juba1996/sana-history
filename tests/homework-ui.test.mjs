@@ -114,9 +114,9 @@ test('the plan for the day in the browser', {skip: !chromium && 'playwright is n
   await t.test('the plan is the main card of the home page: its steps in order and one button for the first of them', async () => {
     const {page, errors} = await open('#home', {'tarih-atlas-v1': {completed: ['stone-botai']}, 'sana-mistakes-v1': {'lesson:stone-botai:main': 1}});
     const card = page.locator('#homework-card');
-    assert.match(await card.innerText(), /Күн жоспары/);
+    assert.match(await card.innerText(), /Қола дәуірі[\s\S]*2-сабақ/);
     assert.deepEqual(await card.locator('.hw-plan a').evaluateAll(n => n.map(a => [a.getAttribute('href'), a.querySelector('b').textContent])),
-      [['#lesson/bronze-steppe', 'Жаңа сабақ'], ['#homework', 'Қатемен жұмыс'], ['#homework', 'Өткенді қайталау']]);
+      [['#homework', 'Қатемен жұмыс'], ['#homework', 'Өткенді қайталау']]);
     assert.deepEqual(await card.locator('.hm-btn').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#lesson/bronze-steppe']);
     assert.deepEqual(errors, []);
     await page.close();
@@ -138,9 +138,9 @@ test('the plan for the day in the browser', {skip: !chromium && 'playwright is n
       if (i === 0) await page.locator('#quiz #result button').click();
     }
     await page.waitForSelector('#quiz .win-actions');
-    assert.equal(await page.locator('#quiz .win-actions .btn').getAttribute('href'), '#homework');
     assert.equal(await page.locator('#quiz .win-actions .btn').count(), 1);
-    await page.locator('#quiz .win-actions .btn').click();
+    assert.match(await page.locator('#quiz .win-actions .btn').getAttribute('href'), /^#path\//);
+    await page.locator('#quiz .win-actions a[href="#homework"]').click();
     await page.waitForSelector('#hw-step-lesson.hw-step-done');
     await answerAll(page, 2); // both questions of stone-botai were mistakes, so the review has the two other lessons
     assert.match(await page.locator('#hw-status').innerText(), /Бүгін орындалды · \+15 Сана-коин/);

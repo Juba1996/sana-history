@@ -62,12 +62,18 @@ test('the order of lessons in the browser', {skip: !chromium && 'playwright is n
     const {page, go, done, text} = await open('#path/history/ancient', {completed: ANCIENT.slice(0, 1)});
     const links = () => page.locator('.lesson-nodes a').evaluateAll(n => n.map(a => a.getAttribute('href')));
     assert.deepEqual(await links(), ['#lesson/stone-botai', '#lesson/bronze-steppe']);
-    assert.deepEqual(await page.locator('.node a .node-state').allInnerTexts(), ['Повторить', 'Читать']);
+    assert.deepEqual(await page.locator('.node').evaluateAll(n => n.map(x => ['complete', 'playable', 'sealed'].find(c => x.classList.contains(c)))), ['complete', 'playable', 'sealed', 'sealed']);
+    await page.locator('.node button').first().click({force: true});
+    await page.waitForSelector('.rd-note.is-on');
+    assert.match(await text('.rd-note'), /Сначала пройди урок «Бронзовый век»/);
     await go('#path/history/khanate-era');
     assert.deepEqual(await links(), []);
-    assert.match(await text('.level-state'), /закрыт/i);
+    assert.match(await text('.rd-count'), /закрыт/i);
     assert.equal(await page.locator('.checkpoint-row.ready').count(), 0);
-    assert.ok(await page.locator('.unit-pick.selected').evaluate(n => { const a = n.getBoundingClientRect(), b = n.closest('ol').getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; }), 'the chosen level is in sight');
+    assert.match(await text('.rd-levels [aria-current]'), /Казахское ханство/);
+    await page.locator('.checkpoint-row button').click({force: true});
+    await page.waitForSelector('.rd-note.is-on');
+    assert.match(await text('.rd-note'), /Сначала пройди уровень «Древний Казахстан»/);
     await go('#path/culture');
     assert.equal((await links()).length, 1, 'the other track has its own first lesson');
     await done();
@@ -140,11 +146,11 @@ test('the order of lessons in the browser', {skip: !chromium && 'playwright is n
     const {page: first, done: over} = await open('#home'), all = await units(first);
     await over();
     const {page, go, done, text} = await open('#path/history/khanate-era', {completed: all['khanate-era'], passedUnits: ['khanate-era']});
-    assert.equal(await page.locator('.lesson-nodes a').count(), 4);
+    assert.equal(await page.locator('.lesson-nodes .node a').count(), 4);
     await go('#lesson/' + all['khanate-era'][2]);
     assert.equal(await page.locator('.lesson-page').count(), 1);
     await go('#home');
-    assert.match(await text('.hm-part'), /Древний Казахстан/);
+    assert.match(await text('.hm-lead'), /Древний Казахстан/);
     await done();
     /* read by homework, the level itself is still closed: the lessons open, the check waits */
     const early = await open('#path/history/khanate-era', {completed: all['khanate-era']});
@@ -156,12 +162,12 @@ test('the order of lessons in the browser', {skip: !chromium && 'playwright is n
 
   await t.test('a look at the other track, or a lesson from it, does not move the plan', async () => {
     const {page, go, done, text} = await open('#home', {completed: ANCIENT.slice(0, 2)});
-    assert.match(await text('.hm-part'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
+    assert.match(await text('.hm-lead'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
     await go('#path/culture');
-    assert.match(await text('.path-board'), /Гостеприимство/);
+    assert.match(await text('.rd-head'), /Гостеприимство/);
     await page.evaluate(() => localStorage.removeItem('sana-homework-v1'));
     await go('#home');
-    assert.match(await text('.hm-part'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
+    assert.match(await text('.hm-lead'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
     assert.equal(await page.locator('.hm-lead a[href="#lesson/saka-issyk"]').count() > 0, true);
     await done();
   });
@@ -180,7 +186,7 @@ test('the order of lessons in the browser', {skip: !chromium && 'playwright is n
     assert.equal(await page.locator(`#main a[href="#lesson/${all.customs[0]}"]`).count() > 0, true);
     await page.reload(); await page.waitForTimeout(800);
     await go('#home');
-    assert.match(await text('.hm-part'), /Гостеприимство/);
+    assert.match(await text('.hm-lead'), /Гостеприимство/);
     await done();
   });
 
@@ -208,13 +214,13 @@ test('the order of lessons in the browser', {skip: !chromium && 'playwright is n
     const all = await units(one);
     await over();
     const {text, done} = await open('#home', {completed: all.customs.slice(0, 2), lastTrack: 'culture'});
-    assert.match(await text('.hm-part'), /Гостеприимство/);
+    assert.match(await text('.hm-lead'), /Гостеприимство/);
     await done();
   });
 
   await t.test('a guest is asked to register, not sent to the closed test; demo lessons go in order, the others ask', async () => {
-    const {page, go, done, text} = await open('#home', {completed: ANCIENT.slice(0, 1)}, null);
-    assert.equal(await page.locator('.hm-body a.hm-btn[href="#ent"]').count(), 0);
+    const {page, go, done, text} = await open('#practice', {completed: ANCIENT.slice(0, 1)}, null);
+    assert.equal(await page.locator('#main a.hm-btn[href="#ent"]').count(), 0);
     assert.match(await text('.hm-ent'), /регистрац/i);
     await page.locator('.hm-ent [data-hm="login"]').click();
     assert.equal(await page.locator('.ob-gate').isVisible(), true);

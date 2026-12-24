@@ -82,12 +82,10 @@ test('one clear count in the browser', {skip: !chromium && 'playwright is not in
 
   await t.test('the home card names the level and the lesson in it', async () => {
     const {page, end} = await open('#home', {completed: ANCIENT.slice(0, 2)});
-    assert.match(await text(page, '.hm-part'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
-    assert.match(await page.locator('.hm-path').getAttribute('aria-label'), /уровн/);
+    assert.match(await text(page, '.hm-lead'), /Древний Казахстан[\s\S]*Уровень 1, урок 3 из 4/);
     await end();
     const kk = await open('#home', {lang: 'kk', completed: ANCIENT.slice(0, 2)});
-    assert.match(await text(kk.page, '.hm-part'), /1-деңгей, 3-сабақ/);
-    assert.doesNotMatch(await kk.page.locator('.hm-path').getAttribute('aria-label'), /тарау/i);
+    assert.match(await text(kk.page, '.hm-lead'), /1-деңгей, 3-сабақ/);
     await kk.end();
   });
 

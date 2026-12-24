@@ -1,4 +1,4 @@
-/* «Мен» (#me) and the row of tabs of «Оқу» under the header (app.js) */
+/* «Мен» (#me) */
 .me{padding-bottom:50px}
 .me-card{max-width:640px;margin:0 0 26px -14px}
 .me-card h1{margin:0;font-size:2.4rem;line-height:1.1;overflow-wrap:anywhere}
@@ -20,12 +20,6 @@ a.me-row:hover b,button.me-row:hover b{text-decoration:underline}
 .me-account .auth-box{margin:0;padding:6px 0 0;border:0}.me-account button{min-height:46px}
 @media(max-width:820px){.me-groups{grid-template-columns:minmax(0,1fr);gap:26px}}
 
-.sec-tabs{background:#0b1726}
-.sec-tabs .shell{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.sec-tabs .shell::-webkit-scrollbar{display:none}
-.sec-tabs a{flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;font-size:.95rem;white-space:nowrap}
-.sec-tabs a:hover{color:var(--ink)}
-.sec-tabs [aria-current]{color:var(--cream,#fbf3e0);border-color:var(--gold)}
-@media(max-width:650px){.sec-tabs a{padding:0 7px;font-size:.88rem}.sec-tabs .shell{gap:0}}
 #user-button[aria-current]{color:var(--gold)}
 .me-tracks{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .me-tracks a{display:block;padding:7px 0;color:inherit}.me-tracks b,.me-tracks small{display:block}.me-tracks b{font-weight:600}.me-tracks small{font-size:.92rem;opacity:.85}.me-tracks a:hover b{text-decoration:underline}

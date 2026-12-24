@@ -159,7 +159,8 @@ void main(){
   function sync() {
     const on = wanted();
     document.documentElement.classList.toggle('is-still', !on);
-    document.querySelector('.hm-motion')?.setAttribute('aria-checked', String(on));
+    window.SANA_BARS?.moving(on);
+    document.querySelectorAll('.hm-motion,[data-me-motion]').forEach(b => b.setAttribute('aria-checked', String(on)));
   }
   function set(on) {
     try { localStorage.setItem('living-picture', on ? 'on' : 'off'); } catch {}

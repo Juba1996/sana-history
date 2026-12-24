@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const window = {}, page = {querySelector: () => null, documentElement: {classList: {toggle() {}}}};
+const window = {}, page = {querySelector: () => null, querySelectorAll: () => [], documentElement: {classList: {toggle() {}}}};
 vm.runInNewContext(fs.readFileSync(new URL('../living.js', import.meta.url), 'utf8'), {window, document: page, navigator: {}, localStorage: {getItem: () => null, setItem() {}}, matchMedia: () => ({matches: false})});
 
 test('the sky flows along its strokes, a star and the ground stand still, the star glows', () => {

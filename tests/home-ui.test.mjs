@@ -73,15 +73,18 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     await page.done();
   });
 
-  await t.test('a student is greeted and led to the plan for the day; the chapter is drawn along the stars', async () => {
+  await t.test('a student is greeted and shown one thing to do; the rest of the plan is quiet lines', async () => {
     const {page, errors} = await open('#home', {user: ZERE, store: progress('stone-botai', 'bronze-steppe')});
     assert.equal(await text(page, '#main h1'), 'Сәлем, Зере!');
     assert.equal(await page.locator('.hm-lead a.hm-btn').getAttribute('href'), '#lesson/saka-issyk');
-    assert.deepEqual(await page.locator('.hm-path [data-star]').evaluateAll(n => n.map(x => x.dataset.star)), ['done', 'done', 'now', 'next']);
-    assert.match(await text(page, '.hm-part'), /3-сабақ/);
-    assert.match(await text(page, '#homework-card'), /Күн жоспары/);
+    assert.match(await text(page, '.hm-lead'), /Ежелгі Қазақстан[\s\S]*Есік[\s\S]*3-сабақ/);
+    assert.equal(await page.locator('#main .hm-btn').count(), 1, 'one button on the whole page');
+    assert.deepEqual(await page.locator('.hw-plan a').evaluateAll(n => n.map(a => a.getAttribute('href'))), ['#homework']);
+    assert.equal(await page.locator('.hm-tile,.hm-ent,.hm-daily').count(), 0);
+    assert.equal(await text(page, '.hm-line'), 'Бүгін алға жүреміз!');
+    await page.waitForFunction(() => document.querySelector('.hm-bars canvas')?.width > 100);
     assert.equal(await page.locator('.hm-login').count(), 0);
-    assert.ok(await screens(page) < 3.2, String(await screens(page)));
+    assert.ok(await screens(page) < 1.5, String(await screens(page)));
     assert.deepEqual(errors, []);
     await page.done();
   });
@@ -129,10 +132,10 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
   await t.test('a guest with lessons done: nothing in the header overlaps, no closed page is offered, the start is in sight', async () => {
     for (const lang of ['kk', 'ru', 'en']) for (const [width, height] of [[360, 640], [390, 664]]) {
       const {page} = await open('#home', {lang, view: {width, height}, store: progress('stone-botai')});
-      await page.waitForSelector('.hm-ent [data-hm="login"]');
+      await page.waitForSelector('#homework-card .hm-goal a[href="#ent/test"]');
       const seen = await page.evaluate(() => {
         const row = ['.brand-text', '.hm-motion', '.hm-coins', '.hm-login', '.user-wrap'].map(q => document.querySelector('#mast ' + q)).filter(el => el?.getClientRects().length).map(el => el.getBoundingClientRect());
-        return {header: row.every((r, i) => !i || r.left >= row[i - 1].right), closed: document.querySelectorAll('.hm-row a.hm-btn.acc-locked').length,
+        return {header: row.every((r, i) => !i || r.left >= row[i - 1].right), closed: document.querySelectorAll('.hm a.hm-btn.acc-locked').length,
           start: document.querySelector('.hm-lead .hm-btn').getBoundingClientRect().bottom <= document.querySelector('#tabbar').getBoundingClientRect().top};
       });
       assert.deepEqual(seen, {header: true, closed: 0, start: true}, `${lang} ${width}`);
@@ -142,16 +145,16 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
 
   await t.test('the ЕНТ card says what the last test showed', async () => {
     const eras = {ancient: [2, 2], medieval: [3, 3], khanate: [1, 5], colonial: [3, 4], soviet: [3, 4], independent: [2, 2]};
-    const {page} = await open('#home', {user: ZERE, lang: 'ru', store: {...progress('stone-botai'), 'sana-ent-results': [{t: Date.now(), score: 14, total: 20, eras, wrong: []}]}});
+    const {page} = await open('#practice', {user: ZERE, lang: 'ru', store: {...progress('stone-botai'), 'sana-ent-results': [{t: Date.now(), score: 14, total: 20, eras, wrong: []}]}});
     assert.match(await text(page, '.hm-ent'), /14 из 20/);
     assert.match(await text(page, '.hm-ent'), /Казахск/);
-    const {page: fresh} = await open('#home', {user: ZERE, lang: 'ru', store: progress('stone-botai')});
+    const {page: fresh} = await open('#practice', {user: ZERE, lang: 'ru', store: progress('stone-botai')});
     assert.match(await text(fresh, '.hm-ent'), /20 вопросов/);
     await page.done(); await fresh.done();
   });
 
   await t.test('the person of the day answers a wrong and a right choice', async () => {
-    const {page, errors} = await open('#home', {user: ZERE, lang: 'ru', store: progress('stone-botai')});
+    const {page, errors} = await open('#practice', {user: ZERE, lang: 'ru', store: progress('stone-botai')});
     assert.equal(await text(page, '#pl-daily h2'), 'Личность дня');
     const n = await page.locator('#pl-daily [data-daily]').count();
     for (let i = 0; i < n && await page.locator('#pl-daily [data-daily]').count(); i++) await page.locator('#pl-daily [data-daily]').nth(i).click();
@@ -227,9 +230,18 @@ test('the home page in the browser', {skip: !chromium && 'playwright is not inst
     assert.match(page.url(), /#library$/);
     await page.goto(base + '#games'); await page.waitForTimeout(400);
     const games = await hrefs('#main a');
-    for (const h of ['#battle', '#territory', '#chess', '#forks', '#quest', '#legend', '#duel', '#timeline', '#costume', '#game', '#sound']) assert.ok(games.includes(h), h);
+    for (const h of ['#battle', '#territory', '#chess', '#forks', '#quest', '#legend', '#duel', '#costume', '#game', '#sound']) assert.ok(games.includes(h), h);
     await page.goto(base + '#path/history'); await page.waitForTimeout(400);
-    assert.equal(await page.locator('.path-page .diary').count(), 1);
+    assert.equal(await page.locator('.rd-levels a').count(), 9);
+    await page.goto(base + '#practice'); await page.waitForTimeout(400);
+    const practice = await hrefs('#main a');
+    for (const h of ['#homework', '#ent/dates', '#practice/tasks', '#games']) assert.ok(practice.includes(h), h);
+    await page.goto(base + '#practice/tasks'); await page.waitForTimeout(400);
+    const tasks = await hrefs('#main a');
+    for (const h of ['#practice/order', '#practice/match', '#practice/map', '#practice/adaptive']) assert.ok(tasks.includes(h), h);
+    await page.goto(base + '#games'); await page.waitForTimeout(400);
+    const art = await page.locator('.pl-game img').evaluateAll(n => n.map(i => i.getAttribute('src')));
+    assert.equal(new Set(art).size, art.length, 'every game has its own picture');
     await page.goto(base + '#me'); await page.waitForTimeout(400);
     assert.ok((await hrefs('#main a')).includes('#tour'));
     assert.equal(await page.evaluate(() => 'home' in document.documentElement.dataset), false, 'the new look stays on the home page');

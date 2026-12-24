@@ -70,11 +70,29 @@
     if (!asked.has(lesson.id)) { asked.add(lesson.id); window.SANA_CLASS?.refreshHomework?.(); }
   }
 
-  /* ---------- the learning path ---------- */
+  function offerTrack(after, track, {state, save}) {
+    /* the other track: the plan goes there when the student says so (the personal ЕНТ plan leads the day by itself) */
+    const main = mainTrack(state);
+    if (track === main || teacher(state) || window.SANA_ENT_PLAN?.day?.() || track.units.every(u => passed(u, state))) return;
+    after.insertAdjacentHTML('afterend', `<div class="route-start" data-i18n-skip><p>${pick(`Күн жоспары «${ui(main.name)}» бағытымен жүріп жатыр.`,
+      `План на день идёт по направлению «${ui(main.name)}».`, `The plan for the day follows the track “${ui(main.name)}”.`)}</p>
+      <button type="button" class="outline-btn" data-route="track">${pick('Жоспарды осы бағытқа ауыстыру', 'Вести план по этому направлению', 'Move the plan to this track')}</button></div>`);
+    const box = after.nextElementSibling;
+    box.querySelector('[data-route="track"]').onclick = () => {
+      state.start = {track: track.id};
+      save();
+      window.SANA_HOMEWORK?.replan(state);
+      box.innerHTML = `<p role="status" tabindex="-1">${pick('Дайын. Күн жоспары енді осы бағытпен жүреді.', 'Готово. Теперь план на день идёт по этому направлению.', 'Done. The plan for the day now follows this track.')} <a href="#homework">${pick('Жоспарды ашу', 'Открыть план', 'Open the plan')}</a></p>`;
+      box.firstElementChild.focus({preventScroll: true});
+    };
+  }
+  C.offerTrack = offerTrack;
+
+  /* ---------- the learning path (a teacher's list; a student sees the road, road.js) ---------- */
   const draw = J.pathPage;
   J.pathPage = (track, unit, ctx) => {
     draw(track, unit, ctx);
-    const {state, save, ic} = ctx, page = document.querySelector('.path-page'), open = openLessons(state);
+    const {state, ic} = ctx, page = document.querySelector('.path-page'), open = openLessons(state);
     page.querySelectorAll('.lesson-nodes .node').forEach((node, i) => {
       const id = unit.lessons[i].id, done = state.completed.includes(id);
       if (!open(id)) return;
@@ -99,19 +117,6 @@
     const chosen = page.querySelector('.unit-pick.selected'), row = chosen?.closest('ol');
     if (row && row.scrollWidth > row.clientWidth) row.scrollLeft += chosen.getBoundingClientRect().left - row.getBoundingClientRect().left - 12;
 
-    /* the other track: the plan goes there when the student says so (the personal ЕНТ plan leads the day by itself) */
-    const main = mainTrack(state);
-    if (track === main || teacher(state) || window.SANA_ENT_PLAN?.day?.() || track.units.every(u => passed(u, state))) return;
-    page.querySelector('.path-heading').insertAdjacentHTML('afterend', `<div class="route-start" data-i18n-skip><p>${pick(`Күн жоспары «${ui(main.name)}» бағытымен жүріп жатыр.`,
-      `План на день идёт по направлению «${ui(main.name)}».`, `The plan for the day follows the track “${ui(main.name)}”.`)}</p>
-      <button type="button" class="outline-btn" data-route="track">${pick('Жоспарды осы бағытқа ауыстыру', 'Вести план по этому направлению', 'Move the plan to this track')}</button></div>`);
-    page.querySelector('[data-route="track"]').onclick = () => {
-      state.start = {track: track.id};
-      save();
-      window.SANA_HOMEWORK?.replan(state);
-      const box = page.querySelector('.route-start');
-      box.innerHTML = `<p role="status" tabindex="-1">${pick('Дайын. Күн жоспары енді осы бағытпен жүреді.', 'Готово. Теперь план на день идёт по этому направлению.', 'Done. The plan for the day now follows this track.')} <a href="#homework">${pick('Жоспарды ашу', 'Открыть план', 'Open the plan')}</a></p>`;
-      box.firstElementChild.focus({preventScroll: true});
-    };
+    offerTrack(page.querySelector('.path-heading'), track, ctx);
   };
 })();

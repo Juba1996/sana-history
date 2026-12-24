@@ -15,7 +15,7 @@
       T3('Әр сабақтың соңында дереккөзі көрсетілген, оны ашып тексеруге болады. Сабақтар ретімен ашылады: біреуін өтсең, келесісі ашылады.',
         'В конце каждого урока указан источник, его можно открыть и проверить. Уроки идут по порядку: пройдёшь один, откроется следующий.',
         'Every lesson ends with its source, which you can open and check. Lessons go in order: finish one and the next opens.')],
-    ['#practice', '.coach-panel', T3('ЖИ · Жеке қайталау', 'ИИ · Личное повторение', 'AI · Personal review'),
+    ['#practice/tasks', '.coach-panel', T3('ЖИ · Жеке қайталау', 'ИИ · Личное повторение', 'AI · Personal review'),
       T3('Байестік модель уақыт реті, сәйкестендіру және карта дағдыларын жеке бағалайды. Пайыз — меңгеру ықтималдығы. Модель ең әлсіз дағдыны алдымен ұсынады.',
         'Байесовская модель отдельно оценивает три навыка: хронологию, сопоставление и работу с картой. Процент — вероятность того, что навык освоен. Сначала модель предлагает самый слабый навык.',
         'A Bayesian model tracks three skills separately: chronology, matching and map work. The percentage is the probability that a skill is mastered. The weakest skill comes first.')],

@@ -87,7 +87,7 @@ test('the built site in a browser', {skip: !chromium && 'playwright is not insta
   await t.test('the home page is drawn before the later files; another page waits for them', async () => {
     let let_go; const gate = new Promise(r => { let_go = r; });
     const {page, errors} = await open('#home', {later: async r => { await gate; r.continue(); }});
-    await page.waitForSelector('.hm-hero h1');
+    await page.waitForSelector('#main h1');
     await page.evaluate(() => { location.hash = '#ent'; });
     await page.waitForSelector('.boot[role=status]');
     let_go();
